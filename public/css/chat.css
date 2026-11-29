@@ -144,10 +144,16 @@ body.chat-open .app .chat-toggle {
     transition: color var(--t-fast);
 }
 
-.chat-close:hover,
 .chat-close:focus-visible {
     outline: none;
     color: var(--fg);
+}
+
+@media (hover: hover) {
+    .chat-close:hover {
+        outline: none;
+        color: var(--fg);
+    }
 }
 
 .chat-close svg {
@@ -241,9 +247,11 @@ body.chat-open .app .chat-toggle {
         background var(--t-fast);
 }
 
-.chat-jump-bottom:hover {
-    border-color: var(--fg-2);
-    color: var(--fg);
+@media (hover: hover) {
+    .chat-jump-bottom:hover {
+        border-color: var(--fg-2);
+        color: var(--fg);
+    }
 }
 
 .chat-jump-bottom svg {
@@ -362,8 +370,10 @@ body.chat-open .app .chat-toggle {
     transition: text-decoration-color var(--t-fast);
 }
 
-.chat-msg-link:hover {
-    text-decoration-color: var(--fg);
+@media (hover: hover) {
+    .chat-msg-link:hover {
+        text-decoration-color: var(--fg);
+    }
 }
 
 /* ===== Реакции (лайки / дизлайки) =====
@@ -426,9 +436,11 @@ body.chat-open .app .chat-toggle {
     100% { transform: scale(1); }
 }
 
-.chat-msg-likes:hover,
-.chat-msg-dislikes:hover {
-    border-color: var(--fg-2);
+@media (hover: hover) {
+    .chat-msg-likes:hover,
+    .chat-msg-dislikes:hover {
+        border-color: var(--fg-2);
+    }
 }
 
 /* Иконка 11×11. Сосед заезжает на ~30% слева — margin-left отрицательный на
@@ -535,11 +547,18 @@ body.chat-open .app .chat-toggle {
     transition: background var(--t-fast), color var(--t-fast);
 }
 
-.chat-ctx-item:hover,
 .chat-ctx-item:focus-visible {
     background: var(--bg-2);
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .chat-ctx-item:hover {
+        background: var(--bg-2);
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .chat-ctx-item:disabled {

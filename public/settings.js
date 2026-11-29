@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.13.2";
+    const APP_VERSION = "1.13.3";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -40,6 +40,9 @@
            (пере)входе в комнату — как и смена микрофона. webrtc.js читает
            через VoidSettings.getNoiseSuppression() при сборке аудио-графа. */
         noiseSuppression: true,
+        /* Своя фронталка на своём экране — зеркалом (как в зеркале). Тыловую
+           не зеркалим никогда, собеседникам кадр уходит как есть. Локальная. */
+        camMirror: true,
         /* Тема амбиентного фона приложения. См. public/js/background.js —
            three themes registry. На лендинг не влияет. */
         bgTheme: "silence",
@@ -142,6 +145,8 @@
             "errors.camera.failed": "не удалось включить камеру",
             "errors.camera.lost": "камера отключилась",
             "settings.video.camera": "камера",
+            "settings.video.mirror": "зеркалить себя",
+            "settings.video.mirror.hint": "только фронталка и только у тебя на экране — собеседники видят как есть",
             "controls.screencast.share": "показать экран",
             "controls.screencast.stop": "остановить показ",
             "controls.leave": "выйти",
@@ -531,6 +536,8 @@
             "errors.camera.failed": "couldn't start the camera",
             "errors.camera.lost": "camera disconnected",
             "settings.video.camera": "camera",
+            "settings.video.mirror": "mirror my video",
+            "settings.video.mirror.hint": "front camera only, on your screen only — others see it as is",
             "controls.screencast.share": "share screen",
             "controls.screencast.stop": "stop sharing",
             "controls.leave": "leave",
@@ -912,6 +919,7 @@
                     state.audioOutGain = clampGain(parsed.audioOutGain, AUDIO_OUT_GAIN_MIN, AUDIO_OUT_GAIN_MAX);
                 }
                 if (typeof parsed.noiseSuppression === "boolean") state.noiseSuppression = parsed.noiseSuppression;
+                if (typeof parsed.camMirror === "boolean") state.camMirror = parsed.camMirror;
                 if (typeof parsed.bgTheme === "string") {
                     /* Миграция: старое имя темы "void-grid" → "grid". */
                     const bg = parsed.bgTheme === "void-grid" ? "grid" : parsed.bgTheme;
@@ -1107,6 +1115,15 @@
     function getBgTheme() { return state.bgTheme; }
     function getUiScale() { return state.uiScale; }
     function getNoiseSuppression() { return state.noiseSuppression; }
+    function getCamMirror() { return state.camMirror !== false; }
+
+    function setCamMirror(on) {
+        const next = !!on;
+        if (state.camMirror === next) return;
+        state.camMirror = next;
+        saveState();
+        document.dispatchEvent(new CustomEvent("void:cam-mirror-changed", { detail: { on: next } }));
+    }
 
     function setNoiseSuppression(on) {
         const next = !!on;
@@ -1252,7 +1269,7 @@
     let panelEl, scrimEl, gearBtn, langSegEl, streamerInputEl, bgThemeSegEl;
     let nickFormEl, nickInputEl, nickSavedEl, nickSavedTimer = null;
     let uiScaleEl, uiScaleValueEl, uiScaleApplyEl, scalePreviewInnerEl;
-    let noiseToggleEl, spkMeterFillEl;
+    let noiseToggleEl, spkMeterFillEl, camMirrorToggleEl;
     let sfxToggleEl, sfxVolumeEl, sfxVolumeValueEl, sfxVolumeRowEl;
     let micTestBtnEl;
     let micDropdown, spkDropdown, camDropdown,
@@ -1453,6 +1470,7 @@
         uiScaleApplyEl = $("settingsUiScaleApply");
         scalePreviewInnerEl = $("scalePreviewInner");
         noiseToggleEl = $("settingsNoiseToggle");
+        camMirrorToggleEl = $("settingsCamMirrorToggle");
         spkMeterFillEl = $("settingsSpkMeterFill");
 
         micDropdown = createDropdown($("settingsMicDropdown"), {
@@ -1489,6 +1507,10 @@
 
         streamerInputEl.addEventListener("change", () => {
             setStreamer(streamerInputEl.checked);
+        });
+
+        camMirrorToggleEl?.addEventListener("change", () => {
+            setCamMirror(camMirrorToggleEl.checked);
         });
 
         noiseToggleEl?.addEventListener("change", () => {
@@ -1801,6 +1823,17 @@ ${audioDevicesHtml}
                     <ul class="settings-dropdown-menu" role="listbox" aria-hidden="true"></ul>
                 </div>
             </div>
+
+            <label class="toggle-row cam-dev-row" id="settingsCamMirrorRow" hidden>
+                <span class="toggle-row-text">
+                    <span class="toggle-row-label" data-i18n="settings.video.mirror">${t("settings.video.mirror")}</span>
+                    <span class="toggle-row-hint" data-i18n="settings.video.mirror.hint">${t("settings.video.mirror.hint")}</span>
+                </span>
+                <span class="vswitch">
+                    <input type="checkbox" id="settingsCamMirrorToggle"/>
+                    <span class="vswitch-track"></span>
+                </span>
+            </label>
 
             <div class="iface-divider"></div>
 
@@ -2464,8 +2497,12 @@ ${audioDevicesHtml}
         bugErrorEl.classList.remove("is-visible");
         bugModalEl.classList.add("is-open");
         bugModalEl.setAttribute("aria-hidden", "false");
-        /* Микро-задержка чтобы анимация открытия не съела focus. */
-        setTimeout(() => bugDescEl?.focus(), 60);
+        /* Микро-задержка чтобы анимация открытия не съела focus. На таче не
+           фокусируем вовсе: клавиатура выпрыгивала сама, iOS зумил страницу под
+           поле и оставлял её съехавшей со скроллами в обе стороны. */
+        if (!window.matchMedia?.("(pointer: coarse)").matches) {
+            setTimeout(() => bugDescEl?.focus(), 60);
+        }
     }
 
     function closeBugModal() {
@@ -2844,6 +2881,7 @@ ${audioDevicesHtml}
         spkGainEl.value = String(Math.round(state.audioOutGain * 100));
         updateGainLabels();
         if (noiseToggleEl) noiseToggleEl.checked = !!state.noiseSuppression;
+        if (camMirrorToggleEl) camMirrorToggleEl.checked = getCamMirror();
         applySfxUI();
     }
 
@@ -2889,6 +2927,8 @@ ${audioDevicesHtml}
                 camRow.previousElementSibling.hidden = !cams.length;
             }
         }
+        const mirrorRow = document.getElementById("settingsCamMirrorRow");
+        if (mirrorRow) mirrorRow.hidden = !cams.length;
         if (camDropdown && cams.length) fillDropdown(camDropdown, cams, state.videoInId, "camera", "videoInId");
 
         /* setSinkId есть только в Chrome/Edge/Firefox 116+; в Safari отсутствует.
@@ -3232,8 +3272,16 @@ ${audioDevicesHtml}
            (DOM-порядок ≠ визуальный порядок). preventScroll — чтобы открытие
            панели не дёргало основной layout. */
         _settingsTrapCleanup = trapSettingsFocus();
+        /* Открыли пальцем/мышью — фокус на саму панель, не на крестик: Safari
+           рисует программный фокус как :focus-visible, и крестик открывался
+           подсвеченным до первого тапа мимо. С клавиатуры — как раньше. */
         requestAnimationFrame(() => {
-            panelEl.querySelector("#settingsClose")?.focus({ preventScroll: true });
+            if (_lastInputWasKeyboard) {
+                panelEl.querySelector("#settingsClose")?.focus({ preventScroll: true });
+            } else {
+                if (!panelEl.hasAttribute("tabindex")) panelEl.setAttribute("tabindex", "-1");
+                panelEl.focus({ preventScroll: true });
+            }
         });
     }
 
@@ -3360,6 +3408,7 @@ ${audioDevicesHtml}
         setSfxVolume, setSfxEnabled,
         setBgTheme, setUiScale,
         getNoiseSuppression, setNoiseSuppression,
+        getCamMirror, setCamMirror,
         getSynced, applySynced, SYNC_KEYS,
         openPanel, closePanel,
         /* Освежить сводные значения строк категорий. Зовётся из app-settings.js

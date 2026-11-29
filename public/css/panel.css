@@ -195,11 +195,18 @@
     cursor: pointer;
     transition: border-color var(--t-fast), color var(--t-fast);
 }
-.mic-blocked-cta:hover,
 .mic-blocked-cta:focus-visible {
     border-color: var(--fg-2);
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .mic-blocked-cta:hover {
+        border-color: var(--fg-2);
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .entry-actions {
@@ -293,11 +300,18 @@
         background var(--t-fast);
 }
 
-.btn:hover,
 .btn:focus-visible {
     border-color: var(--fg-2);
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .btn:hover {
+        border-color: var(--fg-2);
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .btn:active {
@@ -310,11 +324,18 @@
     border-color: var(--fg);
 }
 
-.btn.primary:hover,
 .btn.primary:focus-visible {
     background: #fff;
     border-color: #fff;
     outline: none;
+}
+
+@media (hover: hover) {
+    .btn.primary:hover {
+        background: #fff;
+        border-color: #fff;
+        outline: none;
+    }
 }
 
 .btn.primary:active {
@@ -346,10 +367,16 @@
     color: var(--fg-2);
 }
 
-.btn.ghost:hover,
 .btn.ghost:focus-visible {
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .btn.ghost:hover {
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 /* «Создать» — ghost-кнопка: рамки не видно, видно только текст. Высота
@@ -393,11 +420,18 @@
     transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
 }
 
-.control-btn:hover,
 .control-btn:focus-visible {
     border-color: var(--fg-2);
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .control-btn:hover {
+        border-color: var(--fg-2);
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .control-btn.off {
@@ -465,11 +499,18 @@
     transition: border-color var(--t-fast), color var(--t-fast);
 }
 
-.leave-btn:hover,
 .leave-btn:focus-visible {
     border-color: var(--signal-warn);
     color: var(--signal-warn);
     outline: none;
+}
+
+@media (hover: hover) {
+    .leave-btn:hover {
+        border-color: var(--signal-warn);
+        color: var(--signal-warn);
+        outline: none;
+    }
 }
 
 .room-info {
@@ -482,10 +523,16 @@
     position: relative;
 }
 
-.room-info:hover,
 .room-info:focus-visible {
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .room-info:hover {
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .room-code-view {
@@ -617,9 +664,14 @@
         var(--swap-in);
 }
 
-.invite-code-row:hover .invite-code-row-icon,
 .invite-code-row:focus-visible .invite-code-row-icon {
     color: var(--fg-2);
+}
+
+@media (hover: hover) {
+    .invite-code-row:hover .invite-code-row-icon {
+        color: var(--fg-2);
+    }
 }
 
 .invite-code-row-value {
@@ -632,9 +684,14 @@
         var(--swap-in);
 }
 
-.invite-code-row:hover .invite-code-row-value,
 .invite-code-row:focus-visible .invite-code-row-value {
     color: var(--fg);
+}
+
+@media (hover: hover) {
+    .invite-code-row:hover .invite-code-row-value {
+        color: var(--fg);
+    }
 }
 
 /* Стример-режим: код замаскирован «звёздочками» (как поле пароля). Глиф «*»
@@ -692,11 +749,18 @@
     opacity: 0.75;
 }
 
-.invite-link-btn:hover,
 .invite-link-btn:focus-visible {
     border-color: var(--fg-3);
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .invite-link-btn:hover {
+        border-color: var(--fg-3);
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 /* Фидбэк «скопировано» — общий для обоих action-узлов. Перекрывает контент

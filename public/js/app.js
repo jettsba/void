@@ -193,8 +193,10 @@ function init() {
     screenOverlay.addEventListener("focusin", showScreenControls);
     ["screenOverlayVolume", "screenOverlayFullscreen", "screenOverlayClose"].forEach(id => {
         const el = document.getElementById(id);
-        el?.addEventListener("mouseenter", () => setPointerOnScreenControls(true));
-        el?.addEventListener("mouseleave", () => setPointerOnScreenControls(false));
+        /* Только мышь: на таче синтетический mouseenter без mouseleave держал
+           контролы открытыми навсегда. */
+        el?.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") setPointerOnScreenControls(true); });
+        el?.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") setPointerOnScreenControls(false); });
     });
 
     const syncFullscreenClass = () => {

@@ -92,7 +92,6 @@
     pointer-events: none;
 }
 
-.brand-lockup:hover .logo-eclipse,
 .brand-lockup:focus-visible .logo-eclipse,
 .brand-lockup[aria-expanded="true"] .logo-eclipse {
     border-color: rgba(255, 255, 255, 1);
@@ -104,11 +103,29 @@
         drop-shadow(0 0 64px rgba(200, 200, 210, 0.15));
 }
 
-.brand-lockup:hover .brand-gear,
+@media (hover: hover) {
+    .brand-lockup:hover .logo-eclipse {
+        border-color: rgba(255, 255, 255, 1);
+        /* На hover halo «расцветает» — крупнее радиусы blur'а + ярче alpha. */
+        filter:
+            drop-shadow(0 0 6px rgba(255, 255, 255, 0.6))
+            drop-shadow(0 0 16px rgba(255, 255, 255, 0.4))
+            drop-shadow(0 0 36px rgba(235, 235, 240, 0.25))
+            drop-shadow(0 0 64px rgba(200, 200, 210, 0.15));
+    }
+}
+
 .brand-lockup:focus-visible .brand-gear,
 .brand-lockup[aria-expanded="true"] .brand-gear {
     opacity: 1;
     transform: rotate(0deg) scale(1);
+}
+
+@media (hover: hover) {
+    .brand-lockup:hover .brand-gear {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
 }
 
 @media (min-width: 641px) {
@@ -126,10 +143,15 @@
     .brand-gear {
         transition: opacity var(--t-fast);
     }
-    .brand-lockup:hover .brand-gear,
     .brand-lockup:focus-visible .brand-gear,
     .brand-lockup[aria-expanded="true"] .brand-gear {
         transform: none;
+    }
+
+    @media (hover: hover) {
+        .brand-lockup:hover .brand-gear {
+            transform: none;
+        }
     }
 }
 
@@ -168,10 +190,16 @@
 /* В режиме комнаты подсветка на hover — клик открывает ping-panel,
    как клик по room-code-panel открывает invite-panel (та же семантика
    "интерактивный элемент в шапке"). */
-.app[data-mode="room"] .conn-state:hover,
 .app[data-mode="room"] .conn-state:focus-visible {
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .app[data-mode="room"] .conn-state:hover {
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .conn-dot {

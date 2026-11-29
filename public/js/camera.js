@@ -189,18 +189,36 @@
     /* Телефон: фронталка ↔ тыл. Старый трек гасим ДО запроса: iOS не держит
        две камеры разом (вторая открылась бы немой). Не вышло — возвращаем
        прежнюю, не вышло и это — камера выключается. */
+    /* Кнопку камеры на время смены НЕ блокируем (is-busy = pointer-events:none):
+       если iOS подвиснет на запросе, человек обязан мочь просто выключить камеру. */
+    let flipping = false;
+    let flipToken = null;      // stop() посреди смены обнуляет: поздний трек не воскрешает камеру
+    const FLIP_TIMEOUT_MS = 8000;
+
     async function flip() {
-        if (!camOn || camStarting) return;
-        camStarting = true;
-        syncButton();
+        if (!camOn || camStarting || flipping) return;
+        flipping = true;
+        log.info("cam", "camera flip", { from: facing });
+        const my = {};
+        flipToken = my;
         const next = facing === "user" ? "environment" : "user";
         if (camTrack) { camTrack.onended = null; camTrack.stop(); }
+        const gum = (video) => {
+            const req = navigator.mediaDevices.getUserMedia({ audio: false, video });
+            let timer;
+            const timeout = new Promise((_, rej) => {
+                timer = setTimeout(() => rej(Object.assign(new Error("camera open timeout"), { name: "AbortError" })), FLIP_TIMEOUT_MS);
+            });
+            /* Опоздавший ответ после таймаута — гасим, иначе камера висит включённой. */
+            req.then(st => { if (timer === null) st.getTracks().forEach(t => t.stop()); }, () => {});
+            return Promise.race([req, timeout]).finally(() => { clearTimeout(timer); timer = null; });
+        };
         const open = async (mode) => {
             try {
-                return await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...CONSTRAINTS, facingMode: { exact: mode } } });
+                return await gum({ ...CONSTRAINTS, facingMode: { exact: mode } });
             } catch (err) {
                 if (err?.name !== "OverconstrainedError") throw err;
-                return await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...CONSTRAINTS, facingMode: mode } });
+                return await gum({ ...CONSTRAINTS, facingMode: mode });
             }
         };
         let track = null;
@@ -212,8 +230,8 @@
             errorToast(err);
             try { track = (await open(facing)).getVideoTracks()[0] || null; } catch (_) { track = null; }
         }
-        camStarting = false;
-        if (!camOn) { track?.stop(); syncButton(); return; }
+        flipping = false;
+        if (!camOn || flipToken !== my) { track?.stop(); syncButton(); return; }
         if (!track) { stop(); return; }
         try { track.contentHint = "motion"; } catch (_) {}
         setTrack(track);
@@ -224,6 +242,7 @@
         syncButton();
         window.VoidCamStage?.setLocal(stream());
         window.VoidCamStage?.syncSelf();
+        log.info("cam", "camera flipped", { facing });
     }
 
     function setTrack(track) {
@@ -249,6 +268,7 @@
     function stop({ silent = false } = {}) {
         if (!camOn && !camTrack) return;
         camOn = false;
+        flipToken = null;
         for (const s of camSenders.values()) enqueue(s, () => s.replaceTrack(null));
         setTrack(null);
         if (!silent) broadcast();

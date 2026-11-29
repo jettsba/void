@@ -241,7 +241,25 @@ test("second room on the same socket: the first one is left, not haunted", () =>
     assert.equal(rooms.get("GHOSTB").users.size, 1);
 
     H.handleDisconnect(ws);
-    assert.equal(rooms.size, 0);
+    assert.deepEqual([...rooms.keys()], ["GHOSTB"]);
+    assert.equal(rooms.get("GHOSTB").users.size, 0);
+});
+
+test("last user drops: room is held and the same session gets back in", () => {
+    const a = enter("SOLO1", "AAAA1111", { create: true });
+    H.handleDisconnect(a.ws);
+    assert.ok(rooms.has("SOLO1"), "room must survive a drop of its last user");
+
+    const back = enter("SOLO1", "AAAA1111", { resume: true, token: a.list.leaveToken });
+    assert.ok(!back.failed, `rejoin failed: ${back.failed?.reason}`);
+    assert.equal(rooms.get("SOLO1").users.size, 1);
+    assert.equal(rooms.get("SOLO1").cleanupTimer, null);
+});
+
+test("last user leaves on purpose: room is gone at once", () => {
+    const a = enter("SOLO2", "AAAA1111", { create: true });
+    H.handleLeaveRoom(a.ws);
+    assert.ok(!rooms.has("SOLO2"));
 });
 
 test("rebuild flag passes at most once per 10 s per pair, the offer itself still goes through", () => {

@@ -218,9 +218,18 @@ function initRoomClose() {
             _closeBtnHover = on;
             if (roomCloseState.closed) renderRoomClose();
         };
-        btn.addEventListener("mouseenter", hover(true));
-        btn.addEventListener("mouseleave", hover(false));
-        btn.addEventListener("focus", hover(true));
+        /* Подсказка «открыть» — только для настоящей мыши и фокуса с клавиатуры.
+           На таче браузер шлёт синтетические mouseenter+focus на тап и не
+           снимает их: кнопка залипала на «открыть», и смена состояний после
+           нажатия выглядела вразнобой. */
+        const mouse = (on) => (e) => { if (e.pointerType === "mouse") hover(on)(); };
+        btn.addEventListener("pointerenter", mouse(true));
+        btn.addEventListener("pointerleave", mouse(false));
+        btn.addEventListener("focus", () => {
+            let kb = false;
+            try { kb = btn.matches(":focus-visible"); } catch (_) {}
+            if (kb) hover(true)();
+        });
         btn.addEventListener("blur", hover(false));
     }
     /* Кружки = участники: перерисовываем при смене состава/ников. */

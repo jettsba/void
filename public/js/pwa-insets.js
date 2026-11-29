@@ -30,12 +30,22 @@
         root.setProperty("--screen-h", screenH() + "px");
         if (typing()) return;
         root.setProperty("--app-h", window.innerHeight + "px");
+        /* The keyboard scrolls the page to show a field and iOS does not always
+           scroll it back (same as Lightweight). */
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
     }
     const later = (ms) => () => setTimeout(set, ms);
 
-    set();
-    /* innerHeight grows to the screen only once the taller body is laid out. */
-    window.addEventListener("load", later(0), { once: true });
+    /* innerHeight grows to the screen only once the taller body is laid out,
+       and on a cold start iOS sometimes settles it later still, with no resize
+       event: the app kept the short height (controls sat high, as if above an
+       address bar) until the first tap made something re-read it. Re-read a
+       few times while it settles — on launch and on every return to the app. */
+    const settle = () => { set(); [120, 350, 800, 1600].forEach(ms => setTimeout(set, ms)); };
+    settle();
+    window.addEventListener("load", settle, { once: true });
+    window.addEventListener("pageshow", settle);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) settle(); });
     window.addEventListener("resize", later(50));
     window.visualViewport?.addEventListener("resize", later(50));
     /* After the keyboard goes, iOS settles its sizes a beat after the blur. */

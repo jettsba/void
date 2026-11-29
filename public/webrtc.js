@@ -1201,6 +1201,10 @@ function createPeer(userId, isChatInitiator) {
        ли проблем с сбором кандидатов (NAT/firewall). */
     peer.oniceconnectionstatechange = () => {
         log.info("rtc", "ice state", { userId, state: peer.iceConnectionState });
+        /* Для failure-лога: ICE хоть раз сошёлся. Если да, а connectionState
+           так и не дошёл до connected — ломался DTLS, а не кандидаты/NAT. */
+        const st = peer.iceConnectionState;
+        if (st === "connected" || st === "completed") peer._iceEverUp = true;
     };
     peer.onsignalingstatechange = () => {
         log.info("rtc", "signaling state", { userId, state: peer.signalingState });
@@ -1539,6 +1543,7 @@ async function handleIce(data) {
     try {
         await peer.addIceCandidate(data.candidate);
     } catch (err) {
+        peer._addIceErrs = (peer._addIceErrs || 0) + 1;
         // В момент glare-rollback попытка добавить кандидат шумит зря.
         if (!peer._isSettingRemoteAnswerPending) {
             log.warn("rtc", "ice error", { err: err?.message || String(err) });
@@ -1554,6 +1559,7 @@ async function drainPendingIce(peer) {
         try {
             await peer.addIceCandidate(c);
         } catch (err) {
+            peer._addIceErrs = (peer._addIceErrs || 0) + 1;
             log.warn("rtc", "pending ice add failed", { err: err?.message || String(err) });
         }
     }
@@ -3748,6 +3754,10 @@ async function reportFailure(peer) {
         sig: peer.signalingState,
         /* Кандидаты пира, доехавшие по сигналингу (не из браузерной статистики). */
         rc: peer._remoteCandCount || 0,
+        /* Сколько из них браузер отверг (addIceCandidate бросил: чужой ufrag
+           после пересборки, кандидат старой сессии). */
+        addErr: peer._addIceErrs || 0,
+        iceUp: !!peer._iceEverUp,
         errs: peer._iceErrors || [],
         platform: (typeof IS_DESKTOP !== "undefined" && IS_DESKTOP) ? "desktop" : "web",
         ua: navigator.userAgent.slice(0, 160),
@@ -3769,6 +3779,7 @@ async function reportFailure(peer) {
             if (r.type === "local-candidate") bump(diag.local, r.candidateType);
             else if (r.type === "remote-candidate") bump(diag.remote, r.candidateType);
             else if (r.type === "candidate-pair") bump(diag.pairs, r.state);
+            else if (r.type === "transport" && r.dtlsState) diag.dtls = r.dtlsState;
         });
     } catch (err) {
         // Peer уже закрыт recovery-веткой — отправим то, что успели снять синхронно.

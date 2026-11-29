@@ -27,6 +27,30 @@
 
 window.VoidChangelog = [
     {
+        version: "1.13.3",
+        date: "2026-11-29",
+        ru: [
+            "в настройках устройств можно отключить зеркало своей фронталки",
+            "смена камеры на iphone больше не зависает",
+            "кнопка смены камеры стала крупнее",
+            "кнопки на телефоне больше не залипают в подсвеченном состоянии",
+            "страницы «сообщить о проблеме» и «поддержать» на телефоне больше не съезжают",
+            "в приложении на домашнем экране нет случайного зума двойным тапом",
+            "комната не пропадает, если последний участник ненадолго потерял сеть",
+            "переподключение после обрыва сети стало стабильнее"
+        ],
+        en: [
+            "device settings can turn off mirroring of your front camera",
+            "switching cameras on iphone no longer freezes",
+            "the switch camera button is bigger",
+            "buttons on phones no longer stay stuck highlighted",
+            "the report a problem and support pages no longer shift on phones",
+            "no accidental double-tap zoom in the home screen app",
+            "a room no longer disappears when its last member briefly loses network",
+            "reconnecting after a network drop is more reliable"
+        ]
+    },
+    {
         version: "1.13.2",
         date: "2026-11-28",
         ru: [

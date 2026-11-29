@@ -358,8 +358,11 @@ html.desktop.screen-native-fs .void-titlebar {
     overflow: hidden;
 }
 
-.screen-overlay-volume:hover,
 .screen-overlay-volume:focus-within {
+    height: 8.6rem;
+}
+
+.screen-overlay-volume:hover {
     height: 8.6rem;
 }
 
@@ -405,8 +408,14 @@ html.desktop.screen-native-fs .void-titlebar {
     cursor: pointer;
 }
 
-.screen-overlay-volume:hover .screen-overlay-volslider,
 .screen-overlay-volume:focus-within .screen-overlay-volslider {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* hover не прячем от тача: на телефоне слайдер раскрывается
+   «залипшим» hover после тапа — другого триггера у него нет. */
+.screen-overlay-volume:hover .screen-overlay-volslider {
     opacity: 1;
     pointer-events: auto;
 }

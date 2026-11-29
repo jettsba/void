@@ -145,9 +145,11 @@
     transition: color var(--t-fast), border-color var(--t-fast);
 }
 
-.chat-attach-file-dl:hover {
-    color: var(--fg);
-    border-color: var(--fg-2);
+@media (hover: hover) {
+    .chat-attach-file-dl:hover {
+        color: var(--fg);
+        border-color: var(--fg-2);
+    }
 }
 
 .chat-attach.is-ready .chat-attach-file-dl {
@@ -266,9 +268,11 @@
     transition: color var(--t-fast), background var(--t-fast);
 }
 
-.chat-pending-remove:hover {
-    color: var(--signal-warn);
-    background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) {
+    .chat-pending-remove:hover {
+        color: var(--signal-warn);
+        background: rgba(255, 255, 255, 0.04);
+    }
 }
 
 .chat-toast {
@@ -320,13 +324,20 @@
         background var(--t-fast);
 }
 
-.chat-attach-btn:hover,
-.chat-send:hover,
 .chat-attach-btn:focus-visible,
 .chat-send:focus-visible {
     color: var(--fg);
     border-color: var(--fg-2);
     outline: none;
+}
+
+@media (hover: hover) {
+    .chat-attach-btn:hover,
+    .chat-send:hover {
+        color: var(--fg);
+        border-color: var(--fg-2);
+        outline: none;
+    }
 }
 
 .chat-send:disabled,

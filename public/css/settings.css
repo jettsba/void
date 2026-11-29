@@ -75,11 +75,18 @@
     transition: color var(--t-fast), background var(--t-fast);
 }
 
-.settings-close:hover,
 .settings-close:focus-visible {
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
     outline: none;
+}
+
+@media (hover: hover) {
+    .settings-close:hover {
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+        outline: none;
+    }
 }
 
 .settings-close svg {
@@ -159,10 +166,16 @@
     border-left: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.settings-seg-btn:hover,
 .settings-seg-btn:focus-visible {
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .settings-seg-btn:hover {
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 .settings-seg-btn.is-active {
@@ -271,11 +284,18 @@
     transition: background var(--t-fast), border-color var(--t-fast);
 }
 
-.settings-cat:hover,
 .settings-cat:focus-visible {
     outline: none;
     background: var(--bg-1);
     border-color: var(--fg-3);
+}
+
+@media (hover: hover) {
+    .settings-cat:hover {
+        outline: none;
+        background: var(--bg-1);
+        border-color: var(--fg-3);
+    }
 }
 
 /* active по гайду — шаг фона, без scale/translate. */
@@ -293,8 +313,11 @@
     transition: stroke var(--t-fast);
 }
 
-.settings-cat:hover .settings-cat-icon,
 .settings-cat:focus-visible .settings-cat-icon { stroke: var(--fg); }
+
+@media (hover: hover) {
+    .settings-cat:hover .settings-cat-icon { stroke: var(--fg); }
+}
 
 .settings-cat-label {
     flex: 1 1 auto;
@@ -330,10 +353,16 @@
     transition: transform var(--t-fast), stroke var(--t-fast);
 }
 
-.settings-cat:hover .settings-cat-arrow,
 .settings-cat:focus-visible .settings-cat-arrow {
     stroke: var(--fg-2);
     transform: translateX(2px);
+}
+
+@media (hover: hover) {
+    .settings-cat:hover .settings-cat-arrow {
+        stroke: var(--fg-2);
+        transform: translateX(2px);
+    }
 }
 
 /* ========= CATEGORY MODAL (окно категории) ========= */
@@ -436,11 +465,18 @@
     transition: color var(--t-fast), background var(--t-fast);
 }
 
-.cat-modal-close:hover,
 .cat-modal-close:focus-visible {
     outline: none;
     color: var(--fg);
     background: var(--bg-2);
+}
+
+@media (hover: hover) {
+    .cat-modal-close:hover {
+        outline: none;
+        color: var(--fg);
+        background: var(--bg-2);
+    }
 }
 
 .cat-modal-close svg {
@@ -572,9 +608,14 @@
     transition: color var(--t-fast);
 }
 
-.profile-tag:hover .profile-code,
 .profile-tag:focus-visible .profile-code {
     color: var(--fg-2);
+}
+
+@media (hover: hover) {
+    .profile-tag:hover .profile-code {
+        color: var(--fg-2);
+    }
 }
 
 .profile-tag:focus-visible {
@@ -716,8 +757,11 @@
     transition: background var(--t-fast);
 }
 
-.vslider:hover::-webkit-slider-thumb,
 .vslider:focus-visible::-webkit-slider-thumb { background: #ffffff; }
+
+@media (hover: hover) {
+    .vslider:hover::-webkit-slider-thumb { background: #ffffff; }
+}
 
 .vslider::-moz-range-track {
     height: 2px;
@@ -904,11 +948,18 @@
     transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
 }
 
-.audio-testbtn:hover,
 .audio-testbtn:focus-visible {
     outline: none;
     color: var(--fg);
     border-color: var(--fg-2);
+}
+
+@media (hover: hover) {
+    .audio-testbtn:hover {
+        outline: none;
+        color: var(--fg);
+        border-color: var(--fg-2);
+    }
 }
 
 .audio-testbtn:disabled {
@@ -1122,8 +1173,11 @@
 }
 
 .vseg-btn + .vseg-btn { border-left: 1px solid var(--fg-4); }
-.vseg-btn:hover,
 .vseg-btn:focus-visible { color: var(--fg); outline: none; }
+
+@media (hover: hover) {
+    .vseg-btn:hover { color: var(--fg); outline: none; }
+}
 .vseg-btn.is-active { background: var(--fg); color: var(--bg-0); }
 
 /* Фон комнаты — миниатюры */
@@ -1145,8 +1199,11 @@
     transition: border-color var(--t-fast);
 }
 
-.bg-thumb:hover,
 .bg-thumb:focus-visible { border-color: var(--fg-3); outline: none; }
+
+@media (hover: hover) {
+    .bg-thumb:hover { border-color: var(--fg-3); outline: none; }
+}
 .bg-thumb.is-active { border-color: var(--fg-2); }
 
 .bg-thumb-prev {
@@ -1331,9 +1388,14 @@
     transition: box-shadow var(--t-fast);
 }
 
-.hslider:hover::-webkit-slider-thumb,
 .hslider:focus-visible::-webkit-slider-thumb {
     box-shadow: 0 0 0 4px rgba(230, 230, 232, 0.15);
+}
+
+@media (hover: hover) {
+    .hslider:hover::-webkit-slider-thumb {
+        box-shadow: 0 0 0 4px rgba(230, 230, 232, 0.15);
+    }
 }
 
 .hslider::-moz-range-track {
@@ -1438,12 +1500,20 @@
     transition: color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
 }
 
-.settings-nick-save:hover,
 .settings-nick-save:focus-visible {
     color: var(--fg);
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.22);
     outline: none;
+}
+
+@media (hover: hover) {
+    .settings-nick-save:hover {
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.22);
+        outline: none;
+    }
 }
 
 .settings-nick-save svg {
@@ -1558,12 +1628,20 @@
                 transform var(--t-fast);
 }
 
-.settings-test-btn:hover,
 .settings-test-btn:focus-visible {
     color: var(--fg);
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.22);
     outline: none;
+}
+
+@media (hover: hover) {
+    .settings-test-btn:hover {
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.22);
+        outline: none;
+    }
 }
 
 .settings-test-btn:active {
@@ -1612,9 +1690,14 @@
     transition: border-color var(--t-fast), background var(--t-fast);
 }
 
-.settings-dropdown-trigger:hover,
 .settings-dropdown-trigger:focus-visible {
     border-color: rgba(255, 255, 255, 0.18);
+}
+
+@media (hover: hover) {
+    .settings-dropdown-trigger:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+    }
 }
 
 .settings-dropdown.is-open .settings-dropdown-trigger {
@@ -1695,10 +1778,16 @@
     white-space: nowrap;
 }
 
-.settings-dropdown-option:hover,
 .settings-dropdown-option.is-active {
     background: rgba(255, 255, 255, 0.06);
     color: var(--fg);
+}
+
+@media (hover: hover) {
+    .settings-dropdown-option:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--fg);
+    }
 }
 
 .settings-dropdown-option.is-selected {
@@ -1706,9 +1795,14 @@
     background: rgba(255, 255, 255, 0.04);
 }
 
-.settings-dropdown-option.is-selected.is-active,
-.settings-dropdown-option.is-selected:hover {
+.settings-dropdown-option.is-selected.is-active {
     background: rgba(255, 255, 255, 0.1);
+}
+
+@media (hover: hover) {
+    .settings-dropdown-option.is-selected:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
 }
 
 /* Маленький маркер у выбранного пункта — слева от текста, тонкая полоска. */
@@ -1734,8 +1828,10 @@
     background: rgba(255, 255, 255, 0.08);
     border-radius: 3px;
 }
-.settings-dropdown-menu::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.16);
+@media (hover: hover) {
+    .settings-dropdown-menu::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
 }
 
 /* slider */
@@ -1825,9 +1921,14 @@
     transition: transform var(--t-fast);
 }
 
-.settings-slider:hover::-webkit-slider-thumb,
 .settings-slider:focus-visible::-webkit-slider-thumb {
     transform: scale(1.15);
+}
+
+@media (hover: hover) {
+    .settings-slider:hover::-webkit-slider-thumb {
+        transform: scale(1.15);
+    }
 }
 
 .settings-slider::-moz-range-track {
@@ -1893,10 +1994,16 @@
 
 /* Пилюля — кнопка «история изменений». На hover светлеет только текст,
    рамка остаётся прежней. */
-.settings-footer-pill:hover,
 .settings-footer-pill:focus-visible {
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .settings-footer-pill:hover {
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 /* Ряд «пилюля версии + галочка dev-режима». Пилюля открывает «историю
@@ -1960,12 +2067,20 @@
     cursor: pointer;
     transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
-.dev-tile:hover,
 .dev-tile:focus-visible {
     outline: none;
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
     border-color: var(--fg-3);
+}
+
+@media (hover: hover) {
+    .dev-tile:hover {
+        outline: none;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: var(--fg-3);
+    }
 }
 .dev-tile-icon {
     width: 1.5rem;
@@ -1991,10 +2106,16 @@
     transition: color var(--t-fast);
 }
 
-.settings-footer-author:hover,
 .settings-footer-author:focus-visible {
     color: var(--fg);
     outline: none;
+}
+
+@media (hover: hover) {
+    .settings-footer-author:hover {
+        color: var(--fg);
+        outline: none;
+    }
 }
 
 /* Кнопка-«сердечко» справа в футере: heart + label в 2 строки,
@@ -2019,11 +2140,18 @@
     transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
 }
 
-.settings-support-btn:hover,
 .settings-support-btn:focus-visible {
     outline: none;
     background: rgba(226, 107, 122, 0.12);
     border-color: rgba(226, 107, 122, 0.7);
+}
+
+@media (hover: hover) {
+    .settings-support-btn:hover {
+        outline: none;
+        background: rgba(226, 107, 122, 0.12);
+        border-color: rgba(226, 107, 122, 0.7);
+    }
 }
 
 .settings-support-btn:active { transform: scale(0.97); }
@@ -2125,11 +2253,18 @@
     transition: color var(--t-fast), background var(--t-fast);
 }
 
-.support-close:hover,
 .support-close:focus-visible {
     outline: none;
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
+}
+
+@media (hover: hover) {
+    .support-close:hover {
+        outline: none;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+    }
 }
 
 .support-close svg {
@@ -2217,12 +2352,20 @@
     transition: background var(--t-fast), border-color var(--t-fast);
 }
 
-.support-coin-addr:hover,
 .support-coin-addr:focus-visible {
     outline: none;
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.16);
     color: var(--fg);
+}
+
+@media (hover: hover) {
+    .support-coin-addr:hover {
+        outline: none;
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: var(--fg);
+    }
 }
 
 .support-coin-addr-text {
@@ -2276,12 +2419,20 @@
     transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
 
-.support-coin-qr:hover,
 .support-coin-qr:focus-visible {
     outline: none;
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (hover: hover) {
+    .support-coin-qr:hover {
+        outline: none;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.16);
+    }
 }
 
 .support-coin-qr svg {
@@ -2331,11 +2482,18 @@
     transition: color var(--t-fast), background var(--t-fast);
 }
 
-.support-qr-close:hover,
 .support-qr-close:focus-visible {
     outline: none;
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
+}
+
+@media (hover: hover) {
+    .support-qr-close:hover {
+        outline: none;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+    }
 }
 
 .support-qr-close svg {
@@ -2420,12 +2578,20 @@
     transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
 
-.settings-bug-btn:hover,
 .settings-bug-btn:focus-visible {
     outline: none;
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (hover: hover) {
+    .settings-bug-btn:hover {
+        outline: none;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.16);
+    }
 }
 
 .settings-bug-icon {
@@ -2510,11 +2676,18 @@
     transition: color var(--t-fast), background var(--t-fast);
 }
 
-.bug-close:hover,
 .bug-close:focus-visible {
     outline: none;
     color: var(--fg);
     background: rgba(255, 255, 255, 0.06);
+}
+
+@media (hover: hover) {
+    .bug-close:hover {
+        outline: none;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+    }
 }
 
 .bug-close svg {
@@ -2592,8 +2765,10 @@
     text-transform: lowercase;
 }
 
-.bug-input:hover {
-    border-color: rgba(255, 255, 255, 0.16);
+@media (hover: hover) {
+    .bug-input:hover {
+        border-color: rgba(255, 255, 255, 0.16);
+    }
 }
 
 .bug-input:focus,
@@ -2650,8 +2825,11 @@
     transition: opacity var(--t-fast), transform var(--t-fast);
 }
 
-.bug-submit:hover,
 .bug-submit:focus-visible { opacity: 0.88; outline: none; }
+
+@media (hover: hover) {
+    .bug-submit:hover { opacity: 0.88; outline: none; }
+}
 .bug-submit:active { transform: scale(0.98); }
 
 .bug-submit:disabled {
@@ -2688,12 +2866,20 @@
     transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
 }
 
-.bug-success-close:hover,
 .bug-success-close:focus-visible {
     outline: none;
     color: var(--fg);
     border-color: rgba(255, 255, 255, 0.24);
     background: rgba(255, 255, 255, 0.04);
+}
+
+@media (hover: hover) {
+    .bug-success-close:hover {
+        outline: none;
+        color: var(--fg);
+        border-color: rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.04);
+    }
 }
 
 /* ===== settings hint ===== */
@@ -2794,6 +2980,11 @@
         display: none;
     }
 
+    /* …и один из двух разделителей вокруг него, иначе под языком две черты. */
+    #settingsBgThemeRow + .iface-divider {
+        display: none;
+    }
+
     /* Глобальные хоткеи на тач-устройствах бессмысленны — убираем категорию. */
     #settingsHotkeysBtn {
         display: none;
@@ -2879,6 +3070,11 @@
         height: 1.14rem;
     }
 
+    /* Футер (версия, автор, «поддержать») — не вплотную к домашней полоске. */
+    .settings-footer {
+        padding-bottom: max(1.71rem, calc(var(--safe-b, 0px) + 0.86rem));
+    }
+
     .cat-modal-body {
         flex: 1;
         padding: 1.43rem 1.43rem max(1.43rem, var(--safe-b));
@@ -2902,11 +3098,18 @@
     border-color: var(--fg-4);
     color: var(--fg-2);
 }
-.settings-bug-btn:hover,
 .settings-bug-btn:focus-visible {
     background: var(--bg-1);
     border-color: var(--fg-3);
     color: var(--fg);
+}
+
+@media (hover: hover) {
+    .settings-bug-btn:hover {
+        background: var(--bg-1);
+        border-color: var(--fg-3);
+        color: var(--fg);
+    }
 }
 
 /* support — outline-button (radius 2px, без pill), но с розоватым оттенком. */
@@ -2921,11 +3124,18 @@
     background: rgba(226, 107, 122, 0.05);
     color: #d98a96;
 }
-.settings-support-btn:hover,
 .settings-support-btn:focus-visible {
     background: rgba(226, 107, 122, 0.1);
     border-color: rgba(226, 107, 122, 0.65);
     color: #e26b7a;
+}
+
+@media (hover: hover) {
+    .settings-support-btn:hover {
+        background: rgba(226, 107, 122, 0.1);
+        border-color: rgba(226, 107, 122, 0.65);
+        color: #e26b7a;
+    }
 }
 .settings-support-btn:active { transform: none; background: rgba(226, 107, 122, 0.1); }
 .settings-support-heart { width: 0.93rem; height: 0.93rem; }
@@ -3059,9 +3269,17 @@
 
     .support-content { max-height: 100%; height: 100%; box-sizing: border-box; }
 
+    /* Home-screen PWA рисует страницу под статус-баром — шапку и крестик
+       опускаем на его высоту, как у страниц категорий. */
+    .support-content,
+    .bug-card {
+        padding-top: var(--safe-t, 0px);
+        padding-bottom: max(1.57rem, var(--safe-b, 0px));
+    }
+
     .support-close,
     .bug-close {
-        top: calc((4.29rem - 2.57rem) / 2);
+        top: calc(var(--safe-t, 0px) + (4.29rem - 2.57rem) / 2);
         left: 0.71rem;
         right: auto;
         width: 2.57rem;
@@ -3072,4 +3290,10 @@
     .bug-head {
         padding: 0 1.43rem 0 3.71rem;
     }
+}
+
+/* Панель получает фокус при открытии пальцем/мышью (settings.js openPanel) —
+   рамка фокуса на ней не нужна. */
+.settings-panel:focus {
+    outline: none;
 }

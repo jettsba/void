@@ -44,10 +44,16 @@
 }
 
 /* Hover — символы «загораются»: цвет + мягкое свечение. */
-.sas-row:hover .sas-mini,
 .sas-row:focus-visible .sas-mini {
     color: var(--fg);
     filter: drop-shadow(0 0 4px rgba(230, 230, 232, 0.35));
+}
+
+@media (hover: hover) {
+    .sas-row:hover .sas-mini {
+        color: var(--fg);
+        filter: drop-shadow(0 0 4px rgba(230, 230, 232, 0.35));
+    }
 }
 
 .sas-row[data-state="error"] .sas-mini,

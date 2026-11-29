@@ -32,3 +32,16 @@ test("bug report: ids of peers that already left are scrubbed from history too",
     assert.ok(!out.includes("GONE4321"));
     assert.ok(out.includes("\"connected\""), "other field values stay intact");
 });
+
+test("bug report: a previous room's code from history is scrubbed too", () => {
+    const parsed = {
+        room: "KX7A2", userId: "SELF1234", peers: [],
+        history: [
+            { msg: "rejoining after reconnect", fields: { code: "ZA2DN", meshAlive: false } },
+            { msg: "socket closed", fields: { code: "1006" } }
+        ]
+    };
+    const out = scrubReport(JSON.stringify(parsed), parsed);
+    assert.ok(!out.includes("ZA2DN"));
+    assert.ok(out.includes("\"1006\""), "numeric codes stay as they are");
+});

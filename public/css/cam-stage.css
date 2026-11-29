@@ -169,9 +169,10 @@
 }
 
 /* свой кадр — зеркалом, только на экране (собеседникам уходит как есть);
-   так же у Zoom/Meet/Discord. Тыловая камера телефона — как есть. */
-.cam-tile.is-self:not(.is-rear) video,
-.cam-tile.is-self:not(.is-rear) canvas {
+   так же у Zoom/Meet/Discord. Тыловая камера телефона — как есть всегда;
+   фронталку можно не зеркалить (настройки → «зеркалить себя», .no-mirror). */
+.cam-tile.is-self:not(.is-rear):not(.no-mirror) video,
+.cam-tile.is-self:not(.is-rear):not(.no-mirror) canvas {
     transform: scaleX(-1);
 }
 
@@ -283,14 +284,22 @@
     transition: color var(--t-fast), opacity var(--t-med);
 }
 
-.cam-tag:hover {
-    color: var(--fg);
+@media (hover: hover) {
+    .cam-tag:hover {
+        color: var(--fg);
+    }
 }
 
-.cam-tag.is-inert,
-.cam-tag.is-inert:hover {
+.cam-tag.is-inert {
     cursor: default;
     color: var(--fg-2);
+}
+
+@media (hover: hover) {
+    .cam-tag.is-inert:hover {
+        cursor: default;
+        color: var(--fg-2);
+    }
 }
 
 .cam-tag svg {
@@ -378,8 +387,10 @@ body.show-cam-tiers .cam-tier {
     transition: color var(--t-fast), opacity var(--t-med);
 }
 
-.cam-screen:hover {
-    color: var(--fg);
+@media (hover: hover) {
+    .cam-screen:hover {
+        color: var(--fg);
+    }
 }
 
 .cam-screen svg {
@@ -441,8 +452,10 @@ body.show-cam-tiers .cam-tier {
     opacity: 0;
 }
 
-.cam-tile.thumb:hover .cam-tier {
-    opacity: 1;
+@media (hover: hover) {
+    .cam-tile.thumb:hover .cam-tier {
+        opacity: 1;
+    }
 }
 
 /* ===== Режим управления (клик по плитке) =====
@@ -527,12 +540,21 @@ body.show-cam-tiers .cam-tier {
     bottom: var(--cpad);
 }
 
-.cam-expand:hover,
-.cam-flip:hover,
-.cam-vol:hover {
+@media (hover: hover) {
+    .cam-expand:hover,
+    .cam-flip:hover,
+    .cam-vol:hover {
+        color: var(--fg);
+        border-color: var(--fg-2);
+        background: rgba(16, 16, 18, 0.88);
+    }
+}
+
+/* Нажатие на таче — короткая подсветка вместо залипшего hover. */
+.cam-expand:active,
+.cam-flip:active {
     color: var(--fg);
     border-color: var(--fg-2);
-    background: rgba(16, 16, 18, 0.88);
 }
 
 .cam-expand svg,
@@ -546,6 +568,18 @@ body.show-cam-tiers .cam-tier {
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
+}
+
+/* Смена камеры — главный контрол своей плитки на телефоне: крупнее
+   соседних квадратов, чтобы попадать пальцем с первого раза. */
+.cam-flip {
+    width: calc(var(--cb) * 1.3);
+    height: calc(var(--cb) * 1.3);
+}
+
+.cam-flip svg {
+    width: 1.3rem;
+    height: 1.3rem;
 }
 
 .cam-expand .i-min,
@@ -568,13 +602,23 @@ body.show-cam-tiers .cam-tier {
     overflow: hidden;
 }
 
-.cam-vol:hover,
 .cam-tile.vol-drag .cam-vol {
     height: min(8.6rem, calc(100% - 2 * var(--cpad) - var(--cb) - 0.36rem));
 }
 
-.cam-stage.lone .cam-vol:hover,
+/* hover не прячем от тача: на телефоне слайдер раскрывается
+   «залипшим» hover после тапа — другого триггера у него нет. */
+.cam-vol:hover {
+    height: min(8.6rem, calc(100% - 2 * var(--cpad) - var(--cb) - 0.36rem));
+}
+
 .cam-stage.lone .cam-tile.vol-drag .cam-vol {
+    height: min(8.6rem, calc(100% - 2 * var(--cpad)));
+}
+
+/* hover не прячем от тача: на телефоне слайдер раскрывается
+   «залипшим» hover после тапа — другого триггера у него нет. */
+.cam-stage.lone .cam-vol:hover {
     height: min(8.6rem, calc(100% - 2 * var(--cpad)));
 }
 
@@ -613,8 +657,14 @@ body.show-cam-tiers .cam-tier {
     cursor: ns-resize;
 }
 
-.cam-vol:hover .cam-vol-slider,
 .cam-tile.vol-drag .cam-vol-slider {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* hover не прячем от тача: на телефоне слайдер раскрывается
+   «залипшим» hover после тапа — другого триггера у него нет. */
+.cam-vol:hover .cam-vol-slider {
     opacity: 1;
     pointer-events: auto;
 }
@@ -759,22 +809,38 @@ body.show-cam-tiers .cam-tier {
     margin-left: 0;
 }
 
-.cam-stage.many .cam-tile:not(.thumb):hover .cam-tag,
 .cam-stage.many .cam-tile.is-ctl:not(.thumb) .cam-tag {
     opacity: 1;
 }
 
-.cam-stage.many .cam-tile:not(.thumb):hover .cam-nick,
+@media (hover: hover) {
+    .cam-stage.many .cam-tile:not(.thumb):hover .cam-tag {
+        opacity: 1;
+    }
+}
+
 .cam-stage.many .cam-tile.is-ctl:not(.thumb) .cam-nick {
     grid-template-columns: 1fr;
     opacity: 1;
 }
 
-.cam-stage.many .cam-tile.is-muted:not(.thumb):hover .cam-nick,
-.cam-stage.many .cam-tile.is-deaf:not(.thumb):hover .cam-nick,
+@media (hover: hover) {
+    .cam-stage.many .cam-tile:not(.thumb):hover .cam-nick {
+        grid-template-columns: 1fr;
+        opacity: 1;
+    }
+}
+
 .cam-stage.many .cam-tile.is-muted.is-ctl:not(.thumb) .cam-nick,
 .cam-stage.many .cam-tile.is-deaf.is-ctl:not(.thumb) .cam-nick {
     margin-left: 0.36rem;
+}
+
+@media (hover: hover) {
+    .cam-stage.many .cam-tile.is-muted:not(.thumb):hover .cam-nick,
+    .cam-stage.many .cam-tile.is-deaf:not(.thumb):hover .cam-nick {
+        margin-left: 0.36rem;
+    }
 }
 
 /* Тач (нет наведения): ники видны всегда — под блобами ряда (шаг ряда по

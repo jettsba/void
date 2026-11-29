@@ -135,7 +135,12 @@
     }
 
     function setLocal(stream) {
-        S.local = stream || null;
+        /* Своей плитке — СВЕЖИЙ MediaStream на каждый трек. Подмена трека внутри
+           того же стрима (смена камеры) iOS Safari не подхватывает: <video>
+           замирает на первом кадре новой камеры. Новый объект → новый srcObject →
+           плеер перезапускается. Сам camStream (его id = sid для соседей) не трогаем. */
+        const tracks = stream ? stream.getVideoTracks() : [];
+        S.local = tracks.length ? new MediaStream(tracks) : null;
         S.localPending = false;
         touchOrder(selfId(), !!stream);
         const t = tiles.get(selfId());
@@ -202,6 +207,7 @@
         t.el.classList.toggle("is-sharing", id !== selfId() && !!el?.classList.contains("screensharing"));
         if (id === selfId()) {
             t.el.classList.toggle("is-rear", window.VoidCam?.facing?.() === "environment");
+            t.el.classList.toggle("no-mirror", window.VoidSettings?.getCamMirror?.() === false);
             t.el.classList.toggle("can-flip", !!window.VoidCam?.canFlip?.());
         }
     }
@@ -214,8 +220,10 @@
         '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>' +
         '<svg class="i-vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/>' +
         '<path d="M22 9l-6 6M16 9l6 6"/></svg>';
-    const ICON_FLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h2.5l1.5-2h8l1.5 2H20v11H4z"/>' +
-        '<path d="M9.2 12.2a3 3 0 0 1 5.3-1.2M14.8 14.8a3 3 0 0 1-5.3 1.2"/><path d="M14.6 9.4v1.8h-1.8M9.4 17.6v-1.8h1.8"/></svg>';
+    /* Lucide «switch-camera» (ISC): корпус и стрелки на общей оси, центр 12/12. */
+    const ICON_FLIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>' +
+        '<path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/>' +
+        '<path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>';
     const ICON_DEAF = '<svg class="i-deaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13v-1a6 6 0 0 1 12 0v1"/>' +
         '<rect x="4.5" y="12" width="3.5" height="6.5" rx="1.75"/><rect x="16" y="12" width="3.5" height="6.5" rx="1.75"/>' +
         '<line x1="20" y1="4" x2="4" y2="20"/></svg>';
@@ -833,6 +841,8 @@
     function layout(instant) {
         layoutAll(instant ? "resize" : undefined);
     }
+
+    document.addEventListener("void:cam-mirror-changed", syncSelf);
 
     window.VoidCamStage = {
         layout, relayout, refreshDemand,

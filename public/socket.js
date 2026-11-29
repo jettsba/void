@@ -35,6 +35,7 @@ let _plannedRestartUntil = 0;
 
 let reconnectAttempt = 0;
 let reconnectTimer = null;
+let _reconnectInFlight = false;
 let reconnecting = false;
 
 /**
@@ -152,6 +153,11 @@ function connectSocket() {
         }
 
         let connectionResolved = false;
+        /* Сокет, который так и не открылся (error/timeout), отказ уже отдал
+           через reject — вызывающий сам решит про повтор. Его поздний close
+           не должен ставить ВТОРОЙ реконнект: так в логах телефона шли две
+           параллельные попытки и двойной rejoin. */
+        let opened = false;
         // В bundled-desktop (tauri://localhost) host="localhost" — относительный
         // ws://host упирается в никуда. Поэтому используем VoidWsBase (выставлен
         // в desktop-bootstrap.js): web/dev → wss/ws://host, prod desktop →
@@ -179,6 +185,7 @@ function connectSocket() {
         ws.addEventListener("open", () => {
             if (connectionResolved) return;
             connectionResolved = true;
+            opened = true;
             clearTimeout(timeoutId);
 
             log.debug("ws", "connected");
@@ -223,6 +230,7 @@ function connectSocket() {
                 reject(new Error("ws-closed"));
                 return;
             }
+            if (!opened) return;
 
             log.debug("ws", "socket closed");
             socket = null;
@@ -297,6 +305,7 @@ function scheduleReconnect(closedWs) {
 
     log.debug("ws", "reconnect attempt", { attempt: reconnectAttempt, total, delayMs: delay });
 
+    if (reconnectTimer) clearTimeout(reconnectTimer);
     reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
         attemptReconnect();
@@ -313,17 +322,23 @@ async function attemptReconnect() {
         log.debug("ws", "offline, defer reconnect");
         return;
     }
+    /* Одна попытка за раз: событие online посреди идущей попытки иначе
+       открывало второй сокет поверх первого. */
+    if (_reconnectInFlight) return;
+    _reconnectInFlight = true;
 
     try {
         await connectSocket();
+        _reconnectInFlight = false;
         log.info("ws", "reconnected");
         cancelReconnect();
         if (typeof onReconnectSuccess === "function") {
             onReconnectSuccess();
         }
     } catch (err) {
+        _reconnectInFlight = false;
         log.debug("ws", "reconnect attempt failed", { err: err.message });
-        scheduleReconnect();
+        if (reconnecting) scheduleReconnect();
     }
 }
 

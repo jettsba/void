@@ -648,9 +648,11 @@
     border: 1px solid var(--screen);
 }
 
-.invite-banner-open:hover {
-    background: var(--screen);
-    color: #0a0a0b;
+@media (hover: hover) {
+    .invite-banner-open:hover {
+        background: var(--screen);
+        color: #0a0a0b;
+    }
 }
 
 .invite-banner-web {
@@ -659,9 +661,11 @@
     border: 1px solid var(--fg-4);
 }
 
-.invite-banner-web:hover {
-    color: var(--signal);
-    border-color: var(--fg-2);
+@media (hover: hover) {
+    .invite-banner-web:hover {
+        color: var(--signal);
+        border-color: var(--fg-2);
+    }
 }
 
 /* Утекающая полоса по нижней границе — таймер автозакрытия (14с). scaleX 1→0
@@ -678,8 +682,10 @@
     animation: invite-banner-drain 14s linear forwards;
 }
 
-.invite-banner:hover .invite-banner-timer {
-    animation-play-state: paused;
+@media (hover: hover) {
+    .invite-banner:hover .invite-banner-timer {
+        animation-play-state: paused;
+    }
 }
 
 @keyframes invite-banner-drain {
