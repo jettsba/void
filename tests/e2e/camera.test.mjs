@@ -57,7 +57,10 @@ async function openClient(name, { oldClient = false, viewport = { width: 1280, h
             WebSocket.prototype.send = function (data) {
                 try {
                     const m = JSON.parse(data);
-                    if (m && m.type === "join-room-confirm") { delete m.caps; data = JSON.stringify(m); }
+                    /* …и входит в два шага: confirm в join/create-room появился позже. */
+                    if (m && ["join-room-confirm", "join-room", "create-room"].includes(m.type)) {
+                        delete m.caps; delete m.confirm; data = JSON.stringify(m);
+                    }
                 } catch (_) {}
                 return send.call(this, data);
             };

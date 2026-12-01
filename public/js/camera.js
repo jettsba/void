@@ -102,7 +102,9 @@
             const e = new Error("no getUserMedia"); e.name = "NotSupportedError"; throw e;
         }
         await armDesktop();
-        const id = window.VoidSettings?.getVideoInId?.() || "";
+        /* Телефон: камеру выбирает facingMode (кнопка смены), сохранённый
+           модуль вроде «Back Ultra Wide» перебил бы его. */
+        const id = isTouch() ? "" : (window.VoidSettings?.getVideoInId?.() || "");
         const video = id ? { ...CONSTRAINTS, deviceId: { exact: id } } : { ...CONSTRAINTS };
         try {
             return await navigator.mediaDevices.getUserMedia({ audio: false, video });

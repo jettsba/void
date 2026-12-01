@@ -47,6 +47,13 @@
         });
     }
 
+    /* Чтение текста (вставка кода комнаты): navigator.clipboard.readText в
+       WebView2 упирается в запрос разрешения, нативный плагин — нет. */
+    async function readText() {
+        return await window.__TAURI__.core.invoke("plugin:clipboard-manager|read_text");
+    }
+
     window.VoidDesktop = window.VoidDesktop || {};
     window.VoidDesktop.copyImage = copyImage;
+    window.VoidDesktop.readText = readText;
 })();

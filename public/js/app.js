@@ -260,7 +260,7 @@ function init() {
         if (!isJoined) tryJoin();
     });
     leaveBtn.addEventListener("click", () => {
-        if (isJoined) leaveRoom();
+        if (isJoined || _roomPreview) leaveRoom();
     });
     /* Codes are Latin-only: a Russian layout types by key position
        (Й→Q, Ц→W …), so the user never has to switch layouts. */
@@ -277,6 +277,7 @@ function init() {
     codeInput.closest(".entry-code-field")?.addEventListener("click", () => {
         codeInput.focus();
     });
+    bindCodePaste();
 
     roomInfo.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -394,6 +395,48 @@ function init() {
  * введённый текст не обрезает, поэтому иначе можно было бы набрать длинный код,
  * отредактировать середину и отправить лишний знак.
  */
+/* Вставка кода из буфера. ПКМ — своё меню, как в чате (на desktop нативного
+   меню нет вовсе). Тач: двойной тап по полю — системное «вставить» (iOS
+   показывает его на readText из жеста). Ссылку-приглашение тоже понимаем:
+   из ?room=CODE / void://room/CODE берём код. */
+const ICON_PASTE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="6" y="4.5" width="12" height="16" rx="1.4"/>' +
+    '<path d="M9.5 4.5V3.5h5v1"/><path d="M9.5 10h5M9.5 14h5"/></svg>';
+
+async function pasteRoomCode() {
+    let text = "";
+    try {
+        text = window.VoidDesktop?.readText
+            ? await window.VoidDesktop.readText()
+            : await navigator.clipboard.readText();
+    } catch (e) {
+        log.warn("ui", "clipboard read failed", { err: e?.name || String(e) });
+        return;
+    }
+    const s = String(text || "").trim();
+    const m = s.match(/[?&#]room=([A-Za-z0-9]+)/) || s.match(/room\/([A-Za-z0-9]+)/);
+    codeInput.value = (m ? m[1] : s.replace(/^#/, "")).slice(0, 16);
+    codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function bindCodePaste() {
+    const touch = matchMedia("(hover: none) and (pointer: coarse)");
+    codeInput.addEventListener("contextmenu", (e) => {
+        if (touch.matches || typeof openContextMenu !== "function") return;
+        e.preventDefault();
+        openContextMenu([{ icon: ICON_PASTE, label: _t("entry.paste"), onClick: pasteRoomCode }],
+            e.clientX, e.clientY);
+    });
+    let lastTap = 0;
+    codeInput.addEventListener("click", () => {
+        if (!touch.matches) return;
+        const now = performance.now();
+        if (now - lastTap < 350) { lastTap = 0; pasteRoomCode(); }
+        else lastTap = now;
+    });
+}
+
 function applyCodeInputLimit() {
     if (!codeInput) return;
 

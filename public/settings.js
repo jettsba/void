@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.13.3";
+    const APP_VERSION = "1.13.4";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -175,6 +175,7 @@
             "chat.file": "файл",
             "chat.like": "лайк",
             "chat.copy": "копировать",
+            "entry.paste": "вставить",
             "chat.open-link": "открыть ссылку",
             "chat.like.add": "лайкнуть",
             "chat.like.remove": "убрать лайк",
@@ -566,6 +567,7 @@
             "chat.file": "file",
             "chat.like": "like",
             "chat.copy": "copy",
+            "entry.paste": "paste",
             "chat.open-link": "open link",
             "chat.like.add": "like",
             "chat.like.remove": "unlike",
@@ -2918,11 +2920,15 @@ ${audioDevicesHtml}
         fillDropdown(micDropdown, ins, state.audioInId, "microphone", "audioInId");
         fillDropdown(spkDropdown, outs, state.audioOutId, "speaker", "audioOutId");
 
-        /* Камера: строка видна, только если в системе есть хоть одна. */
+        /* Камера: строка видна, только если в системе есть хоть одна. Телефон
+           выбор не показывает: iOS отдаёт каждый модуль отдельным устройством
+           (Back Dual Wide, Ultra Wide, Telephoto…), а фронт/тыл и так
+           переключает кнопка на своей плитке. */
         const cams = devices.filter(d => d.kind === "videoinput");
+        const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
         const camRow = document.getElementById("settingsCamRow");
         if (camRow) {
-            camRow.hidden = !cams.length;
+            camRow.hidden = !cams.length || phone;
             if (camRow.previousElementSibling?.classList.contains("cam-dev-divider")) {
                 camRow.previousElementSibling.hidden = !cams.length;
             }

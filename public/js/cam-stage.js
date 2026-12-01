@@ -40,6 +40,7 @@
     let stageEl, panelArea, controlsEl, camStage, appEl;
     let dragState = null;
     let ctlTimer = 0;
+    const TOUCH_UI = window.matchMedia("(hover: none), (pointer: coarse)");
 
     const isPhone = () => window.matchMedia("(hover: none), (pointer: coarse), (max-width: 640px)").matches;
     const isMobileChat = () => document.body.classList.contains("chat-open")
@@ -176,6 +177,7 @@
         }
         hiddenBlobs.clear();
         stageMode = "voice";
+        window.VoidBgPause?.("cams", false);
         appEl?.classList.remove("cams", "cam-motion");
         appEl?.style.removeProperty("--cam-panel-shift");
         participantsContainer?.style.removeProperty("--nick-w");
@@ -545,6 +547,10 @@
         }
 
         const camsLayout = stageMode !== "voice";
+        /* Телефон с камерами: фон почти закрыт плитками, а шейдер на весь
+           экран 30 к/с поверх кодирования/декодирования видео — лишний нагрев.
+           Стоп-кадр фона, пока сцена камер. */
+        window.VoidBgPause?.("cams", camsLayout && TOUCH_UI.matches);
         const toggleCams = () => appEl.classList.toggle("cams", camsLayout);
         if (!instant && camsLayout !== appEl.classList.contains("cams")) morphControls(toggleCams);
         else toggleCams();
@@ -622,6 +628,9 @@
             t.el.classList.toggle("is-focus", focusIdx === i);
             t.el.classList.toggle("thumb", focusIdx != null && focusIdx !== i);
             t.el.classList.toggle("is-ctl", S.ctl === id);
+            /* управление спряталось — слайдер свернулся: следующий показ снова
+               с одной иконкой */
+            if (S.ctl !== id) t.el.classList.remove("vol-open");
             t.el.classList.toggle("small", b.h < 6 * r);
             paintVol(t.el, (typeof volumeMap !== "undefined" && volumeMap.get(id)) ?? 1);
             t.el.querySelector(".cam-expand").setAttribute("aria-label", tr(focusIdx === i ? "cam.unfocus" : "cam.focus"));
@@ -762,9 +771,15 @@
         bindSlider(el.querySelector(".cam-hvol"), false);
         volBox.addEventListener("pointerdown", e => e.stopPropagation());
         volBox.addEventListener("click", e => e.stopPropagation());
-        /* иконка: тишина ↔ прошлая громкость */
+        /* иконка: тишина ↔ прошлая громкость. Тач: наведения нет — первый тап
+           раскрывает слайдер, следующие по иконке — мьют. */
         el.querySelector(".cam-vol-btn").addEventListener("click", e => {
             e.stopPropagation();
+            if (TOUCH_UI.matches && !el.classList.contains("vol-open")) {
+                el.classList.add("vol-open");
+                armCtl();
+                return;
+            }
             const cur = (typeof volumeMap !== "undefined" && volumeMap.get(id)) ?? 1;
             setVol(id, el, cur > 0 ? 0 : (el._lastVol || 1));
             armCtl();

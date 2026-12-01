@@ -27,6 +27,31 @@
 
 window.VoidChangelog = [
     {
+        version: "1.13.4",
+        date: "2026-11-30",
+        ru: [
+            "улучшена отзывчивость кнопок на телефоне",
+            "комнаты создаются быстрее",
+            "вход в комнату стал заметно быстрее",
+            "кнопки на плитке камеры стали одного размера",
+            "- громкость на телефоне раскрывается тапом и сворачивается вместе с кнопками",
+            "код комнаты можно вставить из буфера: пкм или двойным тапом на телефоне",
+            "в настройках телефона больше нет списка из всех модулей камеры",
+            "приложение на домашнем экране больше не сдвигает экран входа при запуске"
+        ],
+        en: [
+            "buttons on phones are more responsive",
+            "rooms are created faster",
+            "joining a room got noticeably faster",
+            "camera tile buttons are now the same size",
+            "- on phones the volume slider opens with a tap and closes with the buttons",
+            "paste a room code from the clipboard: right-click, or double-tap on a phone",
+            "lighter load on phones",
+            "phone settings no longer list every camera module",
+            "the home-screen app no longer shifts the entry screen on launch"
+        ]
+    },
+    {
         version: "1.13.3",
         date: "2026-11-29",
         ru: [

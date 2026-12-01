@@ -29,6 +29,13 @@
    через opacity-transition — получается плавный crossfade. */
 
 let _canvasPaused = false;
+/* Кто держит фон на стоп-кадре (сцена камер на телефоне — cam-stage.js).
+   Пауза = последний кадр остаётся, цикл не рисует. */
+const _pauseReasons = new Set();
+window.VoidBgPause = (reason, on) => {
+    if (on) _pauseReasons.add(reason); else _pauseReasons.delete(reason);
+    _canvasPaused = _pauseReasons.size > 0;
+};
 let _rafId = null;
 let _theme = null;
 let _themeInited = false;

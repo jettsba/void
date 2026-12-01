@@ -20,23 +20,20 @@ async function tryJoin() {
     }
 
     currentRoomCode = code;
+    setEntryPending(joinBtn);
+    /* Тап по «войти» с открытой клавиатурой (js/fast-tap.js сам фокус не
+       снимает) — прячем её, дальше комната. */
+    codeInput.blur();
 
-    // Сертификат для кода безопасности должен быть готов до первого peer'а.
-    await window.VoidSafety?.ready;
-
-    const failed = await acquireMicAndSocket();
-    if (failed) {
-        abortJoinAttempt(failed);
-        return;
-    }
-
-    sendSocket({
+    await runEntry(() => sendSocket({
         type: "join-room",
         code,
         userId: clientId,
         nickname: currentUsername,
+        caps: CLIENT_CAPS,
+        confirm: true,
         ...roomJoinExtras(code)
-    });
+    }));
 }
 
 /**
@@ -60,27 +57,82 @@ async function tryJoin() {
  * permissions.query не съест gesture. На Chrome activation окно ~5s,
  * await на быстрый query внутри click handler'а не критичен.
  */
-/* The mic and the signalling socket don't depend on each other, so the socket
-   opens while the mic spins up. They used to run one after the other, and on
-   a phone the mic step alone (permission + RNNoise, a 1.6 MB worklet on a cold
-   cache) left create/join hanging for 3-5 s before the socket even started.
-   Returns null on success, else the abort reason. */
-async function acquireMicAndSocket() {
+/* Вход (создать / войти по коду): микрофон, сокет и сертификат кода
+   безопасности поднимаются параллельно, а запрос сервер получает одним
+   сообщением с `confirm: true` (lib/handlers.js confirmInline) — один
+   round-trip вместо двух.
+
+   Если микрофон на этом устройстве уже давали (void:mic-ok), системного
+   вопроса не будет: запрос уходит сразу, не дожидаясь микрофона, а ответ
+   сервера и offer'ы соседей придерживаются (holdInbound в socket.js), пока
+   микрофон не готов — peer без своего звука не собрать. Первый раз — по-старому:
+   сначала микрофон, иначе соседи видели бы, как человек заходит, пока он
+   читает системный вопрос, и выходит, если откажет.
+
+   Замер (tests/e2e/bench-entry.mjs, RTT 300 мс): было микрофон + 2 RTT
+   ≈ 900 мс до комнаты, стало ≈ max(микрофон, 1 RTT). */
+let _entryAttempt = null;
+const MIC_OK_KEY = "void:mic-ok";
+
+function micGrantedBefore() {
+    try { return localStorage.getItem(MIC_OK_KEY) === "1"; } catch { return false; }
+}
+
+/* Вход отменили (сокет не открылся), пока микрофон ещё поднимался: когда он
+   всё-таки поднимется, его надо погасить — иначе висит индикатор записи. */
+function releaseOrphanMic(ready) {
+    ready.then(() => {
+        if (!_entryAttempt && !isJoined) closeAllConnections();
+    }, () => {});
+}
+
+async function runEntry(sendRequest) {
+    const attempt = _entryAttempt = {};
+    const live = () => _entryAttempt === attempt;
+
     const socketReady = connectSocket();
-    socketReady.catch(() => { /* awaited below, or dropped with the socket */ });
-    try {
-        await tryAcquireMic();
-    } catch {
-        resetSocketConnection();
-        return "mic-blocked";
+    socketReady.catch(() => { /* ждём ниже или бросаем вместе с сокетом */ });
+    const mic = tryAcquireMic();
+    mic.catch(() => {});
+    // Сертификат для кода безопасности должен быть готов до первого peer'а.
+    const ready = Promise.all([mic, window.VoidSafety?.ready]);
+    ready.catch(() => {});
+
+    let sent = false;
+    const send = async (hold) => {
+        try {
+            await socketReady;
+        } catch {
+            if (live()) abortJoinAttempt("connection-failed");
+            return false;
+        }
+        if (!live()) return false;
+        if (hold) holdInbound(ready);
+        sendRequest();
+        sent = true;
+        return true;
+    };
+
+    if (micGrantedBefore() && !await send(true)) {
+        releaseOrphanMic(ready);
+        return;
     }
+
     try {
-        await socketReady;
+        await ready;
     } catch {
-        closeAllConnections();
-        return "connection-failed";
+        if (!live()) return;
+        /* Сервер уже мог посадить нас в комнату — уходим явно, иначе соседи
+           2 минуты видели бы «отвалившегося» (DROP_GRACE). */
+        if (sent) sendSocket({ type: "leave-room" });
+        try { localStorage.removeItem(MIC_OK_KEY); } catch {}
+        abortJoinAttempt("mic-blocked");
+        return;
     }
-    return null;
+    if (!live()) { releaseOrphanMic(ready); return; }
+    try { localStorage.setItem(MIC_OK_KEY, "1"); } catch {}
+
+    if (!sent) await send();
 }
 
 async function tryAcquireMic() {
@@ -162,10 +214,19 @@ function showEntryError(reason) {
     }, displayMs);
 }
 
+/* Нажатие видно сразу, ещё до микрофона и сервера: на медленной сети до
+   комнаты несколько round-trip'ов, и без отклика казалось, что тап не прошёл. */
+function setEntryPending(btn) {
+    for (const b of [createBtn, joinBtn]) b?.classList.toggle("is-pending", b === btn);
+    if (btn) setConnectionState("connecting");
+}
+
 function abortJoinAttempt(reason) {
+    setEntryPending(null);
+    _entryAttempt = null;
     // Если уже сидим в комнате (например, при реконнекте сервер ответил join-failed) —
     // надо полностью вернуться в entry-режим, не только закрыть пиров.
-    if (isJoined) {
+    if (isJoined || _roomPreview) {
         tearDownRoomState();
     } else {
         closeAllConnections();
@@ -253,6 +314,9 @@ function tearDownRoomState() {
     }
 
     isJoined = false;
+    _roomPreview = false;
+    setEntryPending(null);
+    _entryAttempt = null;
     window.VoidWakeLock?.stop();
     currentRoomCode = null;
     _peerTrouble = false;
@@ -366,6 +430,9 @@ function handleConnectionLost() {
     showEntryError("connection-lost");
 }
 
+/* Работает и для ещё не подтверждённой комнаты («создать» рисует её сразу,
+   previewRoomUI): leave-room уходит следом за create-room, сервер обработает
+   по порядку, а tearDownRoomState гасит недоделанный вход. */
 function leaveRoom() {
 
     playLeaveSound();
@@ -405,31 +472,47 @@ async function handleCreateClick() {
        же сокете, а первая оставалась на сервере фантомом. */
     if (isJoined || currentRoomCode) return;
     currentRoomCode = generateRoomCode();
+    setEntryPending(createBtn);
 
     hideEntryError();
 
-    await window.VoidSafety?.ready;
-
-    const failed = await acquireMicAndSocket();
-    if (failed) {
-        abortJoinAttempt(failed);
-        return;
-    }
-
-    setConnectionState("connecting");
     createRoomRetryCount = 0;
-    sendCreateRoomAttempt();
+    previewRoomUI();
+    await runEntry(sendCreateRoomAttempt);
+}
+
+/* «Создать» показывает комнату в момент тапа. Код генерируем мы сами, отказ
+   сервера тут — редкость (лимит, переполнение), поэтому ждать его ответа,
+   чтобы просто нарисовать экран, незачем. Видимая часть enterRoomUI: режим,
+   код, свой блоб, звук входа; индикатор честно «подключение…», пока сервер не
+   подтвердит (тогда enterRoomUI доделает остальное: isJoined, wake lock, трей).
+   Отказ — tearDownRoomState возвращает лобби, и ошибка у поля ввода.
+   Для «войти по коду» так не делаем: опечатка в коде = влетел и вылетел. */
+let _roomPreview = false;
+
+function previewRoomUI() {
+    _roomPreview = true;
+    if (app) app.dataset.mode = "room";
+    roomInfo.classList.remove("hidden");
+    renderRoomCodeLabel(currentRoomCode);
+    addParticipant(clientId, currentUsername);
+    updateMicUI();
+    updateSoundUI();
+    updateSelfVisualState();
+    playJoinSound();
+    if (typeof scheduleParticipantsLayout === "function") scheduleParticipantsLayout(true);
 }
 
 /** Сгенерировать новый код и отправить create-room. Используется и при первой
  *  попытке, и при коллизии (room-created с reason="code-taken"). */
 function sendCreateRoomAttempt() {
-    currentRoomCode = generateRoomCode();
     sendSocket({
         type: "create-room",
         code: currentRoomCode,
         userId: clientId,
-        nickname: currentUsername
+        nickname: currentUsername,
+        caps: CLIENT_CAPS,
+        confirm: true
     });
 }
 
@@ -443,6 +526,8 @@ function retryCreateRoomAfterCollision() {
         return;
     }
     log.debug("room", "create collision, retry", { count: createRoomRetryCount, max: CREATE_ROOM_MAX_RETRIES });
+    currentRoomCode = generateRoomCode();
+    renderRoomCodeLabel(currentRoomCode);
     sendCreateRoomAttempt();
 }
 
@@ -510,6 +595,7 @@ function setConnectionState(state, opts = {}) {
 function enterRoomUI() {
 
     hideEntryError();
+    setEntryPending(null);
 
     isJoined = true;
     window.VoidWakeLock?.start();
@@ -535,7 +621,8 @@ function enterRoomUI() {
 
     startConnQualityMonitor();
 
-    playJoinSound();
+    if (!_roomPreview) playJoinSound();
+    _roomPreview = false;
 
     /* Комната открыта, controls видимы → чистая раскладка короны по актуальной
        геометрии (addParticipant уже дёрнул, но здесь — гарантия после смены режима). */

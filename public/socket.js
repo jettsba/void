@@ -121,6 +121,7 @@ function setReconnectHandlers({ onAttempt, onSuccess, onFailed }) {
 
 /** Закрыть сокет штатно (вызывается из script.js при leaveRoom / отмене). */
 function resetSocketConnection() {
+    _inboundHeld = null;
     cancelReconnect();
     stopLivenessWatchdog();
     _outgoingBuffer.clear();
@@ -144,7 +145,36 @@ function cancelReconnect() {
     reconnectAttempt = 0;
 }
 
+/* Вход параллельно с микрофоном (room.js): запрос в комнату уходит, пока
+   микрофон ещё поднимается, а всё, что сервер ответит за это время (user-list,
+   offer'ы соседей), ждёт здесь в исходном порядке — peer без своего звука
+   собирать нельзя. Отпускаем, когда `until` разрешился; отказ (вход отменён) —
+   очередь выбрасывается вместе с сокетом. */
+let _inboundHeld = null;
+
+function holdInbound(until) {
+    const queue = [];
+    _inboundHeld = queue;
+    until.then(() => {
+        if (_inboundHeld !== queue) return;
+        _inboundHeld = null;
+        for (const data of queue) handleSocketMessage(data);
+    }, () => {
+        if (_inboundHeld === queue) _inboundHeld = null;
+    });
+}
+
 function connectSocket() {
+    /* Сокет уже открывается (лобби после выхода, прогрев) — ждём его, а не
+       плодим второй: на медленной сети «создать» сразу после выхода открывало
+       параллельный сокет, и старый потом гас с переподключением. */
+    if (socket && socket.readyState === 0 && socket._ready) return socket._ready;
+    const ready = openSocket();
+    if (socket && socket.readyState === 0) socket._ready = ready;
+    return ready;
+}
+
+function openSocket() {
     return new Promise((resolve, reject) => {
 
         if (socket && socket.readyState === 1) {
@@ -208,6 +238,7 @@ function connectSocket() {
                     log.warn("ws", "invalid message", { err: err?.message || String(err) });
                     return;
                 }
+                if (_inboundHeld) { _inboundHeld.push(data); return; }
                 handleSocketMessage(data);
             });
 

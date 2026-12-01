@@ -9,7 +9,8 @@
    Same fix as Lightweight (src/lib/viewport.ts).
 
    - --screen-h: the screen height, the body's min-height (base.css);
-   - --app-h: what is actually painted (innerHeight), the .app height. Not
+   - --app-h: what is actually painted (the screen; innerHeight lags behind
+     it on launch), the .app height. Not
      re-read while a field has focus: the keyboard moves it then and the
      layout must hold.
    Browsers keep the CSS fallbacks (100%, 100dvh), which they get right.
@@ -29,7 +30,11 @@
     function set() {
         root.setProperty("--screen-h", screenH() + "px");
         if (typing()) return;
-        root.setProperty("--app-h", window.innerHeight + "px");
+        /* Painted area = the screen once the body reaches it, but innerHeight
+           catches up late, sometimes only on the first tap (the centre block
+           sat high, the logo — pinned to the top — did not). The screen
+           height is known from the first frame: never go below it. */
+        root.setProperty("--app-h", Math.max(window.innerHeight, screenH()) + "px");
         /* The keyboard scrolls the page to show a field and iOS does not always
            scroll it back (same as Lightweight). */
         if (window.scrollY !== 0) window.scrollTo(0, 0);
