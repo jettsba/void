@@ -27,6 +27,22 @@
 
 window.VoidChangelog = [
     {
+        version: "1.13.6",
+        date: "2026-12-01",
+        ru: [
+            "интерфейс на экране входа на десктопе больше не поднимается",
+            "убраны следы за ползунком громкости камеры на телефоне",
+            "выход из комнаты на телефоне стал быстрее",
+            "- также исправлено воспроизведение звука выхода"
+        ],
+        en: [
+            "the interface on the desktop start screen no longer shifts up",
+            "removed trails behind the camera volume slider on phones",
+            "leaving a room on phones is faster",
+            "- the leave sound playback is fixed too"
+        ]
+    },
+    {
         version: "1.13.5",
         date: "2026-12-01",
         ru: [

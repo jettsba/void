@@ -2,6 +2,7 @@
 const TOUCH_ONLY = matchMedia("(hover: none) and (pointer: coarse)");
 
 async function tryJoin() {
+    flushMediaTeardown();
     /* currentRoomCode != null — вход уже идёт (ждём микрофон/сокет/ответ).
        Второй Enter/клик слал повторный join, его confirm сервер отбивал, и
        человека выкидывало из только что открытой комнаты. Все пути отказа
@@ -87,6 +88,7 @@ function releaseOrphanMic(ready) {
 }
 
 async function runEntry(sendRequest) {
+    flushMediaTeardown();
     const attempt = _entryAttempt = {};
     const live = () => _entryAttempt === attempt;
 
@@ -281,7 +283,8 @@ function closeMicBlockedModal() {
  * и при потере соединения. НЕ отправляет ничего на сервер — это ответственность
  * вызывающего (leaveRoom отсылает leave-room до вызова, handleConnectionLost не отсылает).
  */
-function tearDownRoomState() {
+function tearDownRoomState({ deferMedia = false } = {}) {
+    flushMediaTeardown();
     closePingPanel();
     stopConnQualityMonitor();
     resetInviteHint();
@@ -307,10 +310,20 @@ function tearDownRoomState() {
     leaveToken = null;
     window.VoidSafety?.reset();
     if (typeof resetRoomCloseState === "function") resetRoomCloseState();
-    closeAllConnections();
 
+    /* Сокет закрываем сразу: никаких сообщений комнаты в лобби. Второй раз
+       его не трогать — лобби тут же поднимает новый (присутствие друзей). */
     if (typeof resetSocketConnection === "function") {
         resetSocketConnection();
+    }
+    if (deferMedia) {
+        _pendingMediaTeardown = closeAllConnections;
+        /* rAF — перед отрисовкой, таймер из него — уже после неё. Фолбэк —
+           скрытая вкладка, где rAF не идёт. Новый вход флашит раньше. */
+        requestAnimationFrame(() => setTimeout(flushMediaTeardown, 0));
+        setTimeout(flushMediaTeardown, 300);
+    } else {
+        closeAllConnections();
     }
 
     isJoined = false;
@@ -433,9 +446,26 @@ function handleConnectionLost() {
 /* Работает и для ещё не подтверждённой комнаты («создать» рисует её сразу,
    previewRoomUI): leave-room уходит следом за create-room, сервер обработает
    по порядку, а tearDownRoomState гасит недоделанный вход. */
+/* Выход в две фазы. Экран — сразу, в обработчике тапа. Медиа (стоп
+   микрофона, закрытие пиров и аудиоконтекста) — после отрисовки лобби: на
+   iPhone эти вызовы держат главный поток ~секунду, и раньше всё это время
+   человек смотрел на замёрзшую комнату. */
+let _pendingMediaTeardown = null;
+
+function flushMediaTeardown() {
+    const run = _pendingMediaTeardown;
+    _pendingMediaTeardown = null;
+    if (run) run();
+}
+
 function leaveRoom() {
 
-    playLeaveSound();
+    /* Телефон: звук — после остановки микрофона. Пока захват жив, iOS держит
+       звук в режиме звонка; выключение микрофона перестраивает аудиосессию,
+       и клип, начатый до этого, обрывался или переигрывался громче. */
+    const soundLater = TOUCH_ONLY.matches;
+    window.VoidSounds?.stopRoomClips?.();
+    if (!soundLater) playLeaveSound();
 
     /* F10: 100ms ожидание flush не гарантировано на медленных аплинках —
        сообщение могло не выйти из TCP-буфера, и сервер чистил нас через
@@ -453,7 +483,11 @@ function leaveRoom() {
     });
 
     if (typeof forgetRoomPass === "function") forgetRoomPass();
-    tearDownRoomState();
+    tearDownRoomState({ deferMedia: true });
+    if (soundLater) {
+        const run = _pendingMediaTeardown;
+        _pendingMediaTeardown = () => { run?.(); setTimeout(playLeaveSound, 150); };
+    }
 }
 
 /**
@@ -465,6 +499,7 @@ const CREATE_ROOM_MAX_RETRIES = 5;
 let createRoomRetryCount = 0;
 
 async function handleCreateClick() {
+    flushMediaTeardown();
 
     /* Защита от двойного клика, как в tryJoin. Код ставим сразу, ещё до
        await'ов — он и есть метка «создание идёт» (sendCreateRoomAttempt его

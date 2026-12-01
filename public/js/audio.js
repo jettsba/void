@@ -41,6 +41,10 @@ function _roomClip(kind) {
     return (_leaveClip || (_leaveClip = _mkClip('static/audio-out.mp3')));
 }
 function _mkClip(src) { const a = new Audio(src); a.preload = 'auto'; return a; }
+/* Играющие клоны. Свой выход глушит хвосты прошлых: iOS, прерванный
+   перестройкой аудиосессии, мог доиграть их потом разом со свежим. */
+const _liveClips = new Set();
+function _dropClip(a) { _liveClips.delete(a); a.removeAttribute('src'); a.load(); }
 function _playRoomClip(kind) {
     try {
         const eff = _effSfx();
@@ -50,8 +54,9 @@ function _playRoomClip(kind) {
         if (a.setSinkId && _sfxSink) a.setSinkId(_sfxSink).catch(() => {});
         // Drop the source once played so the clip can't linger as the OS
         // "now playing" item that a media key would replay.
-        a.addEventListener('ended', () => { a.removeAttribute('src'); a.load(); }, { once: true });
-        a.play().catch(() => {});
+        a.addEventListener('ended', () => _dropClip(a), { once: true });
+        _liveClips.add(a);
+        a.play().catch(() => _dropClip(a));
     } catch (_) {}
 }
 
@@ -72,6 +77,7 @@ const VoidSounds = {
     selfLeave() { _playRoomClip('leave'); },
     peerJoin()  { _playRoomClip('join'); },
     peerLeave() { _playRoomClip('leave'); },
+    stopRoomClips() { for (const a of [..._liveClips]) { try { a.pause(); } catch (_) {} _dropClip(a); } },
     // остальное — синтез
     mic(on)     { on ? _sfx()?.micOn() : _sfx()?.micOff(); },
     sound(on)   { on ? _sfx()?.soundOn() : _sfx()?.soundOff(); },

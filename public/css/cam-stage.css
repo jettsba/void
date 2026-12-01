@@ -710,8 +710,11 @@ body.show-cam-tiers .cam-tier {
     border-radius: 50%;
     background: var(--fg);
     transform: translate(-50%, 50%);
-    filter: drop-shadow(0 0 4px rgba(230, 230, 232, 0.45));
-    transition: filter var(--t-fast);
+    /* Свечение — box-shadow, не filter: drop-shadow. Область фильтра WebKit
+       (iPhone) при движении точки не перерисовывал — на дорожке оставались
+       квадратные следы прошлых положений. */
+    box-shadow: 0 0 4px rgba(230, 230, 232, 0.45);
+    transition: box-shadow var(--t-fast);
 }
 
 .cam-tile.vol-drag .cam-vol-fill {
@@ -719,7 +722,7 @@ body.show-cam-tiers .cam-tier {
 }
 
 .cam-tile.vol-drag .cam-vol-knob {
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
 }
 
 .cam-tile.is-silent .cam-vol-track {
@@ -749,6 +752,12 @@ body.show-cam-tiers .cam-tier {
         background: rgba(16, 16, 18, 0.78);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+    }
+
+    /* Свой слой у слайдера: перерисовка при перетаскивании остаётся внутри
+       него, а не в слое живого видео под ним (там iOS и оставлял мусор). */
+    .cam-vol {
+        transform: translateZ(0);
     }
 }
 

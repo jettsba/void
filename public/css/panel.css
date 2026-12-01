@@ -60,6 +60,11 @@
     display: none;
 }
 
+/* Замер squeeze (app.js reflowLobbyPanel): оба суб-блока в раскладке на
+   время синхронного замера, на экран не попадает. */
+.app .panel-area.is-measuring .panel-controls { display: grid; }
+.app .panel-area.is-measuring .panel-tail { display: flex; }
+
 /* === Toast ошибок entry-флоу — над полем ввода кода ===
    В v0.9.16 был перенесён в общий toast-host над футером, но в v0.9.17
    вернули обратно: эти ошибки контекстные («code-taken», «mic-blocked»,

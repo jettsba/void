@@ -169,6 +169,16 @@ function init() {
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(scheduleLobbyPanelFit);
     }
+    /* Десктоп (мак): страница грузится в ещё не показанном окне, и первый
+       замер мог пройти по чужой геометрии — лобби стояло выше на ~70px до
+       первого входа в комнату (только смена режима его и пересчитывала).
+       Показ/фокус окна — момент, когда геометрия точно настоящая. */
+    window.addEventListener("load", scheduleLobbyPanelFit);
+    window.addEventListener("focus", scheduleLobbyPanelFit);
+    window.addEventListener("pageshow", scheduleLobbyPanelFit);
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) scheduleLobbyPanelFit();
+    });
     scheduleLobbyPanelFit();
     /* M2.2: intro теперь <form id="introForm">. Submit-event универсален
        для любой клавиатуры (включая Android IME, где keydown('Enter')
@@ -847,14 +857,17 @@ function reflowLobbyPanel() {
 
     const pr = panel.getBoundingClientRect();
 
-    /* Самый нижний ВИДИМЫЙ суб-блок: tail (lobby) / controls (комната) уходят
-       ниже бокса .panel-area. offsetParent === null у скрытых по режиму. */
+    /* Самый нижний суб-блок ОБОИХ режимов: tail (lobby) и controls (комната)
+       уходят ниже бокса .panel-area. Меряем оба сразу (.is-measuring на миг
+       включает скрытый, в одном таске — до отрисовки не доходит): squeeze
+       один на оба режима, иначе на каждом входе/выходе панель прыгала на
+       разницу их высот (лобби выше комнаты на ~15px в низком окне). */
     let bottom = pr.bottom;
+    panel.classList.add("is-measuring");
     panel.querySelectorAll(".panel-tail, .panel-controls").forEach((el) => {
-        if (el.offsetParent !== null) {
-            bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
-        }
+        bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
     });
+    panel.classList.remove("is-measuring");
 
     const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const footerGap = rootPx * 0.5;      /* небольшой зазор до строки футера */
