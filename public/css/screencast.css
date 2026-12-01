@@ -195,6 +195,18 @@ html.desktop:not(.screen-native-fs) .screen-overlay-close {
     top: calc(1.43rem + var(--titlebar-h));
 }
 
+/* mac: светофор слева, справа полоса пустая — крестик зеркалит отступ
+   нижних кнопок, как в вебе. */
+html.desktop.mac .screen-overlay-close {
+    top: 1.43rem;
+}
+
+/* …а полоса перетаскивания (она выше оверлея) не доходит до крестика,
+   иначе его верхний край тащил бы окно вместо клика. */
+html.desktop.mac:has(.screen-overlay.is-visible) .void-titlebar {
+    right: calc(1.43rem + var(--overlay-btn) + 0.57rem);
+}
+
 .screen-overlay.is-visible {
     opacity: 1;
     pointer-events: auto;

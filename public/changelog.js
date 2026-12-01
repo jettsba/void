@@ -27,6 +27,30 @@
 
 window.VoidChangelog = [
     {
+        version: "1.13.5",
+        date: "2026-12-01",
+        ru: [
+            "исправлено залипание клавиш при включенной камере на телефоне",
+            "клик по маленькой плитке камеры теперь сразу разворачивает ее в фокус",
+            "ники под участниками стоят ровно и не налезают друг на друга",
+            "- иконки внутри участников уменьшаются вместе с ними",
+            "исправлена иконка громкости на плитке камеры",
+            "на миниатюре камеры ник больше не обрезается",
+            "экран входа на десктопе больше не съезжает вверх при запуске",
+            "кнопка «назад» в настройках больше не горит подсвеченной"
+        ],
+        en: [
+            "fixed buttons sticking on phones with the camera on",
+            "clicking a small camera tile now brings it straight into focus",
+            "nicknames under participants sit centred and no longer overlap",
+            "- icons inside participants shrink along with them",
+            "fixed the volume icon on a camera tile",
+            "a camera thumbnail no longer cuts the nickname",
+            "the desktop start screen no longer shifts up on launch",
+            "the back button in settings no longer stays highlighted"
+        ]
+    },
+    {
         version: "1.13.4",
         date: "2026-11-30",
         ru: [

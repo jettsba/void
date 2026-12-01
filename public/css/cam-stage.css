@@ -85,6 +85,12 @@
     display: inline;
 }
 
+/* Пустая вторая строка (неразрывный пробел держит высоту ника в короне) в
+   ряду не нужна: вместе с gap она сдвигала ник влево от центра блоба. */
+.app.cams .participant-name-line.is-blank {
+    display: none;
+}
+
 @media (hover: hover) {
     .app.cams .participant:hover .participant-name {
         opacity: 1;
@@ -327,6 +333,10 @@
     transition: opacity var(--t-med);
 }
 
+.cam-tile.thumb .cam-you {
+    display: none;
+}
+
 .cam-nick > span {
     min-width: 0;
     overflow: hidden;
@@ -476,9 +486,7 @@ body.show-cam-tiers .cam-tier {
 
 .cam-expand,
 .cam-vol,
-.cam-flip,
-.cam-hvol,
-.cam-up {
+.cam-flip {
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--t-med);
@@ -490,15 +498,13 @@ body.show-cam-tiers .cam-tier {
 
 .cam-tile.is-ctl:not(.thumb) .cam-expand,
 .cam-tile.is-ctl:not(.thumb):not(.is-self) .cam-vol,
-.cam-tile.is-ctl.is-self.can-flip:not(.thumb) .cam-flip,
-.cam-tile.thumb.is-ctl:not(.is-self) .cam-hvol {
+.cam-tile.is-ctl.is-self.can-flip:not(.thumb) .cam-flip {
     opacity: 1;
     pointer-events: auto;
 }
 
 .cam-tile.thumb .cam-vol,
 .cam-tile.thumb .cam-flip,
-.cam-tile:not(.thumb) .cam-hvol,
 .cam-stage.lone .cam-expand {
     display: none;
 }
@@ -557,6 +563,11 @@ body.show-cam-tiers .cam-tier {
     border-color: var(--fg-2);
 }
 
+/* Глиф «громкость» (2…18.5 из 24) тяжелее слева — центрируем по чернилам. */
+.cam-vol-btn .i-vol {
+    translate: 0.07rem 0;
+}
+
 .cam-expand svg,
 .cam-flip svg,
 .cam-vol-btn svg {
@@ -592,10 +603,6 @@ body.show-cam-tiers .cam-tier {
    уезжала вверх от низа квадрата. */
 .cam-vol {
     height: var(--cb);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
     overflow: hidden;
 }
 
@@ -625,9 +632,16 @@ body.show-cam-tiers .cam-tier {
 }
 
 
+/* Прибита к низу квадрата абсолютом, без флекса: флекс-раскладка
+   переполненного квадрата в WebKit (мак, iPhone) всё равно уводила иконку
+   вверх. Квадрат = border-box, внутри --cb − 2 × 1px рамки. */
 .cam-vol-btn {
-    flex: 0 0 calc(var(--cb) - 2px);
-    width: 100%;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--cb) - 2px);
+    margin: 0;
     display: grid;
     place-items: center;
     padding: 0;
@@ -710,73 +724,6 @@ body.show-cam-tiers .cam-tier {
 
 .cam-tile.is-silent .cam-vol-track {
     opacity: 0.35;
-}
-
-/* миниатюра: линия с точкой над плиткой */
-.cam-tile.thumb.is-ctl:not(.is-self) {
-    translate: 0 0.86rem;
-}
-
-.cam-hvol {
-    position: absolute;
-    left: 0.36rem;
-    right: 0.36rem;
-    top: -1rem;
-    height: 0.86rem;
-    display: flex;
-    align-items: center;
-    cursor: ew-resize;
-    touch-action: none;
-}
-
-.cam-hvol .cam-vol-track {
-    width: 100%;
-    height: 3px;
-}
-
-.cam-hvol .cam-vol-fill {
-    top: 0;
-    right: auto;
-    height: auto;
-    width: calc(var(--v, 1) * 100%);
-}
-
-.cam-hvol .cam-vol-knob {
-    left: calc(var(--v, 1) * 100%);
-    top: 50%;
-    bottom: auto;
-    width: 0.64rem;
-    height: 0.64rem;
-    transform: translate(-50%, -50%);
-}
-
-.cam-up {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: rgba(10, 10, 11, 0.55);
-    color: var(--fg);
-}
-
-.cam-up svg {
-    width: 1.29rem;
-    height: 1.29rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.cam-tile.thumb.is-ctl .cam-up {
-    opacity: 1;
-}
-
-.cam-tile.thumb.is-ctl .cam-tag {
-    opacity: 1;
-    visibility: visible;
-    transition: color var(--t-fast), opacity var(--t-med), visibility 0s;
 }
 
 /* Тач: наведения нет — первый тап по иконке раскрывает слайдер (.vol-open),
@@ -864,7 +811,7 @@ body.show-cam-tiers .cam-tier {
         justify-content: center;
     }
 
-    .app.cams .participant-name-line:last-child {
+    .app.cams .participant-name-line {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;

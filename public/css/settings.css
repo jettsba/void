@@ -3294,6 +3294,7 @@
 
 /* Панель получает фокус при открытии пальцем/мышью (settings.js openPanel) —
    рамка фокуса на ней не нужна. */
-.settings-panel:focus {
+.settings-panel:focus,
+.cat-modal-card:focus {
     outline: none;
 }

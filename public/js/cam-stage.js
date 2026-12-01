@@ -248,7 +248,6 @@
         el.insertAdjacentHTML("beforeend",
             '<span class="cam-speak" aria-hidden="true"></span>' +
             '<span class="cam-wait" aria-hidden="true"><i></i><i></i><i></i></span>' +
-            '<span class="cam-up" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>' +
             /* справа снизу, как у демки на весь экран: громкость (квадрат,
                по наведению растёт вверх слайдером) и под ней «развернуть» */
             '<span class="cam-vol"><span class="cam-vol-slider" role="slider" aria-valuemin="0" aria-valuemax="100">' +
@@ -258,9 +257,6 @@
             '<button type="button" class="cam-expand">' +
             '<svg class="i-max" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>' +
             '<svg class="i-min" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3a2 2 0 0 0 2-2V3M16 3v3a2 2 0 0 0 2 2h3M21 16h-3a2 2 0 0 0-2 2v3M8 21v-3a2 2 0 0 0-2-2H3"/></svg></button>' +
-            /* миниатюра фокуса: громкость — линией с точкой над плиткой (как дуга блоба) */
-            '<span class="cam-hvol" role="slider" aria-valuemin="0" aria-valuemax="100">' +
-            '<span class="cam-vol-track"><i class="cam-vol-fill"></i><i class="cam-vol-knob"></i></span></span>' +
             '<button type="button" class="cam-screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/>' +
             '<path d="M10 14 L15 9"/><path d="M11 9 H15 V13"/><path d="M8 20 H16"/></svg><span></span></button>' +
             '<span class="cam-tag">' + ICON_MIC + ICON_DEAF + '<span class="cam-nick"><span></span></span></span>' +
@@ -290,12 +286,19 @@
 
     function fillNick(t, id) {
         const self = id === selfId();
-        const nick = nickOf(id) + (self ? ` (${tr("cam.you")})` : "");
-        t.el.querySelector(".cam-nick > span").textContent = nick;
+        /* «(ты)» отдельным span: на миниатюре его прячем (css/cam-stage.css) —
+           иначе влезающий ник обрезался троеточием ради приписки. */
+        const nickEl = t.el.querySelector(".cam-nick > span");
+        nickEl.textContent = nickOf(id);
+        if (self) {
+            const you = document.createElement("span");
+            you.className = "cam-you";
+            you.textContent = ` (${tr("cam.you")})`;
+            nickEl.appendChild(you);
+        }
         t.el.querySelector(".cam-tag").classList.toggle("is-inert", self);
         t.el.querySelector(".cam-expand").setAttribute("aria-label", tr(S.focus === id ? "cam.unfocus" : "cam.focus"));
         t.el.querySelector(".cam-vol-slider").setAttribute("aria-label", tr("cam.volume"));
-        t.el.querySelector(".cam-hvol").setAttribute("aria-label", tr("cam.volume"));
         t.el.querySelector(".cam-vol-btn").setAttribute("aria-label", tr("cam.volume"));
         t.el.querySelector(".cam-flip").setAttribute("aria-label", tr("cam.flip"));
         const scr = t.el.querySelector(".cam-screen");
@@ -705,7 +708,6 @@
         el.classList.toggle("is-silent", v <= 0);
         const now = String(Math.round(v * 100));
         el.querySelector(".cam-vol-slider").setAttribute("aria-valuenow", now);
-        el.querySelector(".cam-hvol").setAttribute("aria-valuenow", now);
     }
 
     function setVol(id, el, v) {
@@ -739,7 +741,7 @@
             if (typeof openScreenOverlay === "function") openScreenOverlay(id);
         });
         /* громкость: колесо по всей плитке (как арка блоба, 5 %/щелчок) или
-           тянуть полоску (вертикальная на плитке, горизонтальная над миниатюрой) */
+           тянуть вертикальную полоску в квадрате громкости */
         el.addEventListener("wheel", e => {
             if (S.ctl !== id || self) return;
             e.preventDefault();
@@ -747,14 +749,13 @@
             if (n) setVol(id, el, ((typeof volumeMap !== "undefined" && volumeMap.get(id)) ?? 1) + n * 0.05);
             armCtl();
         }, { passive: false });
-        /* слайдеры: вертикальный в квадрате громкости, горизонтальный над
-           миниатюрой; значение — по дорожке (точка ездит по ней от края до края) */
         const volBox = el.querySelector(".cam-vol");
-        const bindSlider = (bar, vertical) => {
+        /* значение — по дорожке (точка ездит по ней от края до края) */
+        const bindSlider = bar => {
             const track = bar.querySelector(".cam-vol-track");
             const fromPointer = e => {
                 const b = track.getBoundingClientRect();
-                setVol(id, el, vertical ? (b.bottom - e.clientY) / b.height : (e.clientX - b.left) / b.width);
+                setVol(id, el, (b.bottom - e.clientY) / b.height);
             };
             bar.addEventListener("pointerdown", e => {
                 e.stopPropagation();
@@ -767,8 +768,7 @@
             bar.addEventListener("pointercancel", stopBar);
             bar.addEventListener("click", e => e.stopPropagation());
         };
-        bindSlider(el.querySelector(".cam-vol-slider"), true);
-        bindSlider(el.querySelector(".cam-hvol"), false);
+        bindSlider(el.querySelector(".cam-vol-slider"));
         volBox.addEventListener("pointerdown", e => e.stopPropagation());
         volBox.addEventListener("click", e => e.stopPropagation());
         /* иконка: тишина ↔ прошлая громкость. Тач: наведения нет — первый тап
@@ -797,7 +797,7 @@
             window.VoidFriendsUI?.openPersonProfile?.(id);
         });
         el.addEventListener("pointerdown", e => {
-            if (e.button !== 0 || e.target.closest(".cam-tag, .cam-expand, .cam-vol, .cam-hvol, .cam-flip, .cam-screen")) return;
+            if (e.button !== 0 || e.target.closest(".cam-tag, .cam-expand, .cam-vol, .cam-flip, .cam-screen")) return;
             if (!t.rect) return;
             dragState = { id, sx: e.clientX, sy: e.clientY, ox: t.rect.x, oy: t.rect.y, moved: false };
             try { el.setPointerCapture(e.pointerId); } catch (_) {}
@@ -827,10 +827,9 @@
             dragState = null;
             el.classList.remove("is-drag");
             if (!moved) {
-                /* клик = режим управления (громкость, кнопка фокуса); миниатюра
-                   в режиме управления — второй клик в фокус. Телефон: миниатюра
-                   сразу в фокус (на ней нет места под управление). */
-                if (el.classList.contains("thumb") && (isPhone() || S.ctl === id)) { S.focus = id; S.ctl = null; }
+                /* клик = режим управления (громкость, кнопка фокуса);
+                   миниатюра — сразу в фокус, везде (как на телефоне). */
+                if (el.classList.contains("thumb")) { S.focus = id; S.ctl = null; }
                 else S.ctl = S.ctl === id ? null : id;
                 armCtl(); layoutAll(); return;
             }

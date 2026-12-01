@@ -150,6 +150,12 @@ function init() {
        после resize (высота окна), при смене режима entry↔room (меняется
        нижний суб-блок панели) и после загрузки шрифтов (layout-сдвиг). */
     window.addEventListener("resize", scheduleLobbyPanelFit);
+    /* Окно получает размер и без resize (десктоп показывает окно уже после
+       загрузки страницы) — ловим по факту. Squeeze — transform, размеров
+       не меняет, петли нет. */
+    if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(scheduleLobbyPanelFit).observe(document.documentElement);
+    }
     if (typeof MutationObserver !== "undefined") {
         if (app) {
             new MutationObserver(scheduleLobbyPanelFit)
@@ -832,6 +838,12 @@ function reflowLobbyPanel() {
         if (typeof scheduleParticipantsLayout === "function") scheduleParticipantsLayout(true);
         return;
     }
+
+    /* Окно ещё без размера (десктоп до показа окна, скрытая вкладка): мерить
+       нечего — без этой проверки squeeze считался по нулевой высоте (~110px)
+       и залипал, лобби стояло выше, пока что-нибудь не пересчитает.
+       ResizeObserver ниже позовёт снова, когда окно получит размер. */
+    if (!window.innerHeight || !footer.getBoundingClientRect().height) return;
 
     const pr = panel.getBoundingClientRect();
 

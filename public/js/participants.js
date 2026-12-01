@@ -171,7 +171,7 @@ function refreshParticipantLabels() {
         const nameEl = el.querySelector(".participant-name");
         const apply = () => {
             lines[0].textContent = w1;
-            if (lines[1]) lines[1].textContent = w2 || "\u00a0";
+            if (lines[1]) { lines[1].textContent = w2 || "\u00a0"; lines[1].classList.toggle("is-blank", !w2); }
         };
         if (!nameEl || matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
         nameEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-in" }).onfinish = () => {
@@ -198,7 +198,7 @@ function addParticipant(userId, nickname) {
         const lines = exists.querySelectorAll(".participant-name-line");
         const [w1, w2] = splitNicknameLines(participantLabel(userId, nickname));
         if (lines[0]) lines[0].textContent = w1;
-        if (lines[1]) lines[1].textContent = w2 || " ";
+        if (lines[1]) { lines[1].textContent = w2 || "\u00a0"; lines[1].classList.toggle("is-blank", !w2); }
         const nameEl = exists.querySelector(".participant-name");
         nameEl?.classList.toggle("premium", isPremiumNickname(nickname));
         return;
@@ -233,6 +233,9 @@ function addParticipant(userId, nickname) {
     const line2 = document.createElement("span");
     line2.className = "participant-name-line";
     line2.textContent = word2 || "\u00a0";
+    /* пустая вторая строка держит высоту ника в короне; в ряду камер (одна
+       строка) её прячем — иначе она сдвигает ник влево (css/cam-stage.css) */
+    line2.classList.toggle("is-blank", !word2);
     name.appendChild(line1);
     name.appendChild(line2);
 
@@ -481,11 +484,17 @@ function _computeArc(others, pos, sz, rad, region, dip) {
    ряд; 6-10 — два ряда (первый 5, второй — остаток, тоже центрирован). Весь блок
    центрируется по вертикали в области. Без дуги, без релаксации (шаг гарантирует
    отсутствие наложений). Порядок — DOM (self на своём месте, не в центре). */
-function _computeRows(els, pos, sz, nameH, region) {
+function _computeRows(els, pos, sz, nameH, region, remPx) {
     pos.clear();
     const n = els.length, perRow = 5;
     const rows = n <= perRow ? [els] : [els.slice(0, perRow), els.slice(perRow)];
-    const gapX = sz * 1.42;
+    /* Шаг — по блобу ИЛИ по самому широкому нику (шрифт ника не меньше
+       0.62rem, мелкий блоб его не ужимает — ники налезали друг на друга),
+       но не шире, чем влезает в полосу. */
+    const nameW = Math.max(0, ...els.map(e => _nameHalfWidth(e, sz, remPx) * 2));
+    const cols = Math.min(n, perRow);
+    let gapX = Math.max(sz * 1.42, nameW + 0.57 * remPx);
+    if (cols > 1) gapX = Math.min(gapX, Math.max(sz * 1.42, (2 * region.halfW - sz) / (cols - 1)));
     const rowGap = sz + nameH + sz * 0.28;
     const y0 = -((rows.length - 1) * rowGap) / 2;
     rows.forEach((row, ri) => {
@@ -611,7 +620,7 @@ function layoutCorona() {
         let f = Math.min(1, band / fitH(sz), (2 * region.halfW) / fitW(sz));
         sz = selfSz = Math.max(0.35 * sz, sz * f);
         nameH = selfNameH = _nameHeight(sz, remPx);
-        _computeRows(els, pos, sz, nameH, region);           // все N — строками (self в DOM-порядке)
+        _computeRows(els, pos, sz, nameH, region, remPx);           // все N — строками (self в DOM-порядке)
     } else if (n === 1) {
         pos.set(els[0], { x: 0, y: 0 });
     } else if (n === 2) {

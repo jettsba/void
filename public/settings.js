@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.13.4";
+    const APP_VERSION = "1.13.5";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -1989,8 +1989,18 @@ ${audioDevicesHtml}
         el.classList.add("is-open");
         el.setAttribute("aria-hidden", "false");
         if (typeof onOpen === "function") onOpen();
-        requestAnimationFrame(() =>
-            el.querySelector(".cat-modal-close")?.focus({ preventScroll: true }));
+        /* Как у панели: пальцем/мышью фокус на карточку, не на «назад» —
+           иначе WebKit рисует программный фокус как :focus-visible и кнопка
+           висит подсвеченной до первого клика мимо. */
+        requestAnimationFrame(() => {
+            if (_lastInputWasKeyboard) {
+                el.querySelector(".cat-modal-close")?.focus({ preventScroll: true });
+                return;
+            }
+            const card = el.querySelector(".cat-modal-card") || el;
+            if (!card.hasAttribute("tabindex")) card.setAttribute("tabindex", "-1");
+            card.focus({ preventScroll: true });
+        });
     }
 
     function closeCatModal(el) {
@@ -2001,8 +2011,10 @@ ${audioDevicesHtml}
         if (el === currentCatModal) currentCatModal = null;
         updateCatValues();
         /* Возвращаем фокус на строку категории, с которой модалка открыта. */
-        if (lastCatTrigger && typeof lastCatTrigger.focus === "function") {
+        if (_lastInputWasKeyboard && lastCatTrigger && typeof lastCatTrigger.focus === "function") {
             lastCatTrigger.focus({ preventScroll: true });
+        } else if (el.contains(document.activeElement)) {
+            document.activeElement.blur();
         }
         lastCatTrigger = null;
     }

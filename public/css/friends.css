@@ -1899,7 +1899,6 @@
         bottom: 0;
         z-index: 60;
         width: auto;
-        padding-bottom: var(--safe-b);
         border-width: 1px 0 0;
         border-radius: 2px 2px 0 0;
         transform: translateY(100%);
@@ -1908,6 +1907,20 @@
 
     .friends.is-open .friends-pop {
         transform: none;
+    }
+
+    /* Полоса вкладок доходит до низа экрана: зона под домашней полоской —
+       часть вкладок (с их заливкой и разделителями), а не пустая подложка
+       под ними. Подпись — по центру видимой строки: от нижней кромки
+       отступаем половину безопасной зоны (полоска тонкая, целиком её
+       обходить незачем — подпись висела под самым верхом). */
+    .friends-head {
+        height: calc(var(--fhead-h) + var(--safe-b) / 2);
+    }
+
+    .fbar-seg,
+    .friends-head .fbar-add {
+        padding-bottom: calc(var(--safe-b) / 2);
     }
 
     .friends-panes {
