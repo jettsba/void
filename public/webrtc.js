@@ -2228,6 +2228,15 @@ function closeAllConnections() {
     relayPinnedPeers.clear();
     peerDirectFlaps.clear();
 
+    stopLocalMedia();
+
+    log.debug("rtc", "stopped");
+}
+
+/* Микрофон и аудиоконтекст — без пиров. Выход на телефоне зовёт это первым:
+   звук выхода ждёт только перестройки аудиосессии iOS после стопа захвата,
+   а не всей разборки пиров (~секунда на iPhone). Повторный вызов — no-op. */
+function stopLocalMedia() {
     if (localStream) {
         localStream.getTracks().forEach(track => {
             track.stop();
@@ -2251,8 +2260,6 @@ function closeAllConnections() {
         try { audioContext.close(); } catch (_) {}
         audioContext = null;
     }
-
-    log.debug("rtc", "stopped");
 }
 
 /**

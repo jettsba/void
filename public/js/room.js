@@ -283,7 +283,7 @@ function closeMicBlockedModal() {
  * и при потере соединения. НЕ отправляет ничего на сервер — это ответственность
  * вызывающего (leaveRoom отсылает leave-room до вызова, handleConnectionLost не отсылает).
  */
-function tearDownRoomState({ deferMedia = false } = {}) {
+function tearDownRoomState({ deferMedia = false, beforeMedia = null } = {}) {
     flushMediaTeardown();
     closePingPanel();
     stopConnQualityMonitor();
@@ -317,11 +317,19 @@ function tearDownRoomState({ deferMedia = false } = {}) {
         resetSocketConnection();
     }
     if (deferMedia) {
-        _pendingMediaTeardown = closeAllConnections;
+        const run = () => closeAllConnections();
+        _pendingMediaTeardown = run;
         /* rAF — перед отрисовкой, таймер из него — уже после неё. Фолбэк —
-           скрытая вкладка, где rAF не идёт. Новый вход флашит раньше. */
-        requestAnimationFrame(() => setTimeout(flushMediaTeardown, 0));
-        setTimeout(flushMediaTeardown, 300);
+           скрытая вкладка, где rAF не идёт. Новый вход флашит раньше.
+           beforeMedia (выход на телефоне) сам доводит до flush. */
+        let kicked = false;
+        const kick = () => {
+            if (kicked || _pendingMediaTeardown !== run) return;
+            kicked = true;
+            if (beforeMedia) beforeMedia(); else flushMediaTeardown();
+        };
+        requestAnimationFrame(() => setTimeout(kick, 0));
+        setTimeout(kick, 300);
     } else {
         closeAllConnections();
     }
@@ -483,11 +491,19 @@ function leaveRoom() {
     });
 
     if (typeof forgetRoomPass === "function") forgetRoomPass();
-    tearDownRoomState({ deferMedia: true });
-    if (soundLater) {
-        const run = _pendingMediaTeardown;
-        _pendingMediaTeardown = () => { run?.(); setTimeout(playLeaveSound, 150); };
-    }
+    /* Телефон: после отрисовки лобби сперва только микрофон, через 150мс
+       (iOS перестроил сессию) — звук, и лишь затем тяжёлая разборка пиров.
+       Раньше звук ждал всю разборку и опаздывал на секунду. Если новый вход
+       успел зафлашить разборку раньше — звук выхода уже неуместен. */
+    tearDownRoomState({ deferMedia: true, beforeMedia: soundLater ? () => {
+        const pending = _pendingMediaTeardown;
+        stopLocalMedia();
+        setTimeout(() => {
+            if (_pendingMediaTeardown !== pending) return;
+            playLeaveSound();
+            setTimeout(flushMediaTeardown, 0);
+        }, 150);
+    } : null });
 }
 
 /**

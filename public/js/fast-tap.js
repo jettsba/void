@@ -22,8 +22,16 @@
    browser's own one both land, and a toggle (mic, deafen, camera) flips
    twice — looks like the tap did nothing, at random. So after our click the
    browser's trusted click on the same button is swallowed for a moment. The
-   timing uses the events' own timestamps (a busy thread delivers them late),
-   and only a scroll of a container the button sits in vetoes a tap. */
+   timing uses the events' own timestamps, and only a scroll of a container
+   the button sits in vetoes a tap.
+
+   A busy thread can also hand the browser's click over late — after the
+   800 ms window, or after the next touch has already started — and a long
+   task between touchstart and touchend made a quick tap look like a long
+   press. So: every uncancelable touchend we turned into a click owes exactly
+   one browser click, which is swallowed whenever it comes (up to a few
+   seconds), not cleared by the next touch; and the long-press cutoff is
+   generous. */
 (function () {
     "use strict";
 
@@ -31,13 +39,13 @@
 
     const TAP_SEL = 'button, [role="button"], [role="tab"], [role="menuitem"], [role="option"]';
     const SLOP = 10;            // px the finger may wander and still be a tap
-    const MAX_MS = 600;         // longer is a long press: native
+    const MAX_MS = 1500;        // longer is a long press: native
     const SCROLL_QUIET_MS = 100; // a touch that stops a fling is not a tap
 
-    const DEDUPE_MS = 800;      // the browser's own click after ours
+    const OWED_MS = 3000;       // how late the browser's own click may come
     let tap = null;
     let lastScroll = { at: 0, el: null };
-    let synth = null;           // { el, at } — our last click
+    const owed = [];            // { el, at } — browser clicks still to swallow
 
     function targetFor(node) {
         const el = node instanceof Element ? node.closest(TAP_SEL) : null;
@@ -60,17 +68,18 @@
 
     /* The browser's own click after ours (touchend was uncancelable). */
     document.addEventListener("click", (e) => {
-        if (!synth || !e.isTrusted) return;
-        if (e.timeStamp - synth.at > DEDUPE_MS) { synth = null; return; }
-        if (!(e.target instanceof Node) || !synth.el.contains(e.target)) return;
-        synth = null;
+        if (!owed.length || !e.isTrusted) return;
+        const now = performance.now();
+        while (owed.length && now - owed[0].at > OWED_MS) owed.shift();
+        const i = e.target instanceof Node ? owed.findIndex(o => o.el.contains(e.target)) : -1;
+        if (i < 0) return;
+        owed.splice(i, 1);
         e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
 
     document.addEventListener("touchstart", (e) => {
         tap = null;
-        synth = null;           // a new touch: whatever comes next is its own
         if (e.touches.length !== 1) return;
         const el = targetFor(e.target);
         if (!el || scrolledUnder(el, e.timeStamp)) return;
@@ -97,8 +106,9 @@
         /* Lifted over the same button (not one that slid in under the finger). */
         const under = document.elementFromPoint(t.clientX, t.clientY);
         if (!under || targetFor(under) !== cur.el) return;
+        /* Cancelled: no browser click follows. Uncancelable: one will. */
         if (e.cancelable) e.preventDefault();
-        synth = { el: cur.el, at: e.timeStamp };
+        else owed.push({ el: cur.el, at: performance.now() });
         cur.el.click();
     }, { capture: true, passive: false });
 })();
