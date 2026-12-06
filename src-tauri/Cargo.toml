@@ -1,6 +1,6 @@
 [package]
 name = "void-desktop"
-version = "1.13.7"
+version = "1.13.8"
 description = "Void — эфемерные P2P голосовые комнаты"
 authors = ["Void"]
 edition = "2021"

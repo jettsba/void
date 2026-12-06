@@ -1,5 +1,5 @@
 /*
-void — intro: supernova spin-up.
+void – intro: supernova spin-up.
 
    A soft glowing orb sits dead-center. Its spinner ring starts rotating
    already in motion (no dead idle), accelerates smoothly via a physics rotor
@@ -9,13 +9,13 @@ void — intro: supernova spin-up.
    become the header logo dot.
 
    Centering is rock-solid at any browser zoom or Windows DPI scale because:
-     1) the orb is pinned via top:50%/left:50% + translate(-50%, -50%) — the
+     1) the orb is pinned via top:50%/left:50% + translate(-50%, -50%) – the
         most reliable cross-zoom centering primitive in CSS;
      2) the canvas is `position:fixed; inset:0` covering the viewport at
         (0,0), and its buffer is sized via window.innerWidth/Height (layout-
-        independent — getBoundingClientRect can return 0 if called before
+        independent – getBoundingClientRect can return 0 if called before
         layout settles, which is what was making particles only render in a
-        tiny top-left rect — the default 300x150 canvas buffer).
+        tiny top-left rect – the default 300x150 canvas buffer).
 
    skippable: click anywhere or any key.
    ============================================================================ */
@@ -43,7 +43,7 @@ void — intro: supernova spin-up.
 
     /* ---- canvas sizing -----------------------------------------------------
        The canvas is CSS `position: fixed; inset: 0;` which fills the LAYOUT
-       VIEWPORT — i.e., everything EXCLUDING the vertical scrollbar area.
+       VIEWPORT – i.e., everything EXCLUDING the vertical scrollbar area.
        The buffer must match the same area, so we size from
        `document.documentElement.clientWidth/clientHeight` which also excludes
        the scrollbar.
@@ -51,10 +51,10 @@ void — intro: supernova spin-up.
        Why NOT `window.innerWidth`? It returns the visual viewport width
        *including* the scrollbar area. Mismatching buffer (innerWidth*dpr)
        with CSS area (clientWidth) makes the browser stretch the buffer to
-       fit the smaller CSS rect — every drawing coord ends up subpixel-shifted
+       fit the smaller CSS rect – every drawing coord ends up subpixel-shifted
        toward the scrollbar side. At Windows 125% scaling + a ~17px scrollbar,
        this produced a visible ~8 CSS-px drift of particles, scaled to ~10
-       physical pixels — the "съезжает вправо вниз" the user observed.
+       physical pixels – the "съезжает вправо вниз" the user observed.
 
        getBoundingClientRect on the logo also returns layout-viewport coords,
        so once buffer == CSS rect, no per-frame translation is needed: the
@@ -85,7 +85,7 @@ void — intro: supernova spin-up.
         // Without this, canvas is a replaced element whose intrinsic size = its
         // buffer (W*dpr px). Per CSS 2.1 §10.4 (over-constrained absolutely-
         // positioned replaced elements), `inset: 0` LOSES to the intrinsic size
-        // — the canvas ends up rendering at `W*dpr` CSS pixels wide (not at the
+        // – the canvas ends up rendering at `W*dpr` CSS pixels wide (not at the
         // viewport's `W` CSS pixels). The mismatch is proportional to (dpr - 1),
         // which is why particles drifted right/down at dpr=1.25, were perfect
         // at dpr=1.0 (intrinsic == viewport), and drifted left/up at dpr=0.875.
@@ -102,7 +102,7 @@ void — intro: supernova spin-up.
     // re-measure after layout settles in case the first call landed too early.
     window.addEventListener('load', safeResize);
 
-    /* logoCenter — viewport coords. Since the canvas covers the layout
+    /* logoCenter – viewport coords. Since the canvas covers the layout
        viewport at (0,0) and its buffer is sized to match, viewport coords
        ARE canvas drawing coords. */
     function logoCenter() {
@@ -121,7 +121,7 @@ void — intro: supernova spin-up.
      * Emit n particles in a tangential spray. They start on a small ring at
      * the orb's edge, with velocity composed of a radial component (outward)
      * and a tangential component (in the spin direction, so they spiral
-     * outward rather than just exploding radially — much more "alive").
+     * outward rather than just exploding radially – much more "alive").
      *
      * @param n         count
      * @param opts.speed       base radial speed
@@ -159,7 +159,7 @@ void — intro: supernova spin-up.
         }
     }
 
-    /* ---- physics rotor — I·dω/dt = T(t) − μω -----------------------------
+    /* ---- physics rotor – I·dω/dt = T(t) − μω -----------------------------
        Smooth asymptotic spin-up; we just shape the torque profile over
        time and the angular velocity evolves naturally. Sub-class controls
        glow + emission rate by reading omega.                              */
@@ -178,7 +178,7 @@ void — intro: supernova spin-up.
             const u = (tSec - 0.05) / (2.6 - 0.05);
             return 10 + (u * u * u) * 55;
         }
-        return 65;                                      // hold at peak — keep spinning through burst + liftoff
+        return 65;                                      // hold at peak – keep spinning through burst + liftoff
     }
 
     /* ---- shockwave rings on canvas (used for BURST + send-off) --------- */
@@ -200,13 +200,13 @@ void — intro: supernova spin-up.
         for (let i = waves.length - 1; i >= 0; i--) {
             const w = waves[i];
             // Clamp age to [0, ∞). w.bornAt is set with performance.now() INSIDE
-            // a stage fn called from physicsStep called from loop(t) — `t` is
+            // a stage fn called from physicsStep called from loop(t) – `t` is
             // the rAF frame-start timestamp and `performance.now()` is called
             // milliseconds later in the same frame, so for a wave born on the
             // current frame, (t - bornAt) is a small NEGATIVE number. Without
             // this clamp, `eased = 1 - (1 - negativeAge)^3` goes negative,
             // `r = eased * maxR * reachFrac` is negative, and ctx.arc throws
-            // IndexSizeError — which broke the rAF chain and froze the intro.
+            // IndexSizeError – which broke the rAF chain and froze the intro.
             const age = Math.max(0, (now - w.bornAt) / w.duration);
             if (age >= 1) { waves.splice(i, 1); continue; }
             const eased = 1 - Math.pow(1 - age, 3);
@@ -233,7 +233,7 @@ void — intro: supernova spin-up.
          * dropped frames → loop catches up on the next render by sub-stepping
            physics until physics-time matches wall-time;
          * stage events (warming → charging → BURST → liftoff) are triggered
-           by physics-time, not wall-clock setTimeout — so if the browser is
+           by physics-time, not wall-clock setTimeout – so if the browser is
            slow, stages wait for omega to actually reach its expected value
            before firing. Previously, slow frames caused BURST to fire while
            omega was still ramping → "intro ends at low speed".
@@ -278,14 +278,14 @@ void — intro: supernova spin-up.
     ];
 
     function physicsStep(dt) {
-        // semi-implicit Euler — stable for stiff viscous damping
+        // semi-implicit Euler – stable for stiff viscous damping
         const T     = torqueAt(physTime);
         const accel = (T - FRICTION * orbitOmega) / INERTIA;
         orbitOmega += accel * dt;
         if (orbitOmega < 0) orbitOmega = 0;
         orbitAngle += orbitOmega * dt;
 
-        // emission (per physics tick — consistent regardless of frame rate)
+        // emission (per physics tick – consistent regardless of frame rate)
         if (!cleanedUp) {
             const emitRate = Math.min(320, 12 + orbitOmega * 8);
             emitAccum += emitRate * dt;
@@ -305,7 +305,7 @@ void — intro: supernova spin-up.
         physTime += dt;
 
         // Fire any stages whose physics-time has come. Errors are LOGGED, not
-        // silently swallowed — but the stage index still advances so a single
+        // silently swallowed – but the stage index still advances so a single
         // broken stage can't deadlock the intro on itself forever.
         while (stageIdx < STAGES.length && physTime >= STAGES[stageIdx].at) {
             try {
@@ -396,7 +396,7 @@ void — intro: supernova spin-up.
             spawnWave({ duration: 1400, peakAlpha: 0.28, lineWidth: 1.2, reachFrac: 0.75, glow: 5 });
 
             if (!targetRect || targetRect.width === 0 || sourceRect.width === 0) {
-                // no measurable target — just fade the orb out in place
+                // no measurable target – just fade the orb out in place
                 introLogo.style.transform = `translate(-100px, -100px) scale(0.25)`;
                 introLogo.style.opacity   = '0';
                 return;
@@ -431,7 +431,7 @@ void — intro: supernova spin-up.
     // gets stuck staring at the intro.
     setTimeout(function safetyNet() {
         if (!cleanedUp) {
-            console.warn('[intro] safety net triggered after 7s — forcing skipAll');
+            console.warn('[intro] safety net triggered after 7s – forcing skipAll');
             skipAll();
         }
     }, 7000);
@@ -451,13 +451,13 @@ void — intro: supernova spin-up.
     window.addEventListener('keydown', () => { if (!cleanedUp) skipAll(); }, { once: true });
 
     /* The sequence (supernova spin-up):
-         physTime=0.00 — orb wakes, already spinning
-         physTime=0.60 — warming: halo + glow bloom
-         physTime=1.80 — charging: full glow + core swells, spin near peak
-         physTime=2.80 — BURST: shockwave + primary spray
-         physTime=3.00 — trailing echo + secondary spray
-         physTime=3.14 — tertiary debris spray
-         physTime=3.40 — lift-off
+         physTime=0.00 – orb wakes, already spinning
+         physTime=0.60 – warming: halo + glow bloom
+         physTime=1.80 – charging: full glow + core swells, spin near peak
+         physTime=2.80 – BURST: shockwave + primary spray
+         physTime=3.00 – trailing echo + secondary spray
+         physTime=3.14 – tertiary debris spray
+         physTime=3.40 – lift-off
 
        All triggered by the physics-time-driven STAGES table inside loop(),
        so frame drops or background-tab pauses don't desync omega from the

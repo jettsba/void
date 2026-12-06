@@ -55,6 +55,41 @@
         justify-content: center;
         flex-wrap: wrap;
       }
+      /* phones: stacked full-width buttons, same as the landing hero */
+      /* phones: 404 + coda sit in the optical centre of the screen, buttons
+         drop to the bottom. padding-top = button stack height (2×48 + 10),
+         so the auto margins centre the text over the whole area. */
+      @media (max-width: 480px) {
+        body {
+          min-height: 100svh;
+        }
+        .notfound-wrap {
+          align-items: stretch;
+        }
+        .notfound {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          padding-top: 106px;
+        }
+        .notfound-num {
+          margin-top: auto;
+        }
+        .notfound-coda {
+          margin-bottom: auto;
+        }
+        .notfound-actions {
+          margin-top: 40px;
+        }
+        .notfound-actions {
+          flex-direction: column;
+          gap: 10px;
+        }
+        .notfound-actions .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
     </style>
   </head>
   <body>
@@ -73,7 +108,7 @@
       <div class="notfound">
         <div class="notfound-num">404</div>
         <p class="notfound-msg">nothing here.</p>
-        <p class="notfound-coda">— as it should be in void.</p>
+        <p class="notfound-coda">– as it should be in void.</p>
         <div class="notfound-actions">
           <a class="btn primary" href="/en/">
             <span>back home</span>
@@ -103,7 +138,7 @@
           href="https://t.me/casheaterr"
           target="_blank"
           rel="noopener noreferrer"
-          >void by casheaterr</a
+          >crafted by jettsba</a
         >
         · 2026 · <a class="footer-credit-link" href="/en/privacy">privacy</a>
       </p>

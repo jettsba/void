@@ -3112,6 +3112,42 @@
     }
 }
 
+/* download the app — под «сообщить о проблеме», тот же размер, но зелёный
+   (--screen): это действие «наружу», а не техническое. */
+.settings-dl-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.57rem;
+    width: 100%;
+    /* panel is a flex column with gap 1.57rem — pull it up to sit 0.57rem
+       under the bug button, as one pair */
+    margin-top: calc(0.57rem - 1.57rem);
+    padding: 0.71rem 0.86rem;
+    background: rgba(95, 170, 122, 0.04);
+    border: 1px solid rgba(95, 170, 122, 0.32);
+    border-radius: 2px;
+    color: var(--screen);
+    font: inherit;
+    font-size: 0.86rem;
+    text-transform: lowercase;
+    letter-spacing: var(--tracking);
+    text-decoration: none;
+    transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.settings-dl-btn[hidden] { display: none; }
+.settings-dl-btn:focus-visible {
+    outline: none;
+    background: rgba(95, 170, 122, 0.1);
+    border-color: rgba(95, 170, 122, 0.6);
+}
+@media (hover: hover) {
+    .settings-dl-btn:hover {
+        background: rgba(95, 170, 122, 0.1);
+        border-color: rgba(95, 170, 122, 0.6);
+    }
+}
+
 /* support — outline-button (radius 2px, без pill), но с розоватым оттенком. */
 .settings-support-btn {
     flex-direction: row;

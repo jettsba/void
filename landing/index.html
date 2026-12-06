@@ -27,10 +27,10 @@
     </script>
 
     <!-- ====== PRIMARY ====== -->
-    <title>void :: голосовые комнаты без регистрации</title>
+    <title>void :: голосовые и видеозвонки без регистрации</title>
     <meta
       name="description"
-      content="Голосовые комнаты без регистрации, без истории. Открой комнату, поделись кодом — и говори. Голос, чат, экран, файлы. Бесплатно, ничего не сохраняется."
+      content="Голосовые и видеозвонки без регистрации и без истории. Открой комнату, поделись кодом – и говори. Камера, демонстрация экрана, чат, файлы, друзья. Бесплатно."
     />
     <meta name="author" content="void" />
     <meta
@@ -54,10 +54,10 @@
     <!-- ====== OPEN GRAPH (Facebook, LinkedIn, Telegram, Slack, Discord) ====== -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="void" />
-    <meta property="og:title" content="void — leaves no trace." />
+    <meta property="og:title" content="void – leaves no trace." />
     <meta
       property="og:description"
-      content="P2P голосовые комнаты без регистрации и посредников. Открой, поделись кодом — и говори."
+      content="P2P голосовые и видеозвонки без регистрации. Открой комнату, поделись кодом – и говори."
     />
     <meta property="og:url" content="https://void-room.space/" />
     <meta property="og:image" content="https://void-room.space/og.png" />
@@ -68,19 +68,19 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="void — leaves no trace." />
+    <meta property="og:image:alt" content="void – leaves no trace." />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
 
     <!-- ====== TWITTER / X CARD ====== -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="void — leaves no trace." />
+    <meta name="twitter:title" content="void – leaves no trace." />
     <meta
       name="twitter:description"
-      content="P2P голосовые комнаты без регистрации, без истории. Открой, позови друга — и комнаты больше нет."
+      content="P2P голосовые и видеозвонки без регистрации и без истории. Открой, позови друга – и комнаты больше нет."
     />
     <meta name="twitter:image" content="https://void-room.space/og.png" />
-    <meta name="twitter:image:alt" content="void — leaves no trace." />
+    <meta name="twitter:image:alt" content="void – leaves no trace." />
 
     <!-- ====== STRUCTURED DATA (Schema.org) ====== -->
     <script type="application/ld+json">
@@ -94,19 +94,21 @@
             "alternateName": "void-room",
             "url": "https://void-room.space/",
             "applicationCategory": "CommunicationApplication",
-            "operatingSystem": "Web Browser, Windows, macOS",
+            "operatingSystem": "Web Browser, Windows, macOS, Android, iOS",
             "browserRequirements": "Requires a modern browser with WebRTC support (Chrome, Firefox, Safari, Edge).",
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD"
             },
-            "description": "Ephemeral peer-to-peer voice rooms. No accounts, no history, no tracking. Open a room, share the code, talk — and the room is gone.",
+            "description": "Ephemeral peer-to-peer voice rooms. No accounts, no history, no tracking. Open a room, share the code, talk – and the room is gone.",
             "featureList": [
               "Peer-to-peer voice calls",
+              "Video calls with adaptive quality",
               "Screen sharing",
               "Text chat with file sharing",
               "No registration or accounts",
+              "Friends list stored only on your device",
               "No history or recording",
               "End-to-end via WebRTC",
               "Up to 10 participants per room"
@@ -121,8 +123,8 @@
             "dateModified": "{{LASTMOD}}",
             "creator": {
               "@type": "Person",
-              "@id": "https://void-room.space/#casheaterr",
-              "name": "casheaterr",
+              "@id": "https://void-room.space/#jettsba",
+              "name": "jettsba",
               "sameAs": "https://t.me/casheaterr"
             }
           },
@@ -133,12 +135,12 @@
             "url": "https://void-room.space/",
             "logo": {
               "@type": "ImageObject",
-              "url": "https://void-room.space/static/favicon/favicon.svg",
+              "url": "https://void-room.space/static/favicon/web-app-manifest-512x512.png",
               "width": 512,
               "height": 512
             },
             "sameAs": ["https://t.me/casheaterr"],
-            "founder": { "@id": "https://void-room.space/#casheaterr" }
+            "founder": { "@id": "https://void-room.space/#jettsba" }
           },
           {
             "@type": "WebSite",
@@ -238,15 +240,8 @@
                 data-delay="2"
                 data-i18n="hero.tagline"
               >
-                открой void, поделись кодом — и говори. без регистрации, без
+                открой void, поделись кодом – и говори. без регистрации, без
                 аналитики, без посредников.
-              </p>
-              <p
-                class="hero-promise reveal"
-                data-delay="3"
-                data-i18n="hero.promise"
-              >
-                — голос — пока он нужен.
               </p>
               <div class="hero-actions reveal" data-delay="4">
                 <a class="btn primary" href="https://app.void-room.space">
@@ -291,7 +286,7 @@
       <section class="what" id="what">
         <div class="shell">
           <div class="what-stage reveal">
-            <div class="what-eyebrow">— 01 / что такое void</div>
+            <div class="what-eyebrow">– 01 / что такое void</div>
 
             <div class="what-term" aria-label="void">
               <span class="what-word" aria-hidden="true">void</span>
@@ -299,15 +294,13 @@
             </div>
 
             <p class="what-def" data-type-once>
-              сервис голосовой связи, в котором нет лишнего.
+              сервис голосовой связи, в котором нет ничего лишнего.
             </p>
 
             <div class="what-rule" aria-hidden="true"></div>
 
             <p class="what-sub">
-              везде нужно зарегистрироваться, скачать приложение, согласиться на
-              трекеры, оставить номер. здесь — нет. открыл, отправил код,
-              поговорил. ни аккаунта, ни истории, ни следов.
+              в void не нужно регистрироваться, принимать трекеры, подтверждать почту или номер. открыл, отправил код – и говори. ни аккаунта, ни истории, ни следов.
             </p>
 
             <p class="what-coda">ничего, что потом нужно удалять.</p>
@@ -320,10 +313,9 @@
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num" data-i18n="how.num">— 02 / как работает</div>
+              <div class="num" data-i18n="how.num">– 02 / как работает</div>
               <h2 data-i18n="how.title">всего три шага.</h2>
             </div>
-            <p class="note" data-i18n="how.note"># 73 69 6c 65 6e 63 65</p>
           </div>
 
           <div class="howto">
@@ -337,9 +329,8 @@
                     открой комнату
                   </h3>
                   <p class="step-text" data-i18n-html="step.1.text">
-                    один клик — и у тебя короткий код вида
-                    <span class="id">#A11LM</span>. без регистрации и кодов
-                    подтверждения.
+                    один клик – и у тебя короткий код вида
+                    <span class="id">#A11LM</span>.
                   </p>
                 </div>
               </article>
@@ -352,8 +343,7 @@
                     пригласи кого-то
                   </h3>
                   <p class="step-text" data-i18n="step.2.text">
-                    отправь код любым удобным способом. он введёт его — void
-                    установит связь и выйдет из цепи.
+                    отправь код любым удобным способом. собеседник введет его – void поможет соединиться и выйдет из цепи.
                   </p>
                 </div>
               </article>
@@ -366,8 +356,7 @@
                     наслаждайтесь общением
                   </h3>
                   <p class="step-text" data-i18n="step.3.text">
-                    все, что говорите - лишь между вами: голос, чат, файлы — всё
-                    останется здесь.
+                    все, что происходит в комнате, не покидает ее пределов и остается между вами.
                   </p>
                 </div>
               </article>
@@ -377,11 +366,10 @@
                 </div>
                 <div class="step-body">
                   <h3 class="step-title" data-i18n="step.4.title">
-                    выходите — и ничего не останется
+                    выходите – и ничего не останется
                   </h3>
                   <p class="step-text" data-i18n="step.4.text">
-                    комната исчезает вместе с последним. от разговора не
-                    остаётся ничего.
+                    комната исчезает, когда из нее выходит последний, и не оставляет ни единого следа.
                   </p>
                 </div>
               </article>
@@ -389,8 +377,7 @@
 
             <div class="flow reveal" data-delay="1" aria-hidden="true">
               <div class="flow-head">
-                <span data-i18n="flow.head.l">— как все устроено</span>
-                <span data-i18n="flow.head.r">ты · кто-то</span>
+                <span data-i18n="flow.head.l">– как все устроено</span>
               </div>
               <div class="flow-canvas">
                 <div class="flow-node srv" style="left: 50%; top: 24%">
@@ -412,7 +399,7 @@
                   </span>
                   <label data-i18n="flow.srv">void</label>
                   <span class="sub" data-i18n="flow.srv.sub"
-                    >— помогает найти. дальше не нужен.</span
+                    >только соединяет</span
                   >
                 </div>
                 <div class="flow-node you" style="left: 18%; top: 72%">
@@ -523,186 +510,40 @@
         </div>
       </section>
 
-      <!-- WHY -->
-      <section class="sect" id="why">
-        <div class="shell">
-          <div class="sect-head reveal">
-            <div>
-              <div class="num" data-i18n="why.num">
-                — 03 / почему именно void
-              </div>
-              <h2 data-i18n="why.title">шесть простых причин.</h2>
-            </div>
-            <p class="note" data-i18n="why.note">
-              / 74 68 65 2d 76 6f 69 64 2d 65 67 67
-            </p>
-          </div>
-
-          <div class="qual-grid reveal">
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 01</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="9" r="3.6" />
-                    <path d="M5 19.5c1.2-3.2 4-4.5 7-4.5s5.8 1.3 7 4.5" />
-                    <line class="ban" x1="3.5" y1="3.5" x2="20.5" y2="20.5" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title" data-i18n="qual.1.title">
-                никаких аккаунтов
-              </h3>
-              <p class="qual-text" data-i18n="qual.1.text">
-                ни email, ни пароля, ни кодов подтверждения. открыл — и
-                говоришь.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 02</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <ellipse cx="12" cy="5" rx="6" ry="2" />
-                    <path d="M6 5v6c0 1.1 2.7 2 6 2s6-0.9 6-2V5" />
-                    <path d="M6 11v6c0 1.1 2.7 2 6 2s6-0.9 6-2v-6" />
-                    <line class="ban" x1="3.5" y1="3.5" x2="20.5" y2="20.5" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title" data-i18n="qual.2.title">
-                ничего не записывается
-              </h3>
-              <p class="qual-text" data-i18n="qual.2.text">
-                ни сообщений, ни файлов. никакой истории. комната закрыта -
-                ничего не осталось.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 03</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="5" cy="12" r="2.4" />
-                    <circle cx="19" cy="12" r="2.4" />
-                    <path d="M7.4 12h9.2" />
-                    <path d="M14 9l3 3-3 3" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title" data-i18n="qual.3.title">
-                разговор — только между вами
-              </h3>
-              <p class="qual-text" data-i18n="qual.3.text">
-                голос идёт напрямую. без обработки в чужом облаке.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 04</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="7.5" />
-                    <circle cx="12" cy="12" r="3.5" />
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="1"
-                      fill="currentColor"
-                      stroke="none"
-                    />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title" data-i18n="qual.4.title">
-                живёт здесь и сейчас
-              </h3>
-              <p class="qual-text" data-i18n="qual.4.text">
-                комната существует, пока нужна. вышли — она исчезла.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 05</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3.5" y="5.5" width="13" height="9" rx="1" />
-                    <path d="M7 18h6" />
-                    <path d="M19 9l2.5-1.5v9L19 15z" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title" data-i18n="qual.5.title">
-                не только голос
-              </h3>
-              <p class="qual-text" data-i18n="qual.5.text">
-                чат, файлы, демонстрация экрана — всё в одном.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 06</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="7.5" />
-                    <circle cx="12" cy="12" r="3" />
-                    <line class="ban" x1="4" y1="4" x2="20" y2="20" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title" data-i18n="qual.6.title">
-                никто не следит
-              </h3>
-              <p class="qual-text" data-i18n="qual.6.text">
-                нет ни аналитики, ни трекеров, ни уведомлений.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <!-- INSIDE -->
       <section class="sect" id="inside">
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
               <div class="num" data-i18n="inside.num">
-                — 04 / что умеет void
+                – 03 / что умеет void
               </div>
               <h2 data-i18n="inside.title">что внутри?</h2>
             </div>
-            <p class="note" data-i18n="inside.note">/ NO RELAY</p>
           </div>
 
           <!-- 1. mesh -->
           <div class="feat-row reveal">
             <div class="feat-copy">
               <span class="feat-eyebrow" data-i18n="feat.1.eyebrow"
-                >— 01 · голос</span
+                >– 01 · голос</span
               >
               <h3 class="feat-title" data-i18n="feat.1.title">
-                голос идёт напрямую.
+                голос идет напрямую.
               </h3>
               <p class="feat-text" data-i18n="feat.1.text">
                 каждый слышит каждого без серверных задержек и без сжатия в
-                чужом облаке. голос идёт прямо между вашими устройствами — и
+                чужом облаке. голос идет прямо между вашими устройствами – и
                 звучит, как должен.
               </p>
               <div class="feat-tags">
                 <span class="pill" data-i18n="feat.1.tag.1">чистый звук</span>
-                <span class="pill" data-i18n="feat.1.tag.2">без эха</span>
-                <span class="pill" data-i18n="feat.1.tag.3">без шумов</span>
+                <span class="pill" data-i18n="feat.1.tag.2">шумоподавление</span>
               </div>
             </div>
             <div class="feat-vis">
               <div class="vis-head">
                 <span>room · <span class="id">#A11LM</span></span>
-                <span>· mesh</span>
               </div>
               <div class="vis-body">
                 <div class="mesh-wrap">
@@ -753,18 +594,43 @@
             </div>
           </div>
 
-          <!-- 2. chat -->
+          <!-- 2. camera -->
           <div class="feat-row flip reveal">
             <div class="feat-copy">
+              <span class="feat-eyebrow" data-i18n="feat.cam.eyebrow">– 02 · камера</span>
+              <h3 class="feat-title" data-i18n="feat.cam.title">включи камеру – и вы рядом.</h3>
+              <p class="feat-text" data-i18n="feat.cam.text">
+                камеры всех в комнате – в одной сетке. качество адаптивное, лишний трафик не тратится. работает вместе с демонстрацией экрана.
+              </p>
+              <div class="feat-tags">
+                <span class="pill" data-i18n="feat.cam.tag.1">до 720p</span>
+                <span class="pill" data-i18n="feat.cam.tag.2">вместе с экраном</span>
+              </div>
+            </div>
+            <div class="feat-vis">
+              <div class="vis-head">
+                <span>– camera</span>
+              </div>
+              <div class="vis-body">
+                <div class="cam-vis" aria-hidden="true">
+                  <div class="cam-vis-tile" data-vk="a"><div class="vk" data-face="idle"><span class="vk-eyes"><i></i><i></i></span><span class="vk-dots"><i></i><i></i><i></i></span></div><span class="cam-vis-nm">ada</span></div>
+                  <div class="cam-vis-tile me" data-vk="b"><div class="vk" data-face="idle"><span class="vk-eyes"><i></i><i></i></span><span class="vk-dots"><i></i><i></i><i></i></span></div><span class="cam-vis-nm">ты</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. chat -->
+          <div class="feat-row reveal">
+            <div class="feat-copy">
               <span class="feat-eyebrow" data-i18n="feat.2.eyebrow"
-                >— 02 · чат и файлы</span
+                >– 03 · чат и файлы</span
               >
               <h3 class="feat-title" data-i18n="feat.2.title">
                 напиши. отправь файл. покажи фото.
               </h3>
               <p class="feat-text" data-i18n="feat.2.text">
-                тот же канал, что и голос. файлы до 100 мб, изображения до 10
-                мб. всё уходит вместе с комнатой.
+                чат передается так же, как и голос. файлы до 100 мб, изображения до 10 мб. все пропадает вместе с комнатой.
               </p>
               <div class="feat-tags">
                 <span class="pill" data-i18n="feat.2.tag.1"
@@ -780,8 +646,7 @@
             </div>
             <div class="feat-vis">
               <div class="vis-head">
-                <span>— chat</span>
-                <span>01:56</span>
+                <span>– chat</span>
               </div>
               <div class="vis-body">
                 <div class="chat-vis">
@@ -798,7 +663,7 @@
                     <div>
                       <div>void-setup.exe</div>
                       <div class="meta" data-i18n="feat.2.msg.file.meta">
-                        — 21.6 мб
+                        – 21.6 мб
                       </div>
                     </div>
                   </div>
@@ -811,31 +676,26 @@
             </div>
           </div>
 
-          <!-- 3. screen -->
-          <div class="feat-row reveal">
+          <!-- 4. screen -->
+          <div class="feat-row flip reveal">
             <div class="feat-copy">
               <span class="feat-eyebrow" data-i18n="feat.3.eyebrow"
-                >— 03 · экран</span
+                >– 04 · экран</span
               >
               <h3 class="feat-title" data-i18n="feat.3.title">
                 покажи, что у тебя на экране.
               </h3>
               <p class="feat-text" data-i18n="feat.3.text">
-                вместе со звуком и fullhd. подходит для совместной работы, кино
-                и игр. без приложений и расширений.
+                fullhd с системным звуком, тоже передается напрямую. подходит для совместной работы, кино и игр. без приложений и расширений.
               </p>
               <div class="feat-tags">
-                <span class="pill" data-i18n="feat.3.tag.1"
-                  >480p / 720p / 1080p</span
-                >
-                <span class="pill" data-i18n="feat.3.tag.2">30 / 60 fps</span>
-                <span class="pill" data-i18n="feat.3.tag.3">звук экрана</span>
+                <span class="pill" data-i18n="feat.3.tag.1">до 1080p/60fps</span>
+                <span class="pill" data-i18n="feat.3.tag.2">звук экрана</span>
               </div>
             </div>
             <div class="feat-vis">
               <div class="vis-head">
-                <span>— screen</span>
-                <span>· on-air</span>
+                <span>– screen</span>
               </div>
               <div class="vis-body" style="padding: 14px">
                 <div class="screen-vis">
@@ -844,7 +704,7 @@
                       ><span></span><span></span><span></span
                     ></span>
                     <span data-i18n="feat.3.window.title"
-                      >editor — main.js</span
+                      >editor – main.js</span
                     >
                   </div>
                   <div class="screen-body" id="screenBody">
@@ -869,7 +729,7 @@
                     <span class="code-line"
                       ><span class="ln">05</span>
                       <span class="cm"
-                        >// — без сервера. чистый p2p.</span
+                        >// – без сервера. чистый p2p.</span
                       ></span
                     >
                     <span class="code-line"
@@ -906,24 +766,24 @@
                       </svg>
                     </span>
 
-                    <span class="screen-resolution">1080P · 60FPS</span>
+                    <span class="screen-resolution">1080P</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 4. friends -->
-          <div class="feat-row flip reveal">
+          <!-- 5. friends -->
+          <div class="feat-row reveal">
             <div class="feat-copy">
               <span class="feat-eyebrow" data-i18n="feat.4.eyebrow"
-                >— 04 · друзья</span
+                >– 05 · друзья</span
               >
               <h3 class="feat-title" data-i18n="feat.4.title">
-                друзья — без аккаунтов.
+                друзья – без аккаунтов.
               </h3>
               <p class="feat-text" data-i18n="feat.4.text">
-                добавь человека прямо в комнате или скинь ему ссылку. видно, кто в сети и где сидит, — заходишь в один клик. список живёт только на твоём устройстве: сервер не знает, кто чей друг.
+                отправь приглашение в комнате или отправь ссылку. список друзей живет только на твоем устройстве: сервер не знает, кто чей друг.
               </p>
               <div class="feat-tags">
                 <span class="pill" data-i18n="feat.4.tag.1">без регистрации</span>
@@ -933,30 +793,15 @@
             </div>
             <div class="feat-vis">
               <div class="vis-head">
-                <span>— friends</span>
-                <span>· 3 в сети</span>
+                <span>– friends</span>
               </div>
-              <div class="vis-body">
-                <div class="fr-vis">
-                  <div class="fr-vis-row">
-                    <span class="fr-vis-ava" style="--h:210">m</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">midnight fox</span><span class="fr-vis-st">в комнате #K7Q2M</span></span>
-                    <span class="fr-vis-act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.6A1.4 1.4 0 0 1 20 5.4v13.2a1.4 1.4 0 0 1-1.4 1.4H14"/><path d="M9.5 7.5 14 12l-4.5 4.5"/><path d="M14 12H4"/></svg></span>
-                  </div>
-                  <div class="fr-vis-row">
-                    <span class="fr-vis-ava" style="--h:140">q</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">quiet orbit</span><span class="fr-vis-st">в сети</span></span>
-                    
-                  </div>
-                  <div class="fr-vis-row">
-                    <span class="fr-vis-ava" style="--h:30">n</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">neon drift</span><span class="fr-vis-st">в комнате #T4X9A</span></span>
-                    <span class="fr-vis-act lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="1.4"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg></span>
-                  </div>
-                  <div class="fr-vis-row off">
-                    <span class="fr-vis-ava" style="--h:290">g</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">grey static</span><span class="fr-vis-st">не в сети</span></span>
-                    
+              <div class="vis-body frx-body">
+                <div class="frx">
+                  <div class="frx-list">
+                    <div class="frx-row is-online"><span class="frx-blob is-online"></span><span class="frx-text"><span class="frx-name">midnight fox</span><span class="frx-st">в комнате #K7Q2M</span></span><span class="frx-act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.6A1.4 1.4 0 0 1 20 5.4v13.2a1.4 1.4 0 0 1-1.4 1.4H14"/><path d="M9.5 7.5 14 12l-4.5 4.5"/><path d="M14 12H4"/></svg></span></div>
+                    <div class="frx-row is-online"><span class="frx-blob is-online"></span><span class="frx-text"><span class="frx-name">quiet orbit</span><span class="frx-st">в сети</span></span></div>
+                    <div class="frx-row is-online"><span class="frx-blob is-online"></span><span class="frx-text"><span class="frx-name">neon drift</span><span class="frx-st">в комнате #T4X9A</span></span><span class="frx-act is-locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="1.4"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg></span></div>
+                    <div class="frx-row"><span class="frx-blob"></span><span class="frx-text"><span class="frx-name">grey static</span><span class="frx-st">не в сети</span></span></div>
                   </div>
                 </div>
               </div>
@@ -968,49 +813,42 @@
       <!-- MANIFEST / PRIVACY -->
       <section class="manifest" id="privacy">
         <div class="shell">
-          <div class="lead reveal" data-i18n="privacy.lead">
-            — 05 / ничего лишнего
-          </div>
+          <div class="lead reveal" data-i18n="privacy.lead">/ 74 68 65 2d 76 6f 69 64 2d 65 67 67</div>
           <h2 class="reveal" data-delay="1" data-i18n-html="privacy.title">
-            void — про то, чего <em>здесь нет.</em><br />и это всё, что нужно
+            void – про то, чего <em>здесь нет.</em><br />и это все, что нужно
             знать.
           </h2>
 
           <ul class="deny-list reveal" data-delay="2">
-            <li>
-              <span class="key">— 01</span>
+            <li style="--i:0">
+              <span class="key">– 01</span>
               <span class="what" data-i18n="privacy.deny.1"
                 >регистрации и паролей</span
               >
-              <span class="stat" data-i18n="privacy.deny.stat">нет</span>
             </li>
-            <li>
-              <span class="key">— 02</span>
+            <li style="--i:1">
+              <span class="key">– 02</span>
               <span class="what" data-i18n="privacy.deny.2"
                 >истории сообщений</span
               >
-              <span class="stat" data-i18n="privacy.deny.stat">нет</span>
             </li>
-            <li>
-              <span class="key">— 03</span>
+            <li style="--i:2">
+              <span class="key">– 03</span>
               <span class="what" data-i18n="privacy.deny.3"
                 >трекеров и профилей</span
               >
-              <span class="stat" data-i18n="privacy.deny.stat">нет</span>
             </li>
-            <li>
-              <span class="key">— 04</span>
+            <li style="--i:3">
+              <span class="key">– 04</span>
               <span class="what" data-i18n="privacy.deny.4"
                 >посредника в разговоре</span
               >
-              <span class="stat" data-i18n="privacy.deny.stat">нет</span>
             </li>
-            <li>
-              <span class="key">— 05</span>
+            <li style="--i:4">
+              <span class="key">– 05</span>
               <span class="what" data-i18n="privacy.deny.5"
                 >следов разговоров</span
               >
-              <span class="stat" data-i18n="privacy.deny.stat">нет</span>
             </li>
           </ul>
         </div>
@@ -1021,35 +859,25 @@
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num" data-i18n="plat.num">— 06 / платформы</div>
+              <div class="num" data-i18n="plat.num">– 05 / платформы</div>
               <h2 data-i18n="plat.title">web или desktop приложение.</h2>
             </div>
-            <p class="note" data-i18n="plat.note">
-              выбирай то, что удобнее. внутри — один и тот же void.
-            </p>
           </div>
 
           <div class="plat reveal">
             <div class="plat-card">
-              <span class="index" data-i18n="plat.web.index"
-                >— web · app.void-room.space</span
-              >
               <span class="name" data-i18n="plat.web.name">web-app</span>
-              <p class="desc" data-i18n="plat.web.desc">
-                открыл вкладку — и все готово. ничего ставить не нужно. работает
-                на телефоне и компьютере.
-              </p>
               <ul class="spec">
                 <li>
                   <span data-i18n="plat.web.spec.install">установка</span>
-                  <b>—</b>
+                  <b>–</b>
                 </li>
                 <li>
                   <span data-i18n="plat.web.spec.size">размер</span> <b>~ 0</b>
                 </li>
                 <li>
                   <span data-i18n="plat.web.spec.auto">автозапуск</span>
-                  <b>—</b>
+                  <b>–</b>
                 </li>
                 <li>
                   <span data-i18n="plat.web.spec.keys">горячие клавиши</span>
@@ -1076,18 +904,11 @@
               </div>
             </div>
             <div class="plat-card">
-              <span class="index" data-i18n="plat.desk.index"
-                >— desktop · windows · macos</span
-              >
               <span class="name" data-i18n="plat.desk.name">desktop</span>
-              <p class="desc" data-i18n="plat.desk.desc">
-                отдельное приложение, всегда под рукой. быстрый старт, без
-                браузерных вкладок.
-              </p>
               <ul class="spec">
                 <li>
                   <span data-i18n="plat.desk.spec.install">установка</span>
-                  <b>~ 17 mb</b>
+                  <b>~ 20 mb</b>
                 </li>
                 <li>
                   <span data-i18n="plat.desk.spec.tray">системный трей</span>
@@ -1193,9 +1014,9 @@
             </div>
           </div>
 
-          <!-- ВРЕМЕННО: сборки ещё не подписаны сертификатом разработчика, поэтому
+          <!-- ВРЕМЕННО: сборки еще не подписаны сертификатом разработчика, поэтому
                      вместо строки о подписи здесь стоит объяснение про smartscreen/defender.
-                     Когда подпись будет получена — вернуть строку ниже, а .av-foot убрать. -->
+                     Когда подпись будет получена – вернуть строку ниже, а .av-foot убрать. -->
           <!-- <p class="plat-foot">сборки подписаны · <a href="https://signpath.org" target="_blank" rel="noopener">signpath foundation</a></p> -->
 
           <p class="av-foot">
@@ -1217,21 +1038,13 @@
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num">— 07 / сообщество</div>
+              <div class="num">– 06 / сообщество</div>
               <h2>люди, причастные к развитию void.</h2>
             </div>
-            <p class="note">/ thank you</p>
           </div>
 
           <div class="contrib-stage reveal" data-delay="1">
             <div class="contrib-frame">
-              <div class="contrib-eyebrow">
-                <span class="dot" aria-hidden="true"></span>
-                <span
-                  >roll · <span id="contribCount">0</span> in list · helping
-                  void</span
-                >
-              </div>
 
               <div class="contrib-marquee">
                 <ul
@@ -1268,13 +1081,16 @@
 
       <!-- FINAL -->
       <section class="final">
-        <div class="ring-stack" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
+        <div class="ring-clip" aria-hidden="true">
+          <div class="ring-stack">
+            <span></span><span></span><span></span><span></span><span></span>
+            <i></i><i></i><i></i>
+          </div>
         </div>
         <div class="shell">
           <div class="final-content">
             <div class="q reveal" data-i18n="final.q">
-              — что есть музыка жизни?
+              – что есть музыка жизни?
             </div>
             <div
               class="a reveal"
@@ -1317,7 +1133,7 @@
           href="https://t.me/casheaterr"
           target="_blank"
           rel="noopener noreferrer"
-          >void by casheaterr</a
+          >crafted by jettsba</a
         >
         · <span id="year">2026</span> ·
         <a class="footer-credit-link internal" href="/privacy">privacy</a>
@@ -1372,19 +1188,19 @@
 
         <section class="av-pane" id="av-pane-win" role="tabpanel" aria-labelledby="av-tab-win" data-av-pane="win">
           <div class="av-head">
-            <div class="av-num">— windows smartscreen · defender</div>
+            <div class="av-num">– windows smartscreen · defender</div>
             <h2>антивирус блокирует установку?</h2>
           </div>
 
           <div class="av-body">
             <p>
               void вышел в релиз недавно, и установщик пока не подписан
-              сертификатом разработчика — его выдача занимает время. а без подписи
+              сертификатом разработчика – его выдача занимает время. а без подписи
               windows судит о файле не по содержимому, а по <b>репутации</b>:
               сколько людей его уже скачали и запустили.
             </p>
             <p>
-              у свежей сборки репутации еще нет — поэтому «обнаружен вирус»
+              у свежей сборки репутации еще нет – поэтому «обнаружен вирус»
               получает почти каждый новый exe, даже полностью чистый.
             </p>
             <p>проверить можно самостоятельно:</p>
@@ -1438,15 +1254,15 @@
             <div class="av-steps-title">как установить</div>
             <ol>
               <li>
-                <span class="key">— 01</span>
+                <span class="key">– 01</span>
                 <span class="what"
                   >браузер пишет «обнаружен вирус» → открой список загрузок, нажми
                   «···» рядом с файлом и выбери
-                  <b>«сохранить всё равно»</b>.</span
+                  <b>«сохранить все равно»</b>.</span
                 >
               </li>
               <li>
-                <span class="key">— 02</span>
+                <span class="key">– 02</span>
                 <span class="what"
                   >при запуске появилось окно «windows защитила ваш компьютер» →
                   нажми <b>«подробнее»</b>, затем
@@ -1454,7 +1270,7 @@
                 >
               </li>
               <li>
-                <span class="key">— 03</span>
+                <span class="key">– 03</span>
                 <span class="what"
                   >если defender уже удалил файл → «безопасность windows» →
                   «защита от вирусов и угроз» → «журнал защиты» → найди void и
@@ -1467,16 +1283,16 @@
 
         <section class="av-pane" id="av-pane-mac" role="tabpanel" aria-labelledby="av-tab-mac" data-av-pane="mac" hidden>
           <div class="av-head">
-            <div class="av-num">— macos gatekeeper</div>
-            <h2>macos не даёт открыть void?</h2>
+            <div class="av-num">– macos gatekeeper</div>
+            <h2>macos не дает открыть void?</h2>
           </div>
 
           <div class="av-body">
             <p>
-              void вышел в релиз недавно, и он пока не подписан сертификатом разработчика apple — его выдача занимает время. без него macos не сможет проверить подпись и при первом запуске заблокирует приложение.
+              void вышел в релиз недавно, и он пока не подписан сертификатом разработчика apple – его выдача занимает время. без него macos не сможет проверить подпись и при первом запуске заблокирует приложение.
             </p>
             <p>
-              это разовая проверка: после неё void открывается как обычно и <b>обновляется сам</b>. при этом он остается безопасным, проверить можно самостоятельно:
+              это разовая проверка: после нее void открывается как обычно и <b>обновляется сам</b>. при этом он остается безопасным, проверить можно самостоятельно:
             </p>
           </div>
 
@@ -1528,20 +1344,20 @@
             <div class="av-steps-title">как установить</div>
             <ol>
               <li>
-                <span class="key">— 01</span>
+                <span class="key">– 01</span>
                 <span class="what">открой <b>void.dmg</b> и перетащи void в папку <b>applications</b>.</span>
               </li>
               <li>
-                <span class="key">— 02</span>
+                <span class="key">– 02</span>
                 <span class="what">запусти void → macos напишет, что не может проверить приложение. нажми <b>«готово»</b> (не «в корзину»).</span>
               </li>
               <li>
-                <span class="key">— 03</span>
-                <span class="what">«системные настройки» → «конфиденциальность и безопасность» → внизу, рядом с сообщением о void, нажми <b>«всё равно открыть»</b> и подтверди паролем.</span>
+                <span class="key">– 03</span>
+                <span class="what">«системные настройки» → «конфиденциальность и безопасность» → внизу, рядом с сообщением о void, нажми <b>«все равно открыть»</b> и подтверди паролем.</span>
               </li>
               <li>
-                <span class="key">— 04</span>
-                <span class="what">при первом звонке разреши доступ к <b>микрофону</b>. если для демонстрации macos попросит <b>запись экрана</b> — включи там void и перезапусти его.</span>
+                <span class="key">– 04</span>
+                <span class="what">при первом звонке разреши доступ к <b>микрофону</b>. если для демонстрации macos попросит <b>запись экрана</b> – включи там void и перезапусти его.</span>
               </li>
             </ol>
             <p class="av-note">или одной командой в терминале, после шага 01:</p>

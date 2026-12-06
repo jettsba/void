@@ -6,13 +6,13 @@ User-agent: *
 Allow: /
 Disallow:
 
-# Yandex specifically — explicit since they're a major search engine for our
+# Yandex specifically – explicit since they're a major search engine for our
 # Russian audience and sometimes need the explicit allow.
 User-agent: Yandex
 Allow: /
 Disallow:
 
-# GPT/AI crawlers — allowed (we want to be discoverable by AI assistants).
+# GPT/AI crawlers – allowed (we want to be discoverable by AI assistants).
 # If you want to block AI training crawlers, change Allow to Disallow.
 User-agent: GPTBot
 Allow: /
@@ -23,7 +23,7 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-# Aggressive crawlers — block to save bandwidth.
+# Aggressive crawlers – block to save bandwidth.
 User-agent: SemrushBot
 Disallow: /
 
@@ -34,4 +34,3 @@ User-agent: MJ12bot
 Disallow: /
 
 Sitemap: https://void-room.space/sitemap.xml
-Host: void-room.space

@@ -114,9 +114,9 @@ body {
    stutter and lag instead of the expected glide). Lenis owns scrolling.
 
    Скроллбар прячем НА ОБОИХ html и body: основной scrolling-host браузера —
-   <html> (он же создаёт root scrollbar gutter), на body одного только
+   <html> (он же создает root scrollbar gutter), на body одного только
    ::-webkit-scrollbar { display:none } недостаточно — нативная полоса
-   остаётся справа. Дублируем правила и на html. */
+   остается справа. Дублируем правила и на html. */
 html {
   scroll-behavior: auto;
   scrollbar-width: none;       /* Firefox */
@@ -165,17 +165,17 @@ body::after {
   );
 }
 
-/* Плёнка шума поверх блобов и виньетки — ДИЗЕРИНГ, а не декор (та же плёнка,
+/* Пленка шума поверх блобов и виньетки — ДИЗЕРИНГ, а не декор (та же пленка,
    что в приложении, см. public/css/base.css — там же полный разбор). Коротко:
    градиент в 5-6 градаций яркости на полэкрана в 8 битах обязан рисоваться
-   террасами, и лечит это только шум — размытие не помогает, после него всё
+   террасами, и лечит это только шум — размытие не помогает, после него все
    снова округляется до 8 бит.
 
    PNG 64×64 с равномерным шумом: размах на выходе = 255 × opacity = 4 градации.
    pixelated — чтобы на retina тайл не растянулся с интерполяцией и не потерял
    половину амплитуды. z-index 2 — выше виньетки (body::after); контент секций
-   тоже z-index 2, но идёт позже в DOM и остаётся над плёнкой. */
-/* На шейдерном фоне плёнка остаётся только фактурой: дизеринг уже сделан
+   тоже z-index 2, но идет позже в DOM и остается над пленкой. */
+/* На шейдерном фоне пленка остается только фактурой: дизеринг уже сделан
    до округления, дублировать его шумом сверху незачем. */
 html[data-bg-gl] body::before {
   opacity: 0.008;
@@ -855,6 +855,9 @@ section {
   text-transform: lowercase;
   max-width: 640px;
 }
+.contrib .sect-head h2 {
+  max-width: none;
+}
 .sect-head .note {
   color: var(--fg-3);
   font-size: 12px;
@@ -967,7 +970,7 @@ section {
   font-size: clamp(15px, 1.4vw, 17px);
   line-height: 1.55;
   max-width: 520px;
-  margin-bottom: 14px;
+  margin-bottom: clamp(48px, 5vw, 64px);
 }
 .hero-promise {
   color: var(--fg-3);
@@ -1024,7 +1027,16 @@ section {
 @media (max-width: 480px) {
   .hero-vis {
     width: min(260px, 70vw);
-    margin: 0 auto 36px;
+    margin: 0 auto 44px;
+  }
+  .hero-eyebrow {
+    margin-bottom: 12px;
+  }
+  .hero-display {
+    margin-bottom: 40px;
+  }
+  .hero-tagline {
+    margin-bottom: 56px;
   }
 }
 
@@ -1643,141 +1655,6 @@ section.what {
 }
 
 /* ============================================================================
-   why — compact, interactive grid
-   ============================================================================ */
-.qual-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  /* Разделители рисуем бордерами: top+left у каждой .qual + right+bottom у
-     контейнера = одинарные hairline'ы при любом числе колонок (3/2/1). Старый
-     gap-reveal (gap:1px + background:var(--fg-4)) убран — он требовал
-     НЕпрозрачных ячеек, а они теперь прозрачные (сквозь них виден фон-канвас). */
-  border-right: 1px solid var(--fg-4);
-  border-bottom: 1px solid var(--fg-4);
-  border-radius: 2px;
-  overflow: hidden;
-}
-@media (max-width: 900px) {
-  .qual-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 560px) {
-  .qual-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.qual {
-  /* прозрачный без hover (как .plat-card) — сквозь карточку видно фоновый
-     канвас; серый var(--bg-1) проявляется только на hover. Анимация
-     «проезжающего света» (.qual::before) при этом сохраняется. */
-  background: transparent;
-  border-top: 1px solid var(--fg-4);
-  border-left: 1px solid var(--fg-4);
-  padding: 22px 22px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: relative;
-  transition: background var(--t-med);
-  min-height: 168px;
-  overflow: hidden;
-  cursor: default;
-}
-.qual:hover {
-  background: var(--bg-1);
-}
-
-/* a subtle, slow scanline shimmer that reads on hover */
-.qual::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    115deg,
-    transparent 0%,
-    transparent 45%,
-    rgba(255, 255, 255, 0.04) 50%,
-    transparent 55%,
-    transparent 100%
-  );
-  background-size: 240% 240%;
-  background-position: 100% 0%;
-  opacity: 0;
-  transition:
-    opacity 320ms var(--ease),
-    background-position 1200ms var(--ease);
-}
-.qual:hover::before {
-  opacity: 1;
-  background-position: 0% 100%;
-}
-
-.qual-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-.qual-tag {
-  color: var(--fg-3);
-  font-size: 10px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: lowercase;
-}
-.qual-glyph {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  color: var(--fg-3);
-  transition:
-    color var(--t-med),
-    transform var(--t-med);
-  position: relative;
-}
-.qual-glyph svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.qual:hover .qual-glyph {
-  color: var(--fg);
-  transform: scale(1.08);
-}
-
-/* the strikethrough line in qual glyphs grows along its own diagonal
-   (top-left → bottom-right) by animating stroke-dashoffset. */
-.qual-glyph .ban {
-  stroke-dasharray: 26;
-  stroke-dashoffset: 26;
-  transition: stroke-dashoffset 520ms var(--ease);
-}
-.qual:hover .qual-glyph .ban {
-  stroke-dashoffset: 0;
-}
-
-.qual-title {
-  color: var(--fg);
-  font-size: 13.5px;
-  font-weight: var(--w-med);
-  letter-spacing: var(--tracking);
-  text-transform: lowercase;
-}
-.qual-text {
-  color: var(--fg-3);
-  font-size: 12px;
-  line-height: 1.55;
-  margin-top: auto;
-}
-
-/* ============================================================================
    inside — feature rows
    ============================================================================ */
 .feat-row {
@@ -1890,7 +1767,7 @@ section.what {
   .feat-vis:has(.chat-vis) .chat-vis {
     justify-content: flex-start;
   }
-  /* screen: высота по объёму кода, без пустого низа */
+  /* screen: высота по объему кода, без пустого низа */
 }
 .feat-vis .vis-head {
   display: flex;
@@ -1988,7 +1865,7 @@ section.what {
   flex-direction: column;
   gap: 10px;
   height: 100%;
-  justify-content: flex-end;
+  justify-content: center;
 }
 .chat-msg {
   border: 1px solid var(--fg-4);
@@ -2034,79 +1911,261 @@ section.what {
   margin-top: 2px;
 }
 
-/* ----- friends viz — mini friends list ----- */
-.fr-vis {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* ----- camera viz — two voidiks (the mascot) on a call -----
+   faces mirror the sticker pack: idle bars, ^^ laugh, -- ok, dots "ну чё там",
+   glowing ring while talking. the conversation itself is scripted in
+   landing.js (initVoidiks) — this file only defines the states. */
+.cam-vis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: 6px;
+  height: 100%;
 }
-.fr-vis-row {
+.cam-vis-tile {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  border-radius: var(--radius);
+  border: 1px solid var(--fg-4);
+  background: radial-gradient(120% 90% at 50% 40%, var(--bg-2), var(--bg-1) 78%);
+  transition: border-color var(--t-med);
+}
+.cam-vis-nm {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  color: var(--fg-2);
+  font-size: 10px;
+  letter-spacing: var(--tracking);
+}
+.cam-vis-tile.me .cam-vis-nm {
+  color: var(--fg);
+}
+.cam-vis-tile.speaking {
+  border-color: var(--fg-2);
+}
+
+.vk {
+  --s: 40cqh;
+  --lx: 0;
+  --ly: 0;
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--s);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: calc(var(--s) * 0.05) solid var(--fg);
+  background: var(--bg);
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  transition: box-shadow 400ms var(--ease);
+}
+.vk.is-talking {
+  animation: vk-talk 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes vk-talk {
+  0%, 100% { box-shadow: 0 0 calc(var(--s) * 0.06) 0 rgba(255, 255, 255, 0.18); }
+  22%      { box-shadow: 0 0 calc(var(--s) * 0.16) 0 rgba(255, 255, 255, 0.42); }
+  48%      { box-shadow: 0 0 calc(var(--s) * 0.09) 0 rgba(255, 255, 255, 0.24); }
+  70%      { box-shadow: 0 0 calc(var(--s) * 0.2) 0 rgba(255, 255, 255, 0.5); }
+}
+
+.vk-eyes {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
+  gap: calc(var(--s) * 0.1);
+  transform: translate(
+    calc(-50% + var(--lx) * var(--s) * 0.07),
+    calc(-50% + var(--ly) * var(--s) * 0.06)
+  );
+  transition: transform 420ms var(--ease);
+}
+.vk-eyes i {
+  display: block;
+  width: calc(var(--s) * 0.075);
+  height: calc(var(--s) * 0.17);
+  background: var(--fg);
+  border-radius: 1px;
+  transition:
+    width 220ms var(--ease),
+    height 220ms var(--ease),
+    transform 220ms var(--ease),
+    background-color 220ms var(--ease),
+    border-color 220ms var(--ease);
+  border: 0 solid transparent;
+}
+.vk.is-talking .vk-eyes i {
+  animation: vk-bob 0.9s ease-in-out infinite;
+}
+.vk.is-talking .vk-eyes i + i {
+  animation-delay: 0.08s;
+}
+@keyframes vk-bob {
+  0%, 100% { translate: 0 0; }
+  40%      { translate: 0 calc(var(--s) * -0.02); }
+}
+.vk.is-blink .vk-eyes i {
+  transform: scaleY(0.12);
+  transition-duration: 90ms;
+}
+/* -- ok */
+.vk[data-face="ok"] .vk-eyes i {
+  width: calc(var(--s) * 0.13);
+  height: calc(var(--s) * 0.04);
+}
+/* ^^ laugh: each eye becomes a chevron */
+.vk[data-face="happy"] .vk-eyes {
+  gap: calc(var(--s) * 0.12);
+}
+.vk[data-face="happy"] .vk-eyes i {
+  width: calc(var(--s) * 0.11);
+  height: calc(var(--s) * 0.11);
+  background-color: transparent;
+  border-color: var(--fg);
+  border-top-width: calc(var(--s) * 0.05);
+  border-left-width: calc(var(--s) * 0.05);
+  transform: translateY(calc(var(--s) * 0.04)) rotate(45deg);
+}
+/* "ну чё там": eyes up a bit, dots underneath */
+.vk[data-face="dots"] {
+  --ly: -0.6;
+}
+.vk-dots {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  display: flex;
+  gap: calc(var(--s) * 0.05);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+}
+.vk-dots i {
+  width: calc(var(--s) * 0.05);
+  height: calc(var(--s) * 0.05);
+  border-radius: 50%;
+  background: var(--fg);
+  opacity: 0.25;
+}
+.vk[data-face="dots"] .vk-dots {
+  opacity: 1;
+}
+.vk[data-face="dots"] .vk-dots i {
+  animation: vk-dot 1.2s ease-in-out infinite;
+}
+.vk[data-face="dots"] .vk-dots i:nth-child(2) { animation-delay: 0.2s; }
+.vk[data-face="dots"] .vk-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes vk-dot {
+  0%, 60%, 100% { opacity: 0.25; }
+  30%           { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vk,
+  .vk-eyes,
+  .vk-eyes i { transition: none; }
+  .vk.is-talking,
+  .vk.is-talking .vk-eyes i,
+  .vk-dots i { animation: none; }
+}
+
+/* ----- friends viz — mirrors the app's friends panel (public/css/friends.css) ----- */
+.feat-vis .frx-body {
+  padding: 0;
+}
+.frx {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.frx-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
+  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.frx-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px 12px 16px;
   border-radius: 2px;
 }
-.fr-vis-row:first-child {
+.frx-row:first-child {
   background: var(--bg-2);
 }
-.fr-vis-ava {
+.frx-blob {
   position: relative;
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border: 1px solid hsl(var(--h) 28% 62%);
-  color: hsl(var(--h) 28% 62%);
-  font-size: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(230, 230, 232, 0.16);
+  background: radial-gradient(circle at 50% 50%, rgba(230, 230, 232, 0.07) 0%, rgba(230, 230, 232, 0.02) 55%, transparent 75%);
+  opacity: 0.32;
 }
-.fr-vis-row:not(.off) .fr-vis-ava::after {
+.frx-blob::before {
   content: "";
   position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
+  left: 50%;
+  top: 50%;
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+  background: var(--fg-3);
+  transform: translate(-50%, -50%);
+}
+.frx-blob.is-online {
+  opacity: 1;
+  border-color: rgba(230, 230, 232, 0.26);
+}
+.frx-blob.is-online::before {
   background: var(--fg-2);
-  border: 2px solid var(--bg-1);
 }
-.fr-vis-row.off {
-  opacity: 0.45;
-}
-.fr-vis-text {
+.frx-text {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
-.fr-vis-name {
+.frx-name {
+  color: var(--fg-2);
+  font-size: 15px;
+}
+.frx-row.is-online .frx-name {
   color: var(--fg);
-  font-size: 12px;
 }
-.fr-vis-st {
+.frx-st {
   color: var(--fg-3);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: var(--tracking);
 }
-.fr-vis-act {
-  width: 28px;
-  height: 28px;
+.frx-act {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   border: 1px solid var(--fg-4);
   border-radius: 2px;
   color: var(--fg-2);
 }
-.fr-vis-act.lock {
+.frx-act.is-locked {
   opacity: 0.4;
 }
-.fr-vis-act svg {
-  width: 14px;
-  height: 14px;
+.frx-act svg {
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
@@ -2331,6 +2390,9 @@ section.what {
   font-style: normal;
 }
 
+/* deny-list — things void doesn't have, struck through. the strike draws
+   left→right per row (staggered by --i) once the list reveals, then the
+   label fades to fg-3: "was there, crossed out". */
 .deny-list {
   max-width: 640px;
   margin: 0 auto;
@@ -2338,8 +2400,9 @@ section.what {
   list-style: none;
 }
 .deny-list li {
+  --d: calc(var(--i, 0) * 140ms + 420ms);
   display: grid;
-  grid-template-columns: 80px 1fr 80px;
+  grid-template-columns: 80px 1fr auto;
   gap: 24px;
   align-items: center;
   padding: 22px 0;
@@ -2353,38 +2416,54 @@ section.what {
   text-transform: lowercase;
 }
 .deny-list .what {
+  position: relative;
+  justify-self: start;
   color: var(--fg);
   font-size: 16px;
   letter-spacing: var(--tracking);
   text-transform: lowercase;
+  transition: color var(--t-slow);
+  transition-delay: calc(var(--d) + 360ms);
 }
-.deny-list .stat {
-  color: var(--signal-warn);
-  font-size: 11px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: lowercase;
-  text-align: right;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: flex-end;
-  margin-right: 20px;
-}
-.deny-list .stat::before {
+.deny-list .what::after {
   content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--signal-warn);
-  box-shadow: 0 0 8px rgba(184, 122, 90, 0.45);
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 55%;
+  height: 1px;
+  background: var(--fg-2);
+  box-shadow: 0 0 5px rgba(230, 230, 232, 0.2);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 560ms var(--ease);
+  transition-delay: var(--d);
+}
+.deny-list li::after {
+  content: "×";
+  color: var(--fg-4);
+  font-size: 14px;
+  line-height: 1;
+  margin-right: 20px;
+  transition: color var(--t-slow);
+  transition-delay: calc(var(--d) + 360ms);
+}
+.deny-list.in .what {
+  color: var(--fg-2);
+}
+.deny-list.in .what::after {
+  transform: scaleX(1);
+}
+.deny-list.in li::after {
+  color: var(--fg-2);
 }
 @media (max-width: 720px) {
   .deny-list li {
-    grid-template-columns: 60px 1fr;
+    grid-template-columns: 48px 1fr auto;
+    gap: 16px;
   }
-  .deny-list .stat {
-    grid-column: 2;
-    justify-content: flex-start;
+  .deny-list li::after {
+    margin-right: 4px;
   }
 }
 
@@ -2465,24 +2544,11 @@ section.what {
 .plat-card:hover {
   background: var(--bg-1);
 }
-.plat-card .index {
-  color: var(--fg-3);
-  font-size: 10px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: lowercase;
-}
 .plat-card .name {
   color: var(--fg);
   font-size: 32px;
   font-weight: var(--w-reg);
   text-transform: lowercase;
-}
-.plat-card .desc {
-  color: var(--fg-2);
-  font-size: 13px;
-  line-height: 1.65;
-  margin-bottom: 12px;
-  max-width: 380px;
 }
 .plat-card .spec {
   list-style: none;
@@ -2513,7 +2579,7 @@ section.what {
 /* Ряд загрузок: «windows» (split с меню installer/portable) + «macos» (dmg).
    Отдельный модификатор, а не правило на .actions: тот же класс носят CTA в
    других секциях, и делать их все флексами ради одной карточки незачем. .dl
-   внутри остаётся inline-block со своим absolute-меню — обёртка только ставит
+   внутри остается inline-block со своим absolute-меню — обертка только ставит
    кнопки в ряд и переносит их на узком экране. */
 .actions--dl {
   display: flex;
@@ -2524,7 +2590,7 @@ section.what {
 
 /* download split-button + dropdown -------------------------------------------
    Главная половина качает desktop-installer; стрелка справа раскрывает меню с
-   обоими вариантами (desktop + portable). Кнопки БЕЗ href — загрузка идёт из
+   обоими вариантами (desktop + portable). Кнопки БЕЗ href — загрузка идет из
    JS (initDownload в landing.js) через временный <a download>, поэтому браузер
    не светит длинный github-URL в статус-баре при наведении. Меню позиционировано
    absolute, чтобы раскрытие не растягивало карточку и не ломало grid-выравнивание
@@ -2673,35 +2739,14 @@ section.what {
 .contrib-stage {
   max-width: 1080px;
   margin: 0 auto;
-  padding-top: 48px;
 }
 
 /* hairline-framed strip — top/bottom borders only, no fill */
 .contrib-frame {
   border-top: 1px solid var(--fg-4);
-  border-bottom: 1px solid var(--fg-4);
-  padding: 28px 0 24px;
-}
-
-/* eyebrow inside the frame: "● roll · N in list · helping void" */
-.contrib-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--fg-3);
-  font-size: 11px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: lowercase;
-  padding: 0 24px;
-  margin-bottom: 20px;
-}
-.contrib-eyebrow .dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--signal);
-  box-shadow: 0 0 8px rgba(200, 200, 204, 0.45);
-  display: inline-block;
+  /* top = foot's margin-top (18px), so the marquee sits centred between
+     the frame's top hairline and the foot's hairline */
+  padding: 18px 0 24px;
 }
 
 /* marquee — single-axis infinite scroll with masked edges. JS duplicates
@@ -2841,7 +2886,7 @@ section.what {
   align-items: center;
   gap: 32px;
   margin-top: 18px;
-  padding: 18px 24px 0;
+  padding: 18px 0 0;
   border-top: 1px solid var(--fg-4);
 }
 .contrib-announcer {
@@ -2897,9 +2942,7 @@ section.what {
 .contrib-cta:active { background: var(--bg-2); }
 
 @media (max-width: 720px) {
-  .contrib-stage    { padding-top: 32px; }
-  .contrib-frame    { padding: 20px 0 16px; }
-  .contrib-eyebrow  { padding: 0 16px; margin-bottom: 14px; font-size: 10px; }
+  .contrib-frame    { padding: 18px 0 16px; }
   .contrib-track li { gap: 24px; padding: 0 16px; }
   .contrib-name     { font-size: 28px; }
   .contrib-sep      { font-size: 22px; }
@@ -2907,7 +2950,7 @@ section.what {
     /* mobile: stack announcer + cta vertically (grid single-column) */
     grid-template-columns: 1fr;
     gap: 16px;
-    padding: 16px 16px 0;
+    padding: 16px 0 0;
   }
   .contrib-announcer { font-size: 11px; }
   .contrib-cta { text-align: center; padding: 12px 14px; }
@@ -2915,7 +2958,7 @@ section.what {
 
 @media (prefers-reduced-motion: reduce) {
   .contrib-name  { animation: none; background-position: 50% 50%; }
-  /* marquee-скролл оставляем включённым даже под reduce-motion — по запросу:
+  /* marquee-скролл оставляем включенным даже под reduce-motion — по запросу:
      это горизонтальная лента, не вестибулярно-агрессивная анимация. */
   .contrib-caret { animation: none; }
 }
@@ -2930,27 +2973,35 @@ section.contrib[hidden] { display: none; }
    final cta
    ============================================================================ */
 .final {
+  --ring-d: max(840px, 130vw);
   padding: 200px 0 240px;
   text-align: center;
   position: relative;
+}
+/* the rings are far bigger than the section, so they're clipped to it —
+   but through a vertical mask: the arcs dissolve towards the top and bottom
+   edges instead of ending on a hard line. */
+.final .ring-clip {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%);
 }
 .final .ring-stack {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: max(840px, 130vw);
+  width: var(--ring-d);
   aspect-ratio: 1 / 1;
-  pointer-events: none;
   opacity: 0.5;
 }
 @media (max-width: 720px) {
   .final {
+    --ring-d: max(560px, 160vw);
     padding: 120px 0 140px;
-  }
-  .final .ring-stack {
-    width: max(560px, 160vw);
   }
   .final .a {
     font-size: clamp(40px, 12vw, 72px);
@@ -2961,6 +3012,35 @@ section.contrib[hidden] { display: none; }
   inset: 0;
   border: 1px solid var(--fg-4);
   border-radius: 50%;
+  animation: final-breathe 10s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+/* waves — same idea as the hero pulse: a ring is born near the centre and
+   drifts outwards, fading. three of them, staggered over one cycle. */
+.final .ring-stack i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--fg-3);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.35);
+  animation: final-wave 18s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.final .ring-stack i:nth-of-type(2) { animation-delay: 6s; }
+.final .ring-stack i:nth-of-type(3) { animation-delay: 12s; }
+/* slow, viscous drift: long fade-in, long plateau, long fade-out */
+@keyframes final-wave {
+  0%   { transform: scale(0.3); opacity: 0; }
+  30%  { opacity: 0.5; }
+  65%  { opacity: 0.35; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes final-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.015); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .final .ring-stack span,
+  .final .ring-stack i { animation: none; }
 }
 .final .ring-stack span:nth-child(2) {
   inset: 10%;
@@ -3518,7 +3598,7 @@ body.av-lock {
 }
 /* Смена вкладки: высота панели едет плавно (landing.js animateHeight), а
    новое содержимое проявляется. overflow на время перехода прячем, иначе
-   мелькнёт полоса прокрутки. */
+   мелькнет полоса прокрутки. */
 .av-panel.is-resizing {
   overflow: hidden;
   transition:

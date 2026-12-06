@@ -170,9 +170,14 @@ app.get('/api/contributors', (req, res) => {
    синхронных хардкода (package.json + public/settings.js + RU html + EN html),
    один источник истины — package.json. Читаем лендинг-HTML, подставляем
    {{VERSION}} → актуальную версию, кэшируем результат (TTL см. hot()). */
+/* {{LASTMOD}} в JSON-LD (dateModified) = дата старта процесса, т.е. деплоя. */
+const LANDING_LASTMOD = new Date().toISOString().slice(0, 10);
+const renderLanding = (file) => readFileSync(path.join(__dirname, file), 'utf8')
+    .replaceAll('{{VERSION}}', getVersion())
+    .replaceAll('{{LASTMOD}}', LANDING_LASTMOD);
 const getLandingHtml = hot(() => ({
-    ru: readFileSync(path.join(__dirname, 'landing/index.html'), 'utf8').replaceAll('{{VERSION}}', getVersion()),
-    en: readFileSync(path.join(__dirname, 'landing/en/index.html'), 'utf8').replaceAll('{{VERSION}}', getVersion()),
+    ru: renderLanding('landing/index.html'),
+    en: renderLanding('landing/en/index.html'),
 }), { ru: '', en: '' });
 
 /* Рантайм-инъекция lastmod в sitemap.xml.

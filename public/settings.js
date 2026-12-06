@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.13.7";
+    const APP_VERSION = "1.13.8";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -436,7 +436,7 @@
             "settings.support": "поддержать",
             "settings.hint": "нажми, чтобы открыть настройки",
             "support.title": "спасибо, что ты здесь",
-            "support.body": "void бесплатный и без рекламы. если он сделал твой день чуть теплее — можно угостить чашкой кофе. это правда помогает держать сервер живым и пилить дальше.",
+            "support.body": "void полностью бесплатный и без рекламы. если нравится — можешь поддержать чашкой кофе, это поможет держать сервер и развивать сервис дальше.",
             "support.copy.title": "скопировать адрес",
             "support.copied": "скопировано",
             "support.qr.show": "показать qr",
@@ -447,6 +447,7 @@
             "support.coin.usdt": "usdt (tron, trc-20)",
 
             "settings.bug": "сообщить о проблеме",
+            "settings.download": "скачать приложение",
             "settings.admin": "админ-панель",
             "dev.devtools": "открыть devtools",
             "dev.hud": "оверлей статистики",
@@ -828,7 +829,7 @@
             "settings.support": "support",
             "settings.hint": "tap to open settings",
             "support.title": "thanks for being here",
-            "support.body": "void is free and ad-free. if it made your day a little warmer — you can buy it a coffee. it genuinely helps keep the server up and the work going.",
+            "support.body": "void is completely free and ad-free. if you like it — you can support it with a cup of coffee, it helps keep the server running and keep developing the service.",
             "support.copy.title": "copy address",
             "support.copied": "copied",
             "support.qr.show": "show qr",
@@ -839,6 +840,7 @@
             "support.coin.usdt": "usdt (tron, trc-20)",
 
             "settings.bug": "report a bug",
+            "settings.download": "download the app",
             "settings.admin": "admin panel",
             "dev.devtools": "open devtools",
             "dev.hud": "stats overlay",
@@ -1415,6 +1417,17 @@
                     <span class="settings-bug-label" data-i18n="settings.bug">${t("settings.bug")}</span>
                 </button>
 
+                <a class="settings-dl-btn" id="settingsDlBtn"
+                    href="https://void-room.space/#download"
+                    target="_blank" rel="noopener">
+                    <svg class="settings-bug-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4v11"/>
+                        <path d="M7.5 10.5L12 15l4.5-4.5"/>
+                        <path d="M5 19h14"/>
+                    </svg>
+                    <span class="settings-bug-label" data-i18n="settings.download">${t("settings.download")}</span>
+                </a>
+
                 <footer class="settings-footer">
                     <div class="settings-footer-meta">
                         <span class="settings-footer-pillrow">
@@ -1426,7 +1439,7 @@
                         <a class="settings-footer-author"
                            href="https://t.me/casheaterr"
                            target="_blank"
-                           rel="noopener noreferrer">by @casheaterr</a>
+                           rel="noopener noreferrer">by jettsba</a>
                     </div>
                     <button type="button" class="settings-support-btn" id="settingsSupportBtn"
                         aria-haspopup="dialog" aria-controls="supportModal">
@@ -1550,6 +1563,26 @@
 
         bugBtnEl = panelEl.querySelector("#settingsBugBtn");
         bugBtnEl?.addEventListener("click", openBugModal);
+
+        /* «скачать приложение» → лендинг, секция загрузок (лендинг сам плавно
+           доезжает до #download). Новая вкладка, чтобы не рвать звонок.
+           Прячем в desktop-приложении и на телефонах/планшетах: под них
+           десктопного клиента нет. */
+        const dlBtnEl = panelEl.querySelector("#settingsDlBtn");
+        if (dlBtnEl) {
+            const ua = navigator.userAgent || "";
+            const isTouchDevice = /android|iphone|ipad|ipod/i.test(ua)
+                || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+            if (window.__TAURI__ || isTouchDevice) {
+                dlBtnEl.hidden = true;
+            } else {
+                dlBtnEl.addEventListener("click", () => {
+                    dlBtnEl.href = state.lang === "en"
+                        ? "https://void-room.space/en/#download"
+                        : "https://void-room.space/#download";
+                });
+            }
+        }
 
         /* ===== Dev-режим ===== */
         devCheckEl = panelEl.querySelector(".settings-devmode-check");

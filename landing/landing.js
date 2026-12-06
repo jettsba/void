@@ -1,29 +1,29 @@
 /* ============================================================================
-void — landing behaviors
+void – landing behaviors
    ============================================================================ */
 
 /* ----------------------------------------------------------------------------
    Smooth inertial scroll via Lenis (loaded from CDN in <head>).
    Lenis is the industry-standard smooth-scroll lib used by Apple, Cuberto,
-   Studio Freight et al. — handles wheel/touch/keyboard with proper momentum
+   Studio Freight et al. – handles wheel/touch/keyboard with proper momentum
    and frame-rate-independent easing. We just configure and start its rAF loop.
 
    Skipped on prefers-reduced-motion. Touch uses native momentum (syncTouch
-   off — Lenis-smoothed touch can feel laggy vs. iOS rubber-band).
+   off – Lenis-smoothed touch can feel laggy vs. iOS rubber-band).
    ---------------------------------------------------------------------------- */
 /* #хэш перехвачен инлайн-скриптом в <head> (до нативного фрагмент-скролла) и
    снят с URL; цель лежит в window.__voidEntrance. Здесь только плавно доезжаем.
-   window.scrollTo(0,0) — страховка на случай, если браузер всё же успел скакнуть. */
+   window.scrollTo(0,0) – страховка на случай, если браузер все же успел скакнуть. */
 var __voidEntrance = window.__voidEntrance || null;
 if (__voidEntrance) { try { window.scrollTo(0, 0); } catch (_) {} }
 
 /* Apple-платформы. macOS и iOS дают инерцию скролла на уровне СИСТЕМЫ: трекпад
-   и Magic Mouse шлют браузеру уже затухающий поток событий. Lenis поверх этого —
-   вторая инерция: перелёт цели, ватная остановка, долгий выбег после того, как
-   пальцы уже убраны. Поэтому на Apple скролл отдаём системе (он там и без нас
+   и Magic Mouse шлют браузеру уже затухающий поток событий. Lenis поверх этого –
+   вторая инерция: перелет цели, ватная остановка, долгий выбег после того, как
+   пальцы уже убраны. Поэтому на Apple скролл отдаем системе (он там и без нас
    плавный), а плавность якорных переходов добираем нативным scrollIntoView.
-   Windows/Linux не трогаем: там колесо шлёт дискретные щелчки без всякой
-   инерции — её Lenis и добавляет, ради этого он тут и стоит.
+   Windows/Linux не трогаем: там колесо шлет дискретные щелчки без всякой
+   инерции – ее Lenis и добавляет, ради этого он тут и стоит.
    iPadOS представляется как Mac, поэтому одной проверкой закрыты обе. */
 const IS_APPLE = /mac|iphone|ipad|ipod/i.test(
     (navigator.userAgentData && navigator.userAgentData.platform) ||
@@ -31,8 +31,8 @@ const IS_APPLE = /mac|iphone|ipad|ipod/i.test(
 );
 
 (function initLenis() {
-    /* Якоря без Lenis: нативный smooth-скролл. Тот же контракт — перехватываем
-       клик по #ссылке, доезжаем плавно, кладём хэш в историю. */
+    /* Якоря без Lenis: нативный smooth-скролл. Тот же контракт – перехватываем
+       клик по #ссылке, доезжаем плавно, кладем хэш в историю. */
     function startNative() {
         document.addEventListener('click', (e) => {
             const a = e.target.closest('a[href^="#"]');
@@ -61,7 +61,7 @@ const IS_APPLE = /mac|iphone|ipad|ipod/i.test(
             return;
         }
         if (typeof Lenis === 'undefined') {
-            /* Lenis не загрузился — но хэш уже убран и мы наверху, поэтому
+            /* Lenis не загрузился – но хэш уже убран и мы наверху, поэтому
                доставим юзера к секции напрямую (без анимации). */
             if (__voidEntrance) {
                 const t = document.getElementById(__voidEntrance);
@@ -90,7 +90,7 @@ const IS_APPLE = /mac|iphone|ipad|ipod/i.test(
         }
         requestAnimationFrame(raf);
 
-        // anchor links — route through Lenis so internal nav coasts smoothly too
+        // anchor links – route through Lenis so internal nav coasts smoothly too
         document.addEventListener('click', (e) => {
             const a = e.target.closest('a[href^="#"]');
             if (!a) return;
@@ -109,7 +109,7 @@ const IS_APPLE = /mac|iphone|ipad|ipod/i.test(
 
         window.__lenis = lenis;        // expose for debugging
 
-        /* Хэш уже убран и страница наверху (captureEntrance) — теперь на глазах
+        /* Хэш уже убран и страница наверху (captureEntrance) – теперь на глазах
            плавно доезжаем до секции. lenis immediate синхронизирует внутреннюю
            позицию Lenis с верхом перед анимацией. */
         if (__voidEntrance) {
@@ -138,17 +138,17 @@ const IS_APPLE = /mac|iphone|ipad|ipod/i.test(
 })();
 
 /* ----------------------------------------------------------------------------
-   Шейдерный фон (тот же приём, что в приложении, см. public/js/background.js).
+   Шейдерный фон (тот же прием, что в приложении, см. public/js/background.js).
 
-   Градиент блоба на почти чёрном фоне занимает 5-7 градаций яркости на полэкрана.
+   Градиент блоба на почти черном фоне занимает 5-7 градаций яркости на полэкрана.
    В 8 битах это обязано рисоваться террасами: замер живой страницы давал плато
-   шириной до двухсот пикселей. Плёнка шума сверху их не лечит — она рвёт границу,
-   но у каждой террасы остаётся своё среднее, а глаз видит именно среднее.
+   шириной до двухсот пикселей. Пленка шума сверху их не лечит – она рвет границу,
+   но у каждой террасы остается свое среднее, а глаз видит именно среднее.
    Лечит дизеринг ДО округления, а сделать его можно только в шейдере: в canvas 2D
    каждая заливка сразу попадает в 8-битный буфер.
 
    Один полноэкранный проход, без альфы/глубины/стенсила, powerPreference
-   low-power — дискретную карту не будим. Нет WebGL → возвращаемся на прежний
+   low-power – дискретную карту не будим. Нет WebGL → возвращаемся на прежний
    canvas-путь, он рабочий, просто с полосами.
    ---------------------------------------------------------------------------- */
 const BG_MAX_LOBES = 8;
@@ -255,14 +255,14 @@ void main() {
 
 (function () {
     /* -------------------------------------------------- deep-field blobs
-       Тот же приём, что и в app/public/js/background.js:
-       - 4 пятна с лёгкими холодными/тёплыми тонами;
-       - `globalCompositeOperation = 'lighter'` — пересечения просто светлеют,
+       Тот же прием, что и в app/public/js/background.js:
+       - 4 пятна с легкими холодными/теплыми тонами;
+       - `globalCompositeOperation = 'lighter'` – пересечения просто светлеют,
          не дают видимых границ;
-       - многостоповый eased градиент — без изломов наклона и mach band.
-       Слой лежит ПОД bgCanvas (звёзды) — DOM-порядок задаёт стопку. */
+       - многостоповый eased градиент – без изломов наклона и mach band.
+       Слой лежит ПОД bgCanvas (звезды) – DOM-порядок задает стопку. */
     const blob = document.getElementById('bgBlobs');
-    /* На мобильном blob'ы убираем: они мелко дёргаются (URL-бар то появляется,
+    /* На мобильном blob'ы убираем: они мелко дергаются (URL-бар то появляется,
        то прячется → resize → reseed → прыжок) и выглядят криво на узком экране. */
     const blobMobile = window.matchMedia('(max-width: 760px)').matches
         || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -270,8 +270,8 @@ void main() {
         blob.style.display = 'none';
     } else if (blob) {
         /* Сначала пробуем шейдер (он единственный умеет дизер до округления),
-           и только если WebGL нет — обычный 2D-контекст. Контекст у canvas
-           берётся один раз и навсегда, поэтому порядок именно такой. */
+           и только если WebGL нет – обычный 2D-контекст. Контекст у canvas
+           берется один раз и навсегда, поэтому порядок именно такой. */
         const bgl = initBlobGL(blob);
         if (bgl) document.documentElement.dataset.bgGl = '1';
         const bctx = bgl ? null : blob.getContext('2d');
@@ -285,8 +285,8 @@ void main() {
         let BW = 0, BH = 0;
         let blobs = [];
         /* prefers-reduced-motion: рендерим blob'ы статично (один кадр), без
-           рАФ-цикла. Юзеры с включённой настройкой "уменьшить движение" в
-           OS видят фон, но без анимации — vestibular-safe. */
+           рАФ-цикла. Юзеры с включенной настройкой "уменьшить движение" в
+           OS видят фон, но без анимации – vestibular-safe. */
         const blobReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         function bfit() {
@@ -314,7 +314,7 @@ void main() {
             }
         }
         bfit(); bseed();
-        /* Под reduced-motion — на resize только перерисовать (без анимации). */
+        /* Под reduced-motion – на resize только перерисовать (без анимации). */
         window.addEventListener('resize', () => { bfit(); bseed(); if (blobReducedMotion) bpaint(); });
 
         function bdrift() {
@@ -339,7 +339,7 @@ void main() {
             bctx.globalCompositeOperation = 'lighter';
             for (const b of blobs) {
                 const [r, g, bl] = b.tint;
-                /* 16 стопов с плавным falloff вместо четырёх. Между стопами
+                /* 16 стопов с плавным falloff вместо четырех. Между стопами
                    браузер интерполирует линейно → на каждом стопе излом наклона,
                    а на градиенте в пол-экрана шириной и всего в 5-6 градаций
                    яркости излом читается как кольцо. Показатель 1.4 повторяет
@@ -370,12 +370,12 @@ void main() {
         let W = 0, H = 0;
         function fit() {
             // clientWidth/Height of <html> matches what `inset: 0` covers
-            // (excludes scrollbar) — keeps buffer aligned with the layout
+            // (excludes scrollbar) – keeps buffer aligned with the layout
             // viewport. We ALSO explicitly set CSS style.width/height in CSS
-            // pixels — without that, canvas (a replaced element) renders at its
+            // pixels – without that, canvas (a replaced element) renders at its
             // intrinsic size = bufferWidth, which differs from the viewport at
             // dpr != 1, causing star positions to drift right/down at dpr>1 and
-            // left/up at dpr<1. (Same fix lives in intro.js — see comments there.)
+            // left/up at dpr<1. (Same fix lives in intro.js – see comments there.)
             W = document.documentElement.clientWidth  || window.innerWidth  || 0;
             H = document.documentElement.clientHeight || window.innerHeight || 0;
             bg.width  = Math.max(1, Math.round(W * dpr));
@@ -430,7 +430,7 @@ void main() {
     /* -------------------------------------------------- header scroll state +
        hero scroll-fade. parallax via transform would fight the .reveal
        transition (which also owns `transform`), so we only modulate opacity
-       — that composes cleanly and never causes a "snap back" flicker.
+       – that composes cleanly and never causes a "snap back" flicker.
        all writes batched in rAF to avoid layout thrash. */
     const brandLock  = document.getElementById('brandLockup');
     const brandSlot  = document.getElementById('brandLogoSlot');
@@ -456,7 +456,7 @@ void main() {
 
     /* clicking the lockup scrolls to top (#top via Lenis). pin the wordmark
        as shown for the duration of that scroll so it doesn't blink-out when
-       the cursor/finger leaves — flushScroll releases .is-pinned once y<=20.
+       the cursor/finger leaves – flushScroll releases .is-pinned once y<=20.
        Safety: if already near the top (no scroll will fire) or on touch where
        :hover doesn't apply, release on a short timeout so it doesn't stick. */
     if (brandLock) {
@@ -488,7 +488,7 @@ void main() {
             else        brandLock.classList.remove('is-collapsed');
             // .is-pinned holds the wordmark visible after a click on the lockup
             // even when the cursor leaves. Release it once we're back at the
-            // top — at that point .is-collapsed is gone so the text stays shown
+            // top – at that point .is-collapsed is gone so the text stays shown
             // for the right reason (not collapsed) instead of the sticky one.
             if (y <= 20) brandLock.classList.remove('is-pinned');
         }
@@ -496,7 +496,7 @@ void main() {
         if (prefersReducedMotion || !hero || !revealsSettled) return;
         const heroH = hero.offsetHeight || 1;
         const p = Math.max(0, Math.min(1, y / (heroH * 0.85)));
-        // soft fade on hero copy + vis as you leave the section — feels like
+        // soft fade on hero copy + vis as you leave the section – feels like
         // the content is being absorbed into the void below.
         if (heroCopy) heroCopy.style.opacity = `${1 - p * 0.55}`;
         if (heroVis)  heroVis.style.opacity  = `${1 - p * 0.40}`;
@@ -520,9 +520,9 @@ void main() {
            поэтому textContent начинается переводом строки и четырнадцатью
            пробелами и ими же заканчивается. Печатались они наравне с буквами:
            первые ~2 секунды каретка мигала на пустом месте, «набирая» отступ,
-           а хвостовой пробел оставался в узле НАВСЕГДА — между текстом и
+           а хвостовой пробел оставался в узле НАВСЕГДА – между текстом и
            каретка-спаном он не схлопывается (схлопывается только пробел в самом
-           конце строки, а тут за ним идёт инлайновый элемент). Отсюда и зазор
+           конце строки, а тут за ним идет инлайновый элемент). Отсюда и зазор
            после точки, и смещение всей центрированной строки влево на полпробела. */
         const text = el.textContent.trim();
         el.textContent = '';
@@ -534,7 +534,7 @@ void main() {
         el.appendChild(cursor);
 
         const CARET_PAUSE = 850;   // cursor blinks before any character appears
-        const PER_CHAR    = 145;   // typing cadence — feels deliberate, not rushed
+        const PER_CHAR    = 145;   // typing cadence – feels deliberate, not rushed
 
         setTimeout(() => {
             let i = 0;
@@ -554,7 +554,7 @@ void main() {
                 if (e.target.dataset.type === 'cursor') triggerTyping(e.target);
                 /* Drop the compositing hint once the reveal settles. Leaving
                    will-change (i.e. a permanent composite layer) on the element
-                   makes Chrome fall back to the DEFAULT blue ::selection — our
+                   makes Chrome fall back to the DEFAULT blue ::selection – our
                    custom grayscale highlight only paints on non-promoted layers.
                    transitionend also fires (near-instantly) under reduced motion. */
                 e.target.addEventListener('transitionend', () => {
@@ -569,29 +569,29 @@ void main() {
        Distinct from triggerTyping above: no permanent caret, no lead-in pause,
        fires once when an element with [data-type-once] enters the viewport,
        then leaves the static text in place. Used on the `what` section's
-       definition line — a quiet "the void writes itself" detail that the
+       definition line – a quiet "the void writes itself" detail that the
        visitor only catches the first time. Skipped if prefers-reduced-motion
        is set (the global `transition-duration: 0.001s` rule would race the
-       interval and produce visible flicker — cleaner to just no-op). */
+       interval and produce visible flicker – cleaner to just no-op). */
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function triggerTypeOnce(el) {
         if (reducedMotion) return;
-        /* trim() — по той же причине, что и в triggerTyping: иначе первые
+        /* trim() – по той же причине, что и в triggerTyping: иначе первые
            символы набора уходят на отступ из разметки. */
         const text = el.textContent.trim();
         if (!text) return;
         /* Резервируем ИТОГОВУЮ высоту до опустошения.
 
-           Строка набирается посимвольно, растёт в ширину и в какой-то момент
-           переносится на вторую строку — и ровно в этот кадр всё, что ниже,
+           Строка набирается посимвольно, растет в ширину и в какой-то момент
+           переносится на вторую строку – и ровно в этот кадр все, что ниже,
            уезжало вниз на высоту строки. Выглядит как рывок страницы.
 
            CSS min-height (1.4em) от этого не спасает: он задан на ОДНУ строку,
-           а сколько их будет — зависит от ширины окна, размера шрифта по clamp
+           а сколько их будет – зависит от ширины окна, размера шрифта по clamp
            и длины перевода. Поэтому меряем фактическую высоту с полным текстом
-           и держим её на время набора. По окончании снимаем: текст на месте,
-           высота ровно та же, зато дальше элемент снова живёт по CSS и
+           и держим ее на время набора. По окончании снимаем: текст на месте,
+           высота ровно та же, зато дальше элемент снова живет по CSS и
            переживает ресайз. */
         const reserved = el.getBoundingClientRect().height;
         if (reserved > 0) el.style.minHeight = reserved + 'px';
@@ -653,7 +653,7 @@ void main() {
         setInterval(nextStep, 3600);
     }
 
-    /* -------------------------------------------------- room peers — animated arcs */
+    /* -------------------------------------------------- room peers – animated arcs */
     document.querySelectorAll('.room-peer').forEach((peer) => {
         const arc = peer.querySelector('[data-arc]');
         if (!arc) return;
@@ -673,7 +673,7 @@ void main() {
         step();
     });
 
-    /* -------------------------------------------------- screen-share cursor — click / type / erase loop */
+    /* -------------------------------------------------- screen-share cursor – click / type / erase loop */
     (function () {
         const cursor    = document.getElementById('screenCursor');
         const screenBody = document.getElementById('screenBody');
@@ -760,6 +760,117 @@ void main() {
         loop();
     })();
 
+    /* -------------------------------------------------- camera – two voidiks on a call
+       A small randomised "conversation": turns of talking, listener reactions
+       (^^ laugh, -- ok), "ну чё там" dots before answering, glances and
+       independent blinks. Every beat picks durations / reactions at random,
+       so the loop never replays the same way and the two never mirror each
+       other. Paused while off-screen. Reduced motion: one static frame. */
+    (function initVoidiks() {
+        const vis = document.querySelector('.cam-vis');
+        if (!vis) return;
+        const make = (side) => {
+            const tile = vis.querySelector(`[data-vk="${side}"]`);
+            return tile && { tile, vk: tile.querySelector('.vk') };
+        };
+        const A = make('a'), B = make('b');
+        if (!A || !B || !A.vk || !B.vk) return;
+        A.toward = 1; B.toward = -1;   // a sits left → looks right at b
+
+        const face = (p, f) => { p.vk.dataset.face = f; };
+        const look = (p, lx, ly = 0) => {
+            p.vk.style.setProperty('--lx', lx);
+            p.vk.style.setProperty('--ly', ly);
+        };
+        const talk = (p, on) => {
+            p.vk.classList.toggle('is-talking', on);
+            p.tile.classList.toggle('speaking', on);
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            talk(A, true); look(A, 0.5); face(B, 'happy');
+            return;
+        }
+
+        let visible = false;
+        const waiters = [];
+        new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            if (visible) waiters.splice(0).forEach((r) => r());
+        }).observe(vis);
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const chance = (p) => Math.random() < p;
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const sleep = async (ms) => {
+            await new Promise((r) => setTimeout(r, ms));
+            while (!visible) await new Promise((r) => waiters.push(r));
+        };
+
+        // blinks run on their own clock per voidik
+        const blinker = async (p) => {
+            for (;;) {
+                await sleep(rnd(2200, 5600));
+                const f = p.vk.dataset.face;
+                if (f === 'happy' || f === 'ok') continue;
+                const times = chance(0.2) ? 2 : 1;
+                for (let i = 0; i < times; i++) {
+                    p.vk.classList.add('is-blink');
+                    await new Promise((r) => setTimeout(r, 130));
+                    p.vk.classList.remove('is-blink');
+                    if (i < times - 1) await new Promise((r) => setTimeout(r, 160));
+                }
+            }
+        };
+
+        const turn = async (sp, ls) => {
+            face(sp, 'idle'); face(ls, 'idle');
+            look(sp, sp.toward * rnd(0.3, 0.8));
+            look(ls, ls.toward);
+            talk(sp, true);
+            const len = rnd(1800, 3600);
+            const reactAt = rnd(0.35, 0.65) * len;
+            await sleep(reactAt);
+            const r = pick(['happy', 'happy', 'ok', null, null]);
+            if (r) {
+                face(ls, r);
+                const hold = rnd(900, 1500);
+                await sleep(Math.min(hold, len - reactAt));
+                face(ls, 'idle');
+                if (hold < len - reactAt) await sleep(len - reactAt - hold);
+            } else {
+                if (chance(0.4)) look(sp, 0, -0.5);   // speaker glances up mid-thought
+                await sleep(len - reactAt);
+            }
+            talk(sp, false);
+            look(sp, sp.toward * 0.5);
+        };
+
+        const conversation = async () => {
+            let sp = A, ls = B;
+            for (;;) {
+                await turn(sp, ls);
+                await sleep(rnd(300, 900));
+                if (chance(0.22)) {
+                    // quiet moment: one looks away, the other waits
+                    const p = pick([A, B]);
+                    look(p, -p.toward * rnd(0.4, 1), rnd(-0.6, 0.2));
+                    await sleep(rnd(1200, 2200));
+                    look(p, p.toward * 0.5);
+                }
+                // usually the other one answers, sometimes the same one goes on
+                if (chance(0.75)) [sp, ls] = [ls, sp];
+                if (chance(0.3)) {
+                    face(sp, 'dots'); look(sp, 0);
+                    await sleep(rnd(1200, 2000));
+                }
+            }
+        };
+
+        look(A, 0.5); look(B, -0.5);
+        blinker(A); blinker(B);
+        conversation();
+    })();
+
     /* -------------------------------------------------- year stamp */
     const y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
@@ -767,7 +878,7 @@ void main() {
     /* -------------------------------------------------- live app version
        Fetches /api/version (served by server.js from package.json) and writes
        it into every `.app-version` element on the page. If the fetch fails
-       (no node server behind — e.g. when opened via VSCode Live Server), the
+       (no node server behind – e.g. when opened via VSCode Live Server), the
        element keeps its `data-version-fallback` text so the eyebrow doesn't
        go blank. Cached client-side for 1 hour. */
     (function injectVersion() {
@@ -792,19 +903,19 @@ void main() {
                                Fallback: live-server / file:// has no node, so
                                we re-parse public/js/config.js client-side with
                                the identical regex. In production the API
-                               always succeeds first — fallback never runs.
+                               always succeeds first – fallback never runs.
 
        2. renderMarquee()      builds <li>name + "/"-separator</li> items and
                                appends them TWICE into #contribList so the CSS
                                `translateX(-50%)` infinite-loop lands on an
-                               identical item — visually seamless. Also writes
+                               identical item – visually seamless. Also writes
                                the count into #contribCount.
 
        3. startAnnouncer()     cycles 1..3 lines from #contribAnnouncer's
                                data-line-N attributes (per-locale copy lives in
                                HTML, JS stays language-agnostic). ~36ms/char
                                typewriter with 3.2s hold between lines.
-                               Bails on prefers-reduced-motion — leaves the
+                               Bails on prefers-reduced-motion – leaves the
                                first line statically visible.
 
        Empty list (both fetch paths failed) → section.hidden = true. A
@@ -826,7 +937,7 @@ void main() {
                     return [...block[1].matchAll(/["']([^"']+)["']/g)]
                         .map(m => m[1].trim().toLowerCase())
                         .filter(Boolean)
-                        .filter(n => !['casheaterr', 'void'].includes(n));
+                        .filter(n => !['casheaterr', 'jettsba', 'void'].includes(n));
                 }
             }
         } catch (_) { /* both paths failed */ }
@@ -860,9 +971,9 @@ void main() {
         };
 
         // Two passes: original + aria-hidden duplicate. The CSS animation
-        // translateX(-50%) ends on the duplicate's first item — identical to
+        // translateX(-50%) ends on the duplicate's first item – identical to
         // the original's first item, so the loop is visually seamless. The
-        // placeholder slot sits at the end of each pass — "next seat in the
+        // placeholder slot sits at the end of each pass – "next seat in the
         // list" reads as an open invitation to contribute.
         const frag = document.createDocumentFragment();
         names.forEach((n) => frag.appendChild(buildItem(n, false)));
@@ -880,9 +991,9 @@ void main() {
         list.appendChild(frag);
 
         /* Перезапуск анимации после инжекта. CSS-анимация contrib-roll стартует
-           на ПУСТОМ <ul> ещё до прихода данных (fetch async), и к моменту вставки
-           уже «уехала» по фазе с неверной шириной трека — на мобильных это
-           читается как «не двигается / пусто». Сброс + reflow синхронизирует её
+           на ПУСТОМ <ul> еще до прихода данных (fetch async), и к моменту вставки
+           уже «уехала» по фазе с неверной шириной трека – на мобильных это
+           читается как «не двигается / пусто». Сброс + reflow синхронизирует ее
            от translateX(0) с уже корректной шириной. */
         list.style.animation = 'none';
         void list.offsetWidth;
@@ -938,16 +1049,16 @@ void main() {
 
 /* ----------------------------------------------------------------------------
    Download split-button: главная половина качает windows-installer, стрелка
-   справа раскрывает меню (desktop + portable); рядом — кнопка «macos» (dmg). Загрузку триггерим из временного
-   <a download>, а не через href на кнопке — поэтому браузер не показывает
+   справа раскрывает меню (desktop + portable); рядом – кнопка «macos» (dmg). Загрузку триггерим из временного
+   <a download>, а не через href на кнопке – поэтому браузер не показывает
    длинный github-URL в статус-баре при наведении. Меню закрывается по клику
    вне, по Esc и после выбора варианта.
    ---------------------------------------------------------------------------- */
 (function initDownload() {
     function triggerDownload(url) {
         if (!url) return;
-        // Клик-счётчик: шлём намерение скачать на свой бэкенд (см. lib/dl-beacon.js).
-        // GitHub-счётчик отвалился — загрузки переехали на свой домен. Fire-and-forget.
+        // Клик-счетчик: шлем намерение скачать на свой бэкенд (см. lib/dl-beacon.js).
+        // GitHub-счетчик отвалился – загрузки переехали на свой домен. Fire-and-forget.
         try {
             const asset = url.includes('void_installer') ? 'installer'
                         : url.includes('void_portable') ? 'portable'
@@ -1018,15 +1129,15 @@ void main() {
 })();
 
 /* ----------------------------------------------------------------------------
-   Antivirus explainer (ВРЕМЕННЫЙ БЛОК — до подписи сборок сертификатом).
+   Antivirus explainer (ВРЕМЕННЫЙ БЛОК – до подписи сборок сертификатом).
    Модалка объясняет, почему smartscreen/defender ругаются на неподписанный exe.
 
-   Лендинг под модалкой не скроллится, содержимое панели — скроллится.
+   Лендинг под модалкой не скроллится, содержимое панели – скроллится.
    Страницу держим двумя замками: класс на body И lenis.stop() (Lenis крутит
    страницу своим rAF-циклом поверх нативного скролла, overflow:hidden его не
    останавливает). Панель при этом листается нативно благодаря
    [data-lenis-prevent] на ней: Lenis не трогает wheel над этим элементом и не
-   делает preventDefault — без атрибута колесо над панелью умирало бы вообще.
+   делает preventDefault – без атрибута колесо над панелью умирало бы вообще.
    ---------------------------------------------------------------------------- */
 (function initAntivirusModal() {
     function init() {
@@ -1056,7 +1167,7 @@ void main() {
             modal.classList.remove('is-open');
             document.body.classList.remove('av-lock');
             if (window.__lenis) window.__lenis.start();
-            // [hidden] возвращаем только после фейда, иначе панель пропадёт рывком
+            // [hidden] возвращаем только после фейда, иначе панель пропадет рывком
             hideTimer = setTimeout(() => {
                 modal.hidden = true;
                 hideTimer = null;
@@ -1064,14 +1175,14 @@ void main() {
             trigger.focus();
         };
 
-        /* Вкладки windows / macos. Каждое открытие начинается с windows —
+        /* Вкладки windows / macos. Каждое открытие начинается с windows –
            большинство приходит отсюда, и так договорились. Стрелки ←/→
            переключают, как в любом tablist. */
         const tabs = Array.from(modal.querySelectorAll('[data-av-tab]'));
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let resizeEnd = null;
         /* Вкладки разной высоты (mac длиннее): без анимации панель прыгала
-           за один кадр. Замеряем высоту до и после смены и ведём её
+           за один кадр. Замеряем высоту до и после смены и ведем ее
            transition'ом; по окончании возвращаем auto, чтобы панель снова
            подстраивалась под окно (max-height). */
         const animateHeight = (from) => {
@@ -1118,7 +1229,7 @@ void main() {
         });
 
         trigger.addEventListener('click', () => {
-            selectTab('win', false, false);   // панель ещё скрыта — анимировать нечего
+            selectTab('win', false, false);   // панель еще скрыта – анимировать нечего
             open();
         });
         modal.querySelectorAll('[data-av-close]').forEach((el) => {

@@ -27,10 +27,10 @@
     </script>
 
     <!-- ====== PRIMARY ====== -->
-    <title>void :: peer-to-peer voice rooms</title>
+    <title>void :: voice &amp; video calls, no sign-up</title>
     <meta
       name="description"
-      content="Ephemeral voice rooms. No sign-up, no history. Open a room, share the code — and talk. Voice, chat, screen, files. Free, nothing is saved."
+      content="Peer-to-peer voice and video calls with no sign-up and no history. Open a room, share the code – and talk. Camera, screen sharing, chat, files, friends. Free."
     />
     <meta name="author" content="void" />
     <meta
@@ -54,10 +54,10 @@
     <!-- ====== OPEN GRAPH ====== -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="void" />
-    <meta property="og:title" content="void — leaves no trace." />
+    <meta property="og:title" content="void – leaves no trace." />
     <meta
       property="og:description"
-      content="Peer-to-peer voice rooms. No sign-up, no middlemen. Open it, share the code — and talk."
+      content="Peer-to-peer voice and video calls. No sign-up. Open a room, share the code – and talk."
     />
     <meta property="og:url" content="https://void-room.space/en/" />
     <meta property="og:image" content="https://void-room.space/og.png" />
@@ -68,19 +68,19 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="void — leaves no trace." />
+    <meta property="og:image:alt" content="void – leaves no trace." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="ru_RU" />
 
     <!-- ====== TWITTER / X CARD ====== -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="void — leaves no trace." />
+    <meta name="twitter:title" content="void – leaves no trace." />
     <meta
       name="twitter:description"
-      content="Peer-to-peer voice rooms. No sign-up, no history. Open it, call a friend — and the room is gone."
+      content="Peer-to-peer voice and video calls. No sign-up, no history. Open it, call a friend – and the room is gone."
     />
     <meta name="twitter:image" content="https://void-room.space/og.png" />
-    <meta name="twitter:image:alt" content="void — leaves no trace." />
+    <meta name="twitter:image:alt" content="void – leaves no trace." />
 
     <!-- ====== STRUCTURED DATA (Schema.org) ====== -->
     <script type="application/ld+json">
@@ -94,19 +94,21 @@
             "alternateName": "void-room",
             "url": "https://void-room.space/en/",
             "applicationCategory": "CommunicationApplication",
-            "operatingSystem": "Web Browser, Windows, macOS",
+            "operatingSystem": "Web Browser, Windows, macOS, Android, iOS",
             "browserRequirements": "Requires a modern browser with WebRTC support (Chrome, Firefox, Safari, Edge).",
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD"
             },
-            "description": "Ephemeral peer-to-peer voice rooms. No accounts, no history, no tracking. Open a room, share the code, talk — and the room is gone.",
+            "description": "Ephemeral peer-to-peer voice rooms. No accounts, no history, no tracking. Open a room, share the code, talk – and the room is gone.",
             "featureList": [
               "Peer-to-peer voice calls",
+              "Video calls with adaptive quality",
               "Screen sharing",
               "Text chat with file sharing",
               "No registration or accounts",
+              "Friends list stored only on your device",
               "No history or recording",
               "End-to-end via WebRTC",
               "Up to 10 participants per room"
@@ -121,8 +123,8 @@
             "dateModified": "{{LASTMOD}}",
             "creator": {
               "@type": "Person",
-              "@id": "https://void-room.space/#casheaterr",
-              "name": "casheaterr",
+              "@id": "https://void-room.space/#jettsba",
+              "name": "jettsba",
               "sameAs": "https://t.me/casheaterr"
             }
           },
@@ -133,12 +135,12 @@
             "url": "https://void-room.space/",
             "logo": {
               "@type": "ImageObject",
-              "url": "https://void-room.space/static/favicon/favicon.svg",
+              "url": "https://void-room.space/static/favicon/web-app-manifest-512x512.png",
               "width": 512,
               "height": 512
             },
             "sameAs": ["https://t.me/casheaterr"],
-            "founder": { "@id": "https://void-room.space/#casheaterr" }
+            "founder": { "@id": "https://void-room.space/#jettsba" }
           },
           {
             "@type": "WebSite",
@@ -231,11 +233,8 @@
                 ><span class="h1-line">no trace.</span>
               </h1>
               <p class="hero-tagline reveal" data-delay="2">
-                open void, share the code — and talk. no sign-up, no analytics,
+                open void, share the code – and talk. no sign-up, no analytics,
                 no middlemen.
-              </p>
-              <p class="hero-promise reveal" data-delay="3">
-                — voice, for as long as you need it.
               </p>
               <div class="hero-actions reveal" data-delay="4">
                 <a class="btn primary" href="https://app.void-room.space">
@@ -278,7 +277,7 @@
       <section class="what" id="what">
         <div class="shell">
           <div class="what-stage reveal">
-            <div class="what-eyebrow">— 01 / what is void</div>
+            <div class="what-eyebrow">– 01 / what is void</div>
 
             <div class="what-term" aria-label="void">
               <span class="what-word" aria-hidden="true">void</span>
@@ -286,15 +285,13 @@
             </div>
 
             <p class="what-def" data-type-once>
-              a voice service with nothing extra.
+              a voice service with nothing extra at all.
             </p>
 
             <div class="what-rule" aria-hidden="true"></div>
 
             <p class="what-sub">
-              everywhere else wants an account, an install, a checkbox for
-              trackers, a phone number. not here. open it, share a code, talk.
-              no account, no history, no traces.
+              void doesn't ask you to sign up, accept trackers, or confirm an email or phone number. open it, send the code – and talk. no account, no history, no traces.
             </p>
 
             <p class="what-coda">nothing you'll need to delete later.</p>
@@ -307,10 +304,9 @@
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num">— 02 / how it works</div>
+              <div class="num">– 02 / how it works</div>
               <h2>just three steps.</h2>
             </div>
-            <p class="note"># 73 69 6c 65 6e 63 65</p>
           </div>
 
           <div class="howto">
@@ -322,9 +318,8 @@
                 <div class="step-body">
                   <h3 class="step-title">open a room</h3>
                   <p class="step-text">
-                    one click — and you get a short code like
-                    <span class="id">#A11LM</span>. no accounts, no verification
-                    codes.
+                    one click – and you get a short code like
+                    <span class="id">#A11LM</span>.
                   </p>
                 </div>
               </article>
@@ -335,8 +330,7 @@
                 <div class="step-body">
                   <h3 class="step-title">invite someone</h3>
                   <p class="step-text">
-                    send the code however you want. they enter it — void
-                    connects you and steps out of the way.
+                    send the code however you like. they enter it – void helps you connect and steps out of the way.
                   </p>
                 </div>
               </article>
@@ -347,8 +341,7 @@
                 <div class="step-body">
                   <h3 class="step-title">just talk</h3>
                   <p class="step-text">
-                    everything stays between you: voice, chat, files — nothing
-                    leaves the room.
+                    everything that happens in the room never leaves it and stays between you.
                   </p>
                 </div>
               </article>
@@ -357,10 +350,9 @@
                   <span class="step-n">×</span>
                 </div>
                 <div class="step-body">
-                  <h3 class="step-title">leave — and nothing remains</h3>
+                  <h3 class="step-title">leave – and nothing remains</h3>
                   <p class="step-text">
-                    the room disappears with the last person. nothing of the
-                    conversation remains.
+                    the room disappears when the last person leaves, and leaves not a single trace behind.
                   </p>
                 </div>
               </article>
@@ -368,8 +360,7 @@
 
             <div class="flow reveal" data-delay="1" aria-hidden="true">
               <div class="flow-head">
-                <span>— how void works</span>
-                <span>you · someone</span>
+                <span>– how void works</span>
               </div>
               <div class="flow-canvas">
                 <div class="flow-node srv" style="left: 50%; top: 24%">
@@ -391,7 +382,7 @@
                   </span>
                   <label>void</label>
                   <span class="sub"
-                    >— helps you find each other. nothing more.</span
+                    >only connects you</span
                   >
                 </div>
                 <div class="flow-node you" style="left: 18%; top: 72%">
@@ -499,166 +490,34 @@
         </div>
       </section>
 
-      <!-- WHY -->
-      <section class="sect" id="why">
-        <div class="shell">
-          <div class="sect-head reveal">
-            <div>
-              <div class="num">— 03 / why void</div>
-              <h2>six simple reasons.</h2>
-            </div>
-            <p class="note">/ 74 68 65 2d 76 6f 69 64 2d 65 67 67</p>
-          </div>
-
-          <div class="qual-grid reveal">
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 01</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="9" r="3.6" />
-                    <path d="M5 19.5c1.2-3.2 4-4.5 7-4.5s5.8 1.3 7 4.5" />
-                    <line class="ban" x1="3.5" y1="3.5" x2="20.5" y2="20.5" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title">no accounts</h3>
-              <p class="qual-text">
-                no email, no passwords, no verification codes. open the room and
-                talk.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 02</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <ellipse cx="12" cy="5" rx="6" ry="2" />
-                    <path d="M6 5v6c0 1.1 2.7 2 6 2s6-0.9 6-2V5" />
-                    <path d="M6 11v6c0 1.1 2.7 2 6 2s6-0.9 6-2v-6" />
-                    <line class="ban" x1="3.5" y1="3.5" x2="20.5" y2="20.5" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title">nothing kept</h3>
-              <p class="qual-text">
-                no messages, no files, no history. once the room closes, nothing
-                remains.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 03</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="5" cy="12" r="2.4" />
-                    <circle cx="19" cy="12" r="2.4" />
-                    <path d="M7.4 12h9.2" />
-                    <path d="M14 9l3 3-3 3" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title">your conversation stays yours</h3>
-              <p class="qual-text">
-                voice travels directly between peers. no processing in someone
-                else's cloud.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 04</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="7.5" />
-                    <circle cx="12" cy="12" r="3.5" />
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="1"
-                      fill="currentColor"
-                      stroke="none"
-                    />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title">built for the moment</h3>
-              <p class="qual-text">
-                the room exists only while it's needed. leave — and it
-                disappears.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 05</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3.5" y="5.5" width="13" height="9" rx="1" />
-                    <path d="M7 18h6" />
-                    <path d="M19 9l2.5-1.5v9L19 15z" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title">more than voice</h3>
-              <p class="qual-text">
-                chat, file sharing, and screen streaming — all in one place.
-              </p>
-            </article>
-
-            <article class="qual">
-              <div class="qual-head">
-                <span class="qual-tag">— 06</span>
-                <span class="qual-glyph">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="7.5" />
-                    <circle cx="12" cy="12" r="3" />
-                    <line class="ban" x1="4" y1="4" x2="20" y2="20" />
-                  </svg>
-                </span>
-              </div>
-              <h3 class="qual-title">nobody is watching</h3>
-              <p class="qual-text">
-                no analytics, no trackers, no notifications.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <!-- INSIDE -->
       <section class="sect" id="inside">
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num">— 04 / what it does</div>
+              <div class="num">– 03 / what it does</div>
               <h2>what's inside?</h2>
             </div>
-            <p class="note">/ NO RELAY</p>
           </div>
 
           <!-- 1. mesh -->
           <div class="feat-row reveal">
             <div class="feat-copy">
-              <span class="feat-eyebrow">— 01 · voice</span>
+              <span class="feat-eyebrow">– 01 · voice</span>
               <h3 class="feat-title">voice goes straight.</h3>
               <p class="feat-text">
-                everyone hears everyone directly — no server delay, no cloud
+                everyone hears everyone directly – no server delay, no cloud
                 processing. your voice travels device to device, and sounds the
                 way it should.
               </p>
               <div class="feat-tags">
                 <span class="pill">clean audio</span>
-                <span class="pill">no echo</span>
-                <span class="pill">no noise</span>
+                <span class="pill">noise suppression</span>
               </div>
             </div>
             <div class="feat-vis">
               <div class="vis-head">
                 <span>room · <span class="id">#A11LM</span></span>
-                <span>· mesh</span>
               </div>
               <div class="vis-body">
                 <div class="mesh-wrap">
@@ -709,16 +568,41 @@
             </div>
           </div>
 
-          <!-- 2. chat -->
+          <!-- 2. camera -->
           <div class="feat-row flip reveal">
             <div class="feat-copy">
-              <span class="feat-eyebrow">— 02 · chat &amp; files</span>
+              <span class="feat-eyebrow">– 02 · camera</span>
+              <h3 class="feat-title">turn the camera on – and you're in the same room.</h3>
+              <p class="feat-text">
+                everyone's camera in one grid. adaptive quality, no wasted bandwidth. works alongside screen sharing.
+              </p>
+              <div class="feat-tags">
+                <span class="pill">up to 720p</span>
+                <span class="pill">with screen share</span>
+              </div>
+            </div>
+            <div class="feat-vis">
+              <div class="vis-head">
+                <span>– camera</span>
+              </div>
+              <div class="vis-body">
+                <div class="cam-vis" aria-hidden="true">
+                  <div class="cam-vis-tile" data-vk="a"><div class="vk" data-face="idle"><span class="vk-eyes"><i></i><i></i></span><span class="vk-dots"><i></i><i></i><i></i></span></div><span class="cam-vis-nm">ada</span></div>
+                  <div class="cam-vis-tile me" data-vk="b"><div class="vk" data-face="idle"><span class="vk-eyes"><i></i><i></i></span><span class="vk-dots"><i></i><i></i><i></i></span></div><span class="cam-vis-nm">you</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. chat -->
+          <div class="feat-row reveal">
+            <div class="feat-copy">
+              <span class="feat-eyebrow">– 03 · chat &amp; files</span>
               <h3 class="feat-title">
                 send a message. drop a file. share a photo.
               </h3>
               <p class="feat-text">
-                the same direct channel as voice. files up to 100 mb, images up
-                to 10 mb. everything disappears with the room.
+                chat travels the same way as voice. files up to 100 mb, images up to 10 mb. everything disappears with the room.
               </p>
               <div class="feat-tags">
                 <span class="pill">drag &amp; drop</span>
@@ -728,8 +612,7 @@
             </div>
             <div class="feat-vis">
               <div class="vis-head">
-                <span>— chat</span>
-                <span>01:56</span>
+                <span>– chat</span>
               </div>
               <div class="vis-body">
                 <div class="chat-vis">
@@ -745,7 +628,7 @@
                     <div class="icon">exe</div>
                     <div>
                       <div>void-setup.exe</div>
-                      <div class="meta">— 21.6 mb</div>
+                      <div class="meta">– 21.6 mb</div>
                     </div>
                   </div>
                   <div class="chat-msg">
@@ -757,25 +640,22 @@
             </div>
           </div>
 
-          <!-- 3. screen -->
-          <div class="feat-row reveal">
+          <!-- 4. screen -->
+          <div class="feat-row flip reveal">
             <div class="feat-copy">
-              <span class="feat-eyebrow">— 03 · screen</span>
+              <span class="feat-eyebrow">– 04 · screen</span>
               <h3 class="feat-title">show what's on your screen.</h3>
               <p class="feat-text">
-                with system audio and fullhd. great for working together,
-                watching movies, or gaming. no apps or extensions.
+                fullhd with system audio, also sent directly. great for working together, movies and games. no apps or extensions.
               </p>
               <div class="feat-tags">
-                <span class="pill">480p / 720p / 1080p</span>
-                <span class="pill">30 / 60 fps</span>
+                <span class="pill">up to 1080p/60fps</span>
                 <span class="pill">screen audio</span>
               </div>
             </div>
             <div class="feat-vis">
               <div class="vis-head">
-                <span>— screen</span>
-                <span>· on-air</span>
+                <span>– screen</span>
               </div>
               <div class="vis-body" style="padding: 14px">
                 <div class="screen-vis">
@@ -783,7 +663,7 @@
                     <span class="traffic"
                       ><span></span><span></span><span></span
                     ></span>
-                    <span>editor — main.js</span>
+                    <span>editor – main.js</span>
                   </div>
                   <div class="screen-body" id="screenBody">
                     <span class="code-line"
@@ -806,7 +686,7 @@
                     >
                     <span class="code-line"
                       ><span class="ln">05</span>
-                      <span class="cm">// — no server. pure p2p.</span></span
+                      <span class="cm">// – no server. pure p2p.</span></span
                     >
                     <span class="code-line"
                       ><span class="ln">06</span>
@@ -842,24 +722,24 @@
                       </svg>
                     </span>
 
-                    <span class="screen-resolution">1080P · 60FPS</span>
+                    <span class="screen-resolution">1080P</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 4. friends -->
-          <div class="feat-row flip reveal">
+          <!-- 5. friends -->
+          <div class="feat-row reveal">
             <div class="feat-copy">
               <span class="feat-eyebrow"
-                >— 04 · friends</span
+                >– 05 · friends</span
               >
               <h3 class="feat-title">
-                friends — no accounts.
+                friends – no accounts.
               </h3>
               <p class="feat-text">
-                add someone right in a room or send them a link. see who is online and where they are, join in one click. the list lives only on your device: the server never knows who is friends with whom.
+                send an invite from a room or share a link. your friends list lives only on your device: the server never knows who is friends with whom.
               </p>
               <div class="feat-tags">
                 <span class="pill">no sign-up</span>
@@ -869,30 +749,15 @@
             </div>
             <div class="feat-vis">
               <div class="vis-head">
-                <span>— friends</span>
-                <span>· 3 online</span>
+                <span>– friends</span>
               </div>
-              <div class="vis-body">
-                <div class="fr-vis">
-                  <div class="fr-vis-row">
-                    <span class="fr-vis-ava" style="--h:210">m</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">midnight fox</span><span class="fr-vis-st">in room #K7Q2M</span></span>
-                    <span class="fr-vis-act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.6A1.4 1.4 0 0 1 20 5.4v13.2a1.4 1.4 0 0 1-1.4 1.4H14"/><path d="M9.5 7.5 14 12l-4.5 4.5"/><path d="M14 12H4"/></svg></span>
-                  </div>
-                  <div class="fr-vis-row">
-                    <span class="fr-vis-ava" style="--h:140">q</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">quiet orbit</span><span class="fr-vis-st">online</span></span>
-                    
-                  </div>
-                  <div class="fr-vis-row">
-                    <span class="fr-vis-ava" style="--h:30">n</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">neon drift</span><span class="fr-vis-st">in room #T4X9A</span></span>
-                    <span class="fr-vis-act lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="1.4"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg></span>
-                  </div>
-                  <div class="fr-vis-row off">
-                    <span class="fr-vis-ava" style="--h:290">g</span>
-                    <span class="fr-vis-text"><span class="fr-vis-name">grey static</span><span class="fr-vis-st">offline</span></span>
-                    
+              <div class="vis-body frx-body">
+                <div class="frx">
+                  <div class="frx-list">
+                    <div class="frx-row is-online"><span class="frx-blob is-online"></span><span class="frx-text"><span class="frx-name">midnight fox</span><span class="frx-st">in room #K7Q2M</span></span><span class="frx-act"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.6A1.4 1.4 0 0 1 20 5.4v13.2a1.4 1.4 0 0 1-1.4 1.4H14"/><path d="M9.5 7.5 14 12l-4.5 4.5"/><path d="M14 12H4"/></svg></span></div>
+                    <div class="frx-row is-online"><span class="frx-blob is-online"></span><span class="frx-text"><span class="frx-name">quiet orbit</span><span class="frx-st">online</span></span></div>
+                    <div class="frx-row is-online"><span class="frx-blob is-online"></span><span class="frx-text"><span class="frx-name">neon drift</span><span class="frx-st">in room #T4X9A</span></span><span class="frx-act is-locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="1.4"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></svg></span></div>
+                    <div class="frx-row"><span class="frx-blob"></span><span class="frx-text"><span class="frx-name">grey static</span><span class="frx-st">offline</span></span></div>
                   </div>
                 </div>
               </div>
@@ -904,37 +769,32 @@
       <!-- MANIFEST / PRIVACY -->
       <section class="manifest" id="privacy">
         <div class="shell">
-          <div class="lead reveal">— 05 / nothing extra</div>
+          <div class="lead reveal">/ 74 68 65 2d 76 6f 69 64 2d 65 67 67</div>
           <h2 class="reveal" data-delay="1">
             void is about <em>what isn't here.</em><br />that's all that
             matters.
           </h2>
 
           <ul class="deny-list reveal" data-delay="2">
-            <li>
-              <span class="key">— 01</span>
+            <li style="--i:0">
+              <span class="key">– 01</span>
               <span class="what">sign-ups and passwords</span>
-              <span class="stat">none</span>
             </li>
-            <li>
-              <span class="key">— 02</span>
+            <li style="--i:1">
+              <span class="key">– 02</span>
               <span class="what">message history</span>
-              <span class="stat">none</span>
             </li>
-            <li>
-              <span class="key">— 03</span>
+            <li style="--i:2">
+              <span class="key">– 03</span>
               <span class="what">trackers and profiles</span>
-              <span class="stat">none</span>
             </li>
-            <li>
-              <span class="key">— 04</span>
+            <li style="--i:3">
+              <span class="key">– 04</span>
               <span class="what">a middleman in the conversation</span>
-              <span class="stat">none</span>
             </li>
-            <li>
-              <span class="key">— 05</span>
+            <li style="--i:4">
+              <span class="key">– 05</span>
               <span class="what">traces of your calls</span>
-              <span class="stat">none</span>
             </li>
           </ul>
         </div>
@@ -945,26 +805,18 @@
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num">— 06 / platforms</div>
+              <div class="num">– 05 / platforms</div>
               <h2>from a browser or your desktop.</h2>
             </div>
-            <p class="note">
-              pick whichever feels easier. it's the same void inside.
-            </p>
           </div>
 
           <div class="plat reveal">
             <div class="plat-card">
-              <span class="index">— web · app.void-room.space</span>
               <span class="name">web-app</span>
-              <p class="desc">
-                open a tab — you're in. nothing to install. works on phone and
-                desktop alike.
-              </p>
               <ul class="spec">
-                <li><span>install</span> <b>—</b></li>
+                <li><span>install</span> <b>–</b></li>
                 <li><span>size</span> <b>~ 0</b></li>
-                <li><span>autostart</span> <b>—</b></li>
+                <li><span>autostart</span> <b>–</b></li>
                 <li><span>hotkeys</span> <b>browser</b></li>
               </ul>
               <div class="actions">
@@ -987,14 +839,9 @@
               </div>
             </div>
             <div class="plat-card">
-              <span class="index">— desktop · windows · macos</span>
               <span class="name">desktop-app</span>
-              <p class="desc">
-                a dedicated app, always within reach. faster launch, no browser
-                tabs.
-              </p>
               <ul class="spec">
-                <li><span>install</span> <b>~ 17 mb</b></li>
+                <li><span>install</span> <b>~ 20 mb</b></li>
                 <li><span>tray</span> <b>yes</b></li>
                 <li><span>autostart</span> <b>opt-in</b></li>
                 <li><span>hotkeys</span> <b>global</b></li>
@@ -1091,7 +938,7 @@
           </div>
 
           <!-- TEMPORARY: builds aren't code-signed yet, so instead of the signing line
-                     we show the smartscreen/defender explainer. Once the certificate lands —
+                     we show the smartscreen/defender explainer. Once the certificate lands –
                      restore the line below and drop .av-foot. -->
           <!-- <p class="plat-foot">builds signed · <a href="https://signpath.org" target="_blank" rel="noopener">signpath foundation</a></p> -->
 
@@ -1116,21 +963,13 @@
         <div class="shell">
           <div class="sect-head nobottom reveal">
             <div>
-              <div class="num">— 07 / contributors</div>
+              <div class="num">– 06 / contributors</div>
               <h2>the people behind it.</h2>
             </div>
-            <p class="note">/ thank you</p>
           </div>
 
           <div class="contrib-stage reveal" data-delay="1">
             <div class="contrib-frame">
-              <div class="contrib-eyebrow">
-                <span class="dot" aria-hidden="true"></span>
-                <span
-                  >roll · <span id="contribCount">0</span> in list · helping
-                  void</span
-                >
-              </div>
 
               <div class="contrib-marquee">
                 <ul
@@ -1167,12 +1006,15 @@
 
       <!-- FINAL -->
       <section class="final">
-        <div class="ring-stack" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
+        <div class="ring-clip" aria-hidden="true">
+          <div class="ring-stack">
+            <span></span><span></span><span></span><span></span><span></span>
+            <i></i><i></i><i></i>
+          </div>
         </div>
         <div class="shell">
           <div class="final-content">
-            <div class="q reveal">— what is the music of life?</div>
+            <div class="q reveal">– what is the music of life?</div>
             <div class="a reveal" data-delay="1" data-type="cursor">
               silence.
             </div>
@@ -1207,7 +1049,7 @@
           href="https://t.me/casheaterr"
           target="_blank"
           rel="noopener noreferrer"
-          >void by casheaterr</a
+          >crafted by jettsba</a
         >
         · <span id="year">2026</span> ·
         <a class="footer-credit-link internal" href="/en/privacy">privacy</a>
@@ -1257,20 +1099,20 @@
 
         <section class="av-pane" id="av-pane-win" role="tabpanel" aria-labelledby="av-tab-win" data-av-pane="win">
           <div class="av-head">
-            <div class="av-num">— windows smartscreen · defender</div>
+            <div class="av-num">– windows smartscreen · defender</div>
             <h2>antivirus blocking the install?</h2>
           </div>
 
           <div class="av-body">
             <p>
               void was released only recently, so the installer isn't code-signed
-              yet — getting a developer certificate takes time. until then,
+              yet – getting a developer certificate takes time. until then,
               Windows relies on the file's <b>reputation</b> rather than its
               contents: how many people have already downloaded and run it.
             </p>
             <p>
               a fresh build simply has no reputation. that's why almost every new
-              exe gets a «virus detected» — even a perfectly clean one.
+              exe gets a «virus detected» – even a perfectly clean one.
             </p>
             <p>you can verify it yourself:</p>
           </div>
@@ -1323,7 +1165,7 @@
             <div class="av-steps-title">how to install</div>
             <ol>
               <li>
-                <span class="key">— 01</span>
+                <span class="key">– 01</span>
                 <span class="what"
                   >the browser says «virus detected» → open the downloads list,
                   click «···» next to the file and choose
@@ -1331,14 +1173,14 @@
                 >
               </li>
               <li>
-                <span class="key">— 02</span>
+                <span class="key">– 02</span>
                 <span class="what"
                   >the «windows protected your pc» window on launch → click
                   <b>«more info»</b>, then <b>«run anyway»</b>.</span
                 >
               </li>
               <li>
-                <span class="key">— 03</span>
+                <span class="key">– 03</span>
                 <span class="what"
                   >defender already deleted the file → «windows security» → «virus
                   & threat protection» → «protection history» → find void and hit
@@ -1351,16 +1193,16 @@
 
         <section class="av-pane" id="av-pane-mac" role="tabpanel" aria-labelledby="av-tab-mac" data-av-pane="mac" hidden>
           <div class="av-head">
-            <div class="av-num">— macos gatekeeper</div>
+            <div class="av-num">– macos gatekeeper</div>
             <h2>macos won’t open void?</h2>
           </div>
 
           <div class="av-body">
             <p>
-              void was released only recently, and it isn’t signed with an apple developer certificate yet — getting one takes time. without it macos can’t verify the signature and blocks the app on first launch.
+              void was released only recently, and it isn’t signed with an apple developer certificate yet – getting one takes time. without it macos can’t verify the signature and blocks the app on first launch.
             </p>
             <p>
-              it’s a one-time check: after it void opens as usual and <b>updates itself</b>. it stays safe all the same — you can verify it yourself:
+              it’s a one-time check: after it void opens as usual and <b>updates itself</b>. it stays safe all the same – you can verify it yourself:
             </p>
           </div>
 
@@ -1412,20 +1254,20 @@
             <div class="av-steps-title">how to install</div>
             <ol>
               <li>
-                <span class="key">— 01</span>
+                <span class="key">– 01</span>
                 <span class="what">open <b>void.dmg</b> and drag void into the <b>applications</b> folder.</span>
               </li>
               <li>
-                <span class="key">— 02</span>
+                <span class="key">– 02</span>
                 <span class="what">launch void → macos says it can’t verify the app. click <b>«done»</b> (not «move to trash»).</span>
               </li>
               <li>
-                <span class="key">— 03</span>
+                <span class="key">– 03</span>
                 <span class="what">«system settings» → «privacy & security» → at the bottom, next to the message about void, click <b>«open anyway»</b> and confirm with your password.</span>
               </li>
               <li>
-                <span class="key">— 04</span>
-                <span class="what">on your first call allow <b>microphone</b> access. if macos asks for <b>screen recording</b> when you share — enable void there and restart it.</span>
+                <span class="key">– 04</span>
+                <span class="what">on your first call allow <b>microphone</b> access. if macos asks for <b>screen recording</b> when you share – enable void there and restart it.</span>
               </li>
             </ol>
             <p class="av-note">or with one terminal command, after step 01:</p>
