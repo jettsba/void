@@ -1326,19 +1326,10 @@
     transition: transform var(--t-fast);
 }
 
+/* the same blob as the profile and the friends list (friends.css .fr-blob) */
 .scale-preview-avatar {
-    flex-shrink: 0;
     width: 2.29rem;
     height: 2.29rem;
-    border-radius: 999px;
-    border: 1px solid var(--fg-4);
-    background: var(--bg-0);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.86rem;
-    color: var(--fg);
-    text-transform: lowercase;
 }
 
 .scale-preview-name {

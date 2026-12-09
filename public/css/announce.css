@@ -1,0 +1,142 @@
+/* ========= ANNOUNCE: the developer's banner up top (js/announce.js) =========
+   Same shell as the invite banner (stage.css). Lives inside .app over the
+   room interface (snow 51, chat 54), under settings and modals. */
+.announce {
+    position: fixed;
+    top: calc(0.86rem + var(--safe-t));
+    left: 50%;
+    transform: translate(-50%, -0.6rem);
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.57rem;
+    max-width: calc(100vw - 1.71rem);
+    padding: 0.79rem 0.71rem 0.86rem 1.29rem;
+    box-sizing: border-box;
+    background: rgba(16, 16, 18, 0.96);
+    border: 1px solid var(--fg-4);
+    border-radius: 2px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--t-med), transform var(--t-med);
+}
+.announce[data-kind="short"] { width: min(28rem, calc(100vw - 1.71rem)); }
+/* long: the button is the same size in every banner, centered under the
+   title. min-width keeps the card wider than the button, so a title of
+   about the button's width («void обновился») still floats in air instead
+   of forming a cramped, almost-aligned column with it */
+.announce[data-kind="long"] {
+    min-width: min(19rem, calc(100vw - 1.71rem));
+    max-width: min(30rem, calc(100vw - 1.71rem));   /* a long title wraps instead of spanning the screen */
+    gap: 1.07rem;
+    /* symmetric: the title is centered, the close sits in the corner.
+       The side padding is the same air whatever the title is: a title as
+       wide as the banner still keeps a clear gap to the close */
+    padding: 1.07rem 3.43rem;
+}
+.announce[data-kind="long"] .announce-row { padding-right: 0; }
+.announce[data-kind="long"] .announce-title { text-align: center; }
+.announce.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+}
+.announce-row {
+    padding-right: 1.71rem;     /* room for the corner close */
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.announce-title {
+    flex: 1;
+    min-width: 0;
+    color: var(--signal);
+    font-size: 0.93rem;
+    letter-spacing: var(--tracking);
+    text-transform: lowercase;
+    overflow-wrap: anywhere;
+}
+.announce-close {
+    flex: 0 0 auto;
+    /* pinned to the corner: the icon sits the same 0.86rem from the top
+       and the right edge whatever the title does */
+    position: absolute;
+    top: 0.43rem;
+    right: 0.43rem;
+    width: 1.71rem;
+    height: 1.71rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--fg-3);
+    cursor: pointer;
+    transition: color var(--t-fast);
+}
+.announce-close svg { width: 0.86rem; height: 0.86rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+@media (hover: hover) {
+    .announce-close:hover { color: var(--fg); }
+}
+
+/* long: «смотреть» on its own line */
+.announce-open {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.43rem;
+    padding: 0.43rem 0.93rem;
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--fg-3);
+    border-radius: 2px;
+    font: inherit;
+    font-size: 0.79rem;
+    line-height: 1.15;
+    letter-spacing: var(--tracking-wide);
+    text-transform: lowercase;
+    cursor: pointer;
+    transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.announce-open-arrow { transition: transform var(--t-fast); }
+@media (hover: hover) {
+    .announce-open:hover { background: var(--fg); color: #0a0a0b; border-color: var(--fg); }
+    .announce-open:hover .announce-open-arrow { transform: translateX(2px); }
+}
+
+/* short: the text runs under the title; soft edges, no scrollbar */
+.announce-ticker {
+    position: relative;
+    overflow: hidden;
+    margin-right: 0.57rem;
+    padding: 0.36rem 0;
+    border-top: 1px solid var(--fg-4);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.71rem, #000 calc(100% - 1.71rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 1.71rem, #000 calc(100% - 1.71rem), transparent);
+}
+.announce-ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    color: var(--fg-2);
+    font-size: 0.86rem;
+    letter-spacing: var(--tracking);
+    will-change: transform;
+    transform: translateX(100vw);       /* parked off the right edge until it runs */
+}
+/* reduced motion: no run, the text wraps in place */
+.announce-ticker-track.is-static { white-space: normal; transform: none; }
+
+/* the modal body (VoidAppModal, card class announce-card) */
+.announce-body p {
+    margin: 0 0 0.86rem;
+    color: var(--fg-2);
+    line-height: 1.6;
+}
+.announce-body p:last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .announce { transition-duration: 0.01ms; }
+}

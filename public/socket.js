@@ -243,6 +243,9 @@ function openSocket() {
             });
 
             startLivenessWatchdog();
+            /* developer announcements (js/announce.js): subscribe on every
+               connect; the server answers with the live one, if any */
+            try { ws.send(JSON.stringify({ type: "announce-get" })); } catch (_) {}
             resolve();
         });
 
@@ -417,6 +420,14 @@ function handleSocketMessage(data) {
             /* F3: серверный пульс. Сам факт получения сообщения уже сбросил
                liveness timer выше в onmessage; здесь просто признаём тип, чтобы
                не оставлять «висящих» сообщений в switch'е. */
+            return;
+
+        case "announce":
+            window.VoidAnnounce?.receive(data);
+            return;
+
+        case "announce-clear":
+            window.VoidAnnounce?.retract(data.id);
             return;
 
         case "server-restarting":

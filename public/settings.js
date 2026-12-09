@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.13.8";
+    const APP_VERSION = "1.14.0";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -46,6 +46,10 @@
         /* Тема амбиентного фона приложения. См. public/js/background.js —
            three themes registry. На лендинг не влияет. */
         bgTheme: "silence",
+        /* Сезонная тема (реестр и даты — js/themes.js): "" = по календарю
+           (в окне темы — она), "void" = всегда обычная, "<id>" = эта тема,
+           когда она в своём окне. Локальная. */
+        theme: "",
         /* Пользовательский масштаб интерфейса. Применяется как множитель
            к корневому font-size поверх auto-scale (см. base.css :root).
            inline-скрипт в <head> index.html читает это ДО загрузки CSS,
@@ -430,6 +434,7 @@
             "friends.toast.transfer-failed": "перенос не удался",
 
             "settings.bg": "фон",
+            "settings.theme": "тема",
             "settings.uiScale": "масштаб интерфейса",
             "settings.uiScale.hint": "размер всех элементов: текста, кнопок, аватаров",
 
@@ -823,6 +828,7 @@
             "friends.toast.transfer-failed": "transfer failed",
 
             "settings.bg": "background",
+            "settings.theme": "theme",
             "settings.uiScale": "interface scale",
             "settings.uiScale.hint": "size of all elements: text, buttons, avatars",
 
@@ -929,6 +935,7 @@
                     const bg = parsed.bgTheme === "void-grid" ? "grid" : parsed.bgTheme;
                     if (BG_THEMES.indexOf(bg) !== -1) state.bgTheme = bg;
                 }
+                if (parsed.theme === "void" || window.VoidThemes?.get(parsed.theme)) state.theme = parsed.theme;
                 if (typeof parsed.uiScale === "number" && isFinite(parsed.uiScale)) {
                     state.uiScale = clampGain(parsed.uiScale, UI_SCALE_MIN, UI_SCALE_MAX);
                 }
@@ -1270,7 +1277,7 @@
 
     /* ===== panel UI ===== */
 
-    let panelEl, scrimEl, gearBtn, langSegEl, streamerInputEl, bgThemeSegEl;
+    let panelEl, scrimEl, gearBtn, langSegEl, streamerInputEl, bgThemeSegEl, themeSegEl;
     let nickFormEl, nickInputEl, nickSavedEl, nickSavedTimer = null;
     let uiScaleEl, uiScaleValueEl, uiScaleApplyEl, scalePreviewInnerEl;
     let noiseToggleEl, spkMeterFillEl, camMirrorToggleEl;
@@ -1464,6 +1471,7 @@
         const $ = (id) => document.getElementById(id);
         langSegEl = $("settingsLangSeg");
         bgThemeSegEl = $("settingsBgThemeSeg");
+        themeSegEl = $("settingsThemeSeg");
         streamerInputEl = $("settingsStreamerInput");
         nickFormEl = $("settingsNickForm");
         nickInputEl = $("settingsNickInput");
@@ -1512,6 +1520,13 @@
             setLang(btn.dataset.val);
             updateCatValues();
         });
+
+        themeSegEl?.addEventListener("click", e => {
+            const btn = e.target.closest(".bg-thumb");
+            if (!btn) return;
+            setTheme(btn.dataset.val);
+        });
+        applyThemeSegUI();
 
         bgThemeSegEl?.addEventListener("click", e => {
             const btn = e.target.closest(".bg-thumb");
@@ -1912,6 +1927,17 @@ ${audioDevicesHtml}
                 </div>
             </div>
 
+            <!-- Seasonal themes (js/themes.js): the row exists only while some theme
+                 is in its window; cards are rebuilt on every open (applyThemeSegUI). -->
+            <div class="iface-divider" id="settingsThemeDivider" style="display:none"></div>
+
+            <div class="iface-block" id="settingsThemeRow" style="display:none">
+                <span class="iface-text">
+                    <span class="iface-label" data-i18n="settings.theme">${t("settings.theme")}</span>
+                </span>
+                <div class="bg-thumbs" id="settingsThemeSeg" role="tablist"></div>
+            </div>
+
             <div class="iface-divider"></div>
 
             <div class="iface-block" id="settingsBgThemeRow">
@@ -1978,7 +2004,7 @@ ${audioDevicesHtml}
                 <span class="iface-hint" data-i18n="settings.uiScale.hint">${t("settings.uiScale.hint")}</span>
                 <div class="scale-preview">
                     <span class="scale-preview-inner" id="scalePreviewInner">
-                        <span class="scale-preview-avatar" id="scalePreviewAvatar">—</span>
+                        <span class="fr-blob is-online scale-preview-avatar" aria-hidden="true"></span>
                         <span class="scale-preview-name" id="scalePreviewName">—</span>
                         <span class="scale-preview-meta">void</span>
                     </span>
@@ -2063,27 +2089,16 @@ ${audioDevicesHtml}
         applyLangToggleUI();
         applyStreamerToggleUI();
         applyBgThemeSegUI();
+        applyThemeSegUI();
         applyUiScaleSliderUI();
         const name = state.nickname || window.currentUsername || "void";
-        const avatarEl = document.getElementById("scalePreviewAvatar");
         const nameEl = document.getElementById("scalePreviewName");
-        if (avatarEl) avatarEl.textContent = profileInitials(name);
         if (nameEl) nameEl.textContent = name;
     }
 
     function onProfileModalOpen() {
         applyNickInputUI();
         populateProfileCard();
-    }
-
-    /* Инициалы для аватара: первые буквы двух слов, либо две буквы одного. */
-    function profileInitials(name) {
-        const n = String(name || "").trim();
-        if (!n) return "—";
-        const parts = n.split(/\s+/).filter(Boolean);
-        const a = parts[0] ? parts[0][0] : "";
-        const b = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0] && parts[0][1] ? parts[0][1] : "");
-        return (a + b).toLowerCase() || "—";
     }
 
     /* Короткий UID (FNV-1a → 8 hex). Технический ID — UPPERCASE по гайду. */
@@ -2670,6 +2685,42 @@ ${audioDevicesHtml}
         if (!uiScaleApplyEl) return;
         uiScaleApplyEl.disabled = !on;
         uiScaleApplyEl.classList.toggle("is-active", !!on);
+    }
+
+    /* Cards = «void» + every theme in its window (js/themes.js). No theme in
+       season → the whole row is hidden: nothing to choose. "" (by calendar)
+       shows as what is really on now. Re-run on every open of the modal. */
+    const THEME_VOID_PREV = `<svg viewBox="-32 0 204 58" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle class="theme-prev-ring" cx="70" cy="32" r="13"/><circle class="theme-prev-dot" cx="70" cy="32" r="2"/></svg>`;
+    function applyThemeSegUI() {
+        if (!themeSegEl) return;
+        const themes = window.VoidThemes?.available() || [];
+        const show = themes.length > 0;
+        document.getElementById("settingsThemeRow").style.display = show ? "" : "none";
+        document.getElementById("settingsThemeDivider").style.display = show ? "" : "none";
+        if (!show) return;
+        const ids = themes.map(th => th.id).join(",");
+        if (themeSegEl.dataset.ids !== ids) {
+            themeSegEl.dataset.ids = ids;
+            const card = (val, name, prev, mod) =>
+                `<button type="button" class="bg-thumb" data-val="${val}" role="tab">` +
+                `<span class="bg-thumb-prev theme-prev${mod}">${prev}</span>` +
+                `<span class="bg-thumb-name">${name}<span class="bg-thumb-dot"></span></span></button>`;
+            themeSegEl.innerHTML = card("void", "void", THEME_VOID_PREV, "") +
+                themes.map(th => card(th.id, th.name, th.preview, ` theme-prev--${th.id}`)).join("");
+        }
+        const cur = window.VoidThemes.current() || "void";
+        themeSegEl.querySelectorAll(".bg-thumb").forEach(b => {
+            b.classList.toggle("is-active", b.dataset.val === cur);
+        });
+    }
+    function getTheme() { return state.theme; }
+    function setTheme(name) {
+        if (name !== "void" && !window.VoidThemes?.get(name)) return;
+        state.theme = name;
+        saveState();
+        document.dispatchEvent(new CustomEvent("void:theme-changed", { detail: { theme: name } }));
+        applyThemeSegUI();
     }
 
     function applyBgThemeSegUI() {
@@ -3453,7 +3504,7 @@ ${audioDevicesHtml}
         getLang, getStreamer, getNickname,
         getAudioInId, getAudioOutId, getAudioInGain, getAudioOutGain, getVideoInId,
         getSfxVolume, getSfxEnabled,
-        getBgTheme, getUiScale,
+        getBgTheme, getUiScale, getTheme, setTheme,
         setLang, setStreamer, setNickname,
         setAudioInId, setAudioOutId, setAudioInGain, setAudioOutGain,
         setSfxVolume, setSfxEnabled,

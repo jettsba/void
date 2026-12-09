@@ -27,6 +27,26 @@
 
 window.VoidChangelog = [
     {
+        version: "1.14.0",
+        date: "2026-12-09",
+        ru: [
+            "новогодняя тема ho-ho-ho!: снег, гирлянды, сугробы на кнопках и леденец вместо лайка",
+            "- работает с 1 декабря по 15 января, выключить можно в настройках → интерфейс → тема",
+            "- с 15 декабря у всех колпаки, а по клику на свою аватарку — сюрприз",
+            "- поздравление в чате запускает салют, а в полночь на новый год будет кое-что ещё",
+            "сообщения от разработчика: важные новости теперь приходят баннером сверху",
+            "превью масштаба интерфейса показывает аватарку вместо букв"
+        ],
+        en: [
+            "ho-ho-ho! new year theme: snow, garlands, snow on buttons and a candy cane instead of the like",
+            "- runs from december 1 to january 15, you can turn it off in settings → interface → theme",
+            "- everyone gets a hat from december 15, and clicking your own avatar has a surprise",
+            "- a greeting in chat sets off fireworks, and there is something more at midnight on new year",
+            "messages from the developer: important news now arrives as a banner at the top",
+            "the interface scale preview shows an avatar instead of letters"
+        ]
+    },
+    {
         version: "1.13.6",
         date: "2026-12-01",
         ru: [

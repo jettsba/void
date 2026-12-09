@@ -21,6 +21,7 @@ import {
     getClientIp,
 } from "./lib/security.js";
 import { mountAdminStats } from "./lib/admin-stats.js";
+import { setAnnounceSink, announcePayload } from "./lib/announce.js";
 import { mountDownloadBeaconEndpoint } from "./lib/dl-beacon.js";
 import { mountBugReport } from "./lib/bug-report.js";
 import { logTurnConfig } from "./lib/turn.js";
@@ -269,7 +270,7 @@ app.use("/api", (req, res, next) => {
     next();
 });
 
-mountAdminStats(app);
+mountAdminStats(app, express.urlencoded({ extended: false, limit: "16kb" }));
 /* /api/report-bug — багрепорт-форма из настроек. JSON только для этого
    route (нет смысла парсить тело на каждом запросе статики). 256 KB cap —
    с запасом под полный log.bugReport() от Chrome (история + peer stats). */
@@ -424,6 +425,15 @@ heartbeatTimer.unref?.();
 
 wss.on("close", () => clearInterval(heartbeatTimer));
 
+/* Developer announcements (lib/announce.js): only sockets that asked get them. */
+setAnnounceSink((raw) => {
+    let n = 0;
+    wss.clients.forEach((ws) => {
+        if (ws._announce && ws.readyState === ws.OPEN) { ws.send(raw); n++; }
+    });
+    return n;
+});
+
 wss.on("connection", (ws, req) => {
     const ip = getClientIp(req);
     ws._ip = ip;
@@ -454,6 +464,15 @@ wss.on("connection", (ws, req) => {
 
                 case "hello":
                     handleHello(ws, data);
+                    break;
+
+                case "announce-get":
+                    /* once per socket: subscribe + the live message, if any */
+                    if (!ws._announce) {
+                        ws._announce = true;
+                        const a = announcePayload();
+                        if (a) ws.send(a);
+                    }
                     break;
 
                 case "create-room":

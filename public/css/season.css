@@ -1,0 +1,303 @@
+/* ========= SEASON: new year «00:00» (js/season.js) =========
+   html.ny-season — the calendar allows it (js/themes.js window);
+   html.ny-on     — the theme is on; html.ny-hats — hats are in season.
+   Colors stay in the void gamut: warm white, amber, muted red, the app
+   green, ice blue. Conscious exception to §1/§12 of the style guide. */
+
+:root {
+    --ny-red: #a83c3a;
+    --ny-red-deep: #6e2226;
+    --ny-snow: #eeede8;
+    --ny-snow-shade: #a9b4c4;
+}
+
+.ny-snow,
+.ny-fw {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    /* inside .app: above the stage, below the chat panel (54); the
+       fireworks canvas comes right after the snow one, so it paints over it */
+    z-index: 51;
+}
+/* camera tiles sit above the falling snow (cam-stage is appended after the
+   snow canvas in .app, so the equal z puts it on top; header 52 stays over) */
+html.ny-on .cam-stage { z-index: 51; }
+/* panels that open over the room stand in front of the snow, like the chat */
+html.ny-on .friends,
+html.ny-on .ping-panel,
+html.ny-on .invite-panel { z-index: 53; }
+
+/* ---------- settings: theme cards (same tiles as the background) ---------- */
+
+.theme-prev { background: #0b0b0e; }
+.theme-prev svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.theme-prev-ring { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 0.9; }
+.theme-prev-dot { fill: rgba(255, 255, 255, 0.45); }
+.theme-prev-snow circle { fill: rgba(226, 232, 240, 0.4); }
+.theme-prev-wire { fill: none; stroke: rgba(230, 230, 232, 0.3); stroke-width: 0.7; }
+.theme-prev-bulbs ellipse { opacity: 0.85; }
+.theme-prev-drift { fill: rgba(226, 232, 240, 0.75); }
+
+/* ---------- snow caps (static) ---------- */
+.ny-cap {
+    position: absolute;
+    /* top/left set by js: svg y=12 ↔ the element's outer top edge */
+    top: -13px;
+    left: -5px;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    animation: ny-fade-in var(--d-slow) var(--ease) forwards;
+}
+@keyframes ny-fade-in { to { opacity: 1; } }
+
+/* ---------- hats ---------- */
+.ny-hat {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+    rotate: -9deg;
+    transform-origin: 50% 50%;
+    opacity: 0;
+    translate: 0 -6%;
+    animation: ny-hat-on var(--d-med) var(--ease) calc(var(--d-med) * 1.2) forwards;
+}
+@keyframes ny-hat-on { to { opacity: 1; translate: 0 0; } }
+
+.ny-hat-body { fill: var(--ny-red); }
+.ny-hat-shade { fill: var(--ny-red-deep); opacity: 0.55; }
+.ny-hat-light { fill: #ffe3d8; opacity: 0.09; }
+.ny-hat-fur,
+.ny-hat-pom { fill: var(--ny-snow); }
+.ny-hat-fur-shade,
+.ny-hat-pom-shade { fill: var(--ny-snow-shade); opacity: 0.45; }
+
+/* «ho! ho! ho!» (js): the hat hops and rocks about the ring's centre, the
+   pompom swings about the fold */
+.ny-hat-g {
+    transform-box: view-box;
+    transform-origin: 50px 50px;
+}
+.ny-hat-tip {
+    transform-box: view-box;
+    transform-origin: 80px -18px;
+}
+.ny-ho-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 52;
+    overflow: hidden;
+}
+.ny-ho {
+    position: absolute;
+    white-space: nowrap;
+    color: var(--fg);
+    letter-spacing: var(--tracking-wide);
+    text-transform: lowercase;
+    line-height: 1;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+.participant.pop-out .ny-hat { opacity: 0; transition: opacity var(--t-fast); animation: none; }
+
+/* new year: rings flash */
+#participants.ny-flash .participant-avatar {
+    animation: ny-ring-flash 2.4s var(--ease) both;
+}
+@keyframes ny-ring-flash {
+    0%   { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 22px rgba(222, 168, 96, 0.55); }
+    30%  { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 8px rgba(222, 168, 96, 0.2); }
+    50%  { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 18px rgba(222, 168, 96, 0.45); }
+    100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0), 0 0 0 rgba(222, 168, 96, 0); }
+}
+
+/* ---------- garland ---------- */
+.ny-lit { overflow: visible !important; }
+.ny-garland {
+    position: absolute;
+    left: 8px;
+    bottom: -14px;              /* js puts the middle line on the border */
+    pointer-events: none;
+    z-index: 3;
+    overflow: visible;
+    opacity: 0;
+    animation: ny-fade-in var(--d-slow) var(--ease) forwards;
+}
+.ny-wire {
+    fill: none;
+    stroke: rgba(230, 230, 232, 0.34);
+    stroke-width: 0.8;
+    stroke-linecap: round;
+}
+.ny-wire.is-back { stroke: rgba(230, 230, 232, 0.12); }
+/* the lower bulbs hang ~12px under the chat header: room for them */
+html.ny-on .chat-messages { padding-top: calc(0.86rem + 10px); }
+.ny-bulb-cap { fill: #3b3b42; }
+.ny-bulb-glass {
+    fill: var(--c);
+    /* glow without filters: a soft outline in the bulb's own color */
+    stroke: var(--c);
+    stroke-opacity: 0.22;
+    stroke-width: 2.4;
+    paint-order: stroke;
+    animation: ny-glow var(--d) ease-in-out var(--dl) infinite;
+}
+/* idle: each bulb breathes on its own phase, never fully off */
+@keyframes ny-glow {
+    0%, 100% { opacity: 0.5; stroke-width: 1.2; }
+    50%      { opacity: 1; stroke-width: 3.4; }
+}
+/* new message: a run of light along the wire */
+.ny-garland.is-wave .ny-bulb-glass {
+    animation: ny-wave 1.3s var(--ease) calc(var(--i) * 38ms) both;
+}
+@keyframes ny-wave {
+    0%   { opacity: 0.5; stroke-width: 1.2; }
+    22%  { opacity: 1; stroke-width: 5; stroke-opacity: 0.4; }
+    100% { opacity: 0.85; stroke-width: 2.4; }
+}
+
+/* ---------- blobs (profile, friends, settings): a snowflake for the dot ----------
+   The flake layer covers the whole blob and its margin is drawn into the svg
+   (viewBox): a small box centred by translate(-50%) lands on a half pixel
+   and the flake drifts off centre at small sizes. Same box = same centre. */
+html.ny-on .fr-blob::before {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    transform: none;
+    -webkit-mask: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-26 -26 52 52' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-10.6M0 -6.4L-3 -9.2M0 -6.4L3 -9.2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/svg%3E");
+    mask: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-26 -26 52 52' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-10.6M0 -6.4L-3 -9.2M0 -6.4L3 -9.2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/svg%3E");
+}
+html.ny-on .fr-blob--big::before {
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -30 60 60' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-10.6M0 -6.4L-3 -9.2M0 -6.4L3 -9.2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -30 60 60' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-10.6M0 -6.4L-3 -9.2M0 -6.4L3 -9.2'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/svg%3E");
+}
+
+/* ---------- the new-year moment ---------- */
+.ny-moment {
+    position: fixed;
+    inset: 0;
+    z-index: 94;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: rgba(5, 5, 7, 0);
+    transition: background 1.4s var(--ease), opacity 1.8s var(--ease);
+}
+.ny-moment.is-dim { background: rgba(5, 5, 7, 0.78); }
+.ny-moment.is-out { opacity: 0; }
+/* the fireworks stay lit over the dim; the snow and its drift go into the
+   shade with the rest of the app */
+html.ny-moment-on .ny-fw { z-index: 95; }
+.ny-year {
+    position: relative;
+    width: min(88vw, 150vh);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease), transform 1.8s var(--ease);
+}
+.ny-year.is-on { opacity: 1; }
+.ny-moment.is-out .ny-year { transform: translateY(-1.5%) scale(1.02); }
+.ny-year svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 72vh;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+/* Neon: the ink is the glass tube — dim while the pen writes it, then the
+   gas strikes: a few stutters, a dark beat, full light, and a slow faint hum
+   afterwards. The glow and halo are static blurred copies
+   (own layers); only opacities animate, so nothing re-filters per frame. */
+.ny-year-ink { stroke-width: 6.5; position: relative; opacity: 0.5; }
+.ny-year-neon { position: absolute; inset: 0; will-change: opacity; }
+.ny-year-glow,
+.ny-year-halo {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    will-change: opacity;
+}
+.ny-year-glow { stroke-width: 11; filter: blur(6px); --lit: 0.85; }
+.ny-year-halo { stroke-width: 22; filter: blur(26px); --lit: 0.5; }
+.ny-year.is-lit .ny-year-ink { animation: ny-neon-tube 1.7s linear forwards; }
+.ny-year.is-lit .ny-year-glow,
+.ny-year.is-lit .ny-year-halo { animation: ny-neon-gas 1.7s linear forwards; }
+.ny-year.is-lit .ny-year-neon { animation: ny-neon-hum 3.4s ease-in-out 1.7s infinite; }
+@keyframes ny-neon-gas {
+    0%   { opacity: 0; }
+    3%   { opacity: calc(var(--lit) * 0.9); }
+    6%   { opacity: 0.04; }
+    11%  { opacity: calc(var(--lit) * 0.7); }
+    14%  { opacity: 0; }
+    26%  { opacity: 0; }
+    29%  { opacity: calc(var(--lit) * 1.15); }
+    33%  { opacity: calc(var(--lit) * 0.45); }
+    38%  { opacity: var(--lit); }
+    100% { opacity: var(--lit); }
+}
+@keyframes ny-neon-tube {
+    0%   { opacity: 0.5; }
+    3%   { opacity: 0.95; }
+    6%   { opacity: 0.5; }
+    11%  { opacity: 0.85; }
+    14%, 26% { opacity: 0.5; }
+    29%  { opacity: 1; }
+    33%  { opacity: 0.72; }
+    38%, 100% { opacity: 1; }
+}
+@keyframes ny-neon-hum {
+    0%, 100% { opacity: 1; }
+    35%  { opacity: 0.9; }
+    60%  { opacity: 0.97; }
+    82%  { opacity: 0.88; }
+}
+
+/* ---------- chat: the like is a candy cane ---------- */
+html.ny-on .chat-msg-likes .chat-msg-likes-heart svg,
+html.ny-on .chat-ctx-item-icon.is-like svg { visibility: hidden; }
+html.ny-on .chat-msg-likes .chat-msg-likes-heart,
+html.ny-on .chat-ctx-item-icon.is-like {
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cpattern id='s' width='3.4' height='3.4' patternUnits='userSpaceOnUse' patternTransform='rotate(-38)'%3E%3Crect width='3.4' height='3.4' fill='%23efebe6'/%3E%3Crect width='1.6' height='3.4' fill='%23c9574a'/%3E%3C/pattern%3E%3C/defs%3E%3Cg transform='rotate(38 12.5 12.5)'%3E%3Cpath d='M9 21.5V8.5a4.4 4.4 0 0 1 8.8 0v1.9' fill='none' stroke='%2314141a' stroke-width='6.4' stroke-linecap='round'/%3E%3Cpath d='M9 21.5V8.5a4.4 4.4 0 0 1 8.8 0v1.9' fill='none' stroke='url(%23s)' stroke-width='4.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+}
+html.ny-on .chat-ctx-item-icon.is-like { background-size: 82%; }
+html.ny-on .chat-msg-likes.is-mine {
+    border-color: rgba(201, 87, 74, 0.5);
+    background: rgba(46, 22, 22, 0.96);
+}
+
+/* ---------- countdown ---------- */
+.ny-countdown {
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+}
+.ny-countdown.is-last { color: #dea860; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-bulb-glass, .ny-garland.is-wave .ny-bulb-glass { animation: none; opacity: 0.9; }
+    .ny-hat { animation: none; opacity: 1; translate: 0 0; }
+    .ny-moment, .ny-year { transition-duration: 0.6s; }
+    .ny-year.is-lit .ny-year-ink,
+    .ny-year.is-lit .ny-year-glow,
+    .ny-year.is-lit .ny-year-halo,
+    .ny-year.is-lit .ny-year-neon { animation: none; opacity: var(--lit, 1); }
+}

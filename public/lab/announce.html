@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>void · lab · announce</title>
+<!-- same --auto-scale as the app, so sizes here match prod -->
+<script src="/ui-scale-bootstrap.js"></script>
+<link rel="stylesheet" href="/css/base.css">
+<style>
+/* ===== Lab: the developer's message =====
+   Left: the same fields as the admin panel form (/adminstats → message).
+   Right: the real app in a frame; «показать» hands the message to its
+   VoidAnnounce (js/announce.js) in dev mode — nothing is sent anywhere,
+   nothing is marked as seen. */
+html, body { background: var(--bg-0); color: var(--fg); font-family: var(--font); }
+body { opacity: 1 !important; overflow: hidden !important; height: 100vh; margin: 0; }
+
+.lab { display: grid; grid-template-columns: 22rem 1fr; height: 100vh; }
+.lab-side {
+    border-right: 1px solid var(--fg-4); padding: 1.71rem 1.43rem; overflow: auto;
+    display: flex; flex-direction: column; gap: 1.14rem; box-sizing: border-box;
+}
+.lab h1 { margin: 0; font-size: 0.86rem; font-weight: 500; letter-spacing: var(--tracking-wide); color: var(--fg-2); }
+.lab-hint { margin: -0.57rem 0 0; color: var(--fg-3); font-size: 0.71rem; line-height: 1.5; letter-spacing: var(--tracking); }
+.f { display: grid; gap: 0.43rem; }
+.f > span { color: var(--fg-3); font-size: 0.71rem; letter-spacing: var(--tracking-wide); }
+.f input, .f textarea, .f select {
+    background: var(--bg-1); color: var(--fg); border: 1px solid var(--fg-4); border-radius: 2px;
+    padding: 0.5rem 0.64rem; font: inherit; font-size: 0.86rem; letter-spacing: var(--tracking);
+    width: 100%; box-sizing: border-box;
+}
+.f textarea { resize: vertical; min-height: 7rem; line-height: 1.5; }
+.f input:focus, .f textarea:focus, .f select:focus { outline: none; border-color: var(--fg-2); }
+.seg { display: flex; }
+.seg button {
+    flex: 1; padding: 0.5rem; background: transparent; color: var(--fg-2);
+    border: 1px solid var(--fg-4); font: inherit; font-size: 0.79rem; letter-spacing: var(--tracking-wide);
+    text-transform: lowercase; cursor: pointer;
+}
+.seg button + button { border-left: 0; }
+.seg button.is-on { color: #0a0a0b; background: var(--fg); border-color: var(--fg); }
+.lab[data-kind="short"] .only-long, .lab[data-kind="long"] .only-short { display: none; }
+.row { display: flex; gap: 0.57rem; flex-wrap: wrap; }
+.btn {
+    padding: 0.57rem 1.14rem; background: transparent; color: var(--fg);
+    border: 1px solid var(--fg-4); border-radius: 2px; font: inherit; font-size: 0.79rem;
+    letter-spacing: var(--tracking-wide); text-transform: lowercase; cursor: pointer;
+}
+.btn:hover { border-color: var(--fg-2); }
+.btn.is-primary { border-color: var(--fg-2); }
+.btn.is-on { color: #0a0a0b; background: var(--fg); border-color: var(--fg); }
+.count { color: var(--fg-3); font-size: 0.71rem; text-align: right; margin-top: -0.29rem; }
+
+.lab-stage { position: relative; background: #000; }
+.lab-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 800px) {
+    .lab { grid-template-columns: 1fr; grid-template-rows: auto 70vh; height: auto; }
+    body { overflow: auto !important; height: auto; }
+    .lab-side { border-right: 0; border-bottom: 1px solid var(--fg-4); }
+}
+</style>
+</head>
+<body>
+<div class="lab" data-kind="short">
+    <aside class="lab-side">
+        <h1>lab · сообщение от разработчика</h1>
+        <p class="lab-hint">те же поля, что в админке (/adminstats → message). справа — живое приложение;
+            «показать» ничего не отправляет и не помечает прочитанным</p>
+
+        <label class="f"><span>заголовок баннера</span><input id="title" maxlength="80" value="void обновился"></label>
+        <div class="f"><span>тип</span>
+            <div class="seg" id="kind">
+                <button type="button" data-v="short" class="is-on">краткий · строка</button>
+                <button type="button" data-v="long">длинный · окно</button>
+            </div></div>
+        <label class="f only-short"><span>прогонов строки</span><input id="repeat" type="number" min="1" max="10" value="3"></label>
+        <label class="f only-long"><span>заголовок окна</span><input id="modalTitle" maxlength="80" value="что нового"></label>
+        <label class="f"><span>текст</span><textarea id="text" maxlength="4000">сегодня вечером сервер перезапустится на пару минут — звонки переподключатся сами</textarea></label>
+        <div class="count" id="count"></div>
+
+        <div class="row">
+            <button type="button" class="btn is-primary" id="show">показать</button>
+            <button type="button" class="btn" id="hide">убрать</button>
+        </div>
+        <div class="f"><span>приложение</span>
+            <div class="row">
+                <button type="button" class="btn" data-theme="void">тема void</button>
+                <button type="button" class="btn" data-theme="ny">тема 00:00</button>
+                <button type="button" class="btn" id="lang">en</button>
+            </div></div>
+    </aside>
+    <main class="lab-stage"><iframe id="app" src="/?ny" title="void"></iframe></main>
+</div>
+<script src="/lab/announce-lab.js"></script>
+</body>
+</html>
