@@ -27,6 +27,20 @@
 
 window.VoidChangelog = [
     {
+        version: "1.14.1",
+        date: "2026-12-10",
+        ru: [
+            "ссылку-приглашение можно вставить в поле кода через ctrl/cmd+v",
+            "множественные исправления новогодней темы",
+            "исправления интерфейса мобильной версии"
+        ],
+        en: [
+            "an invite link can be pasted into the code field with ctrl/cmd+v",
+            "several fixes to the new year theme",
+            "mobile interface fixes"
+        ]
+    },
+    {
         version: "1.14.0",
         date: "2026-12-09",
         ru: [

@@ -96,6 +96,7 @@
 
     function resize() {
         DPR = Math.min(window.devicePixelRatio || 1, 2);
+        const oldW = W, oldH = H;
         W = window.innerWidth; H = window.innerHeight;
         for (const [c, x] of [[cv, ctx], [fcv, fctx]]) {
             c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
@@ -104,6 +105,12 @@
         }
         buildSprites();
         initDrift();
+        /* a grown window: the new strip already snows, it doesn't wait for
+           flakes to fall into it from the top edge */
+        if (oldW && oldH) {
+            if (W > oldW) fillSky(oldW, W, 0, H);
+            if (H > oldH) fillSky(0, Math.min(W, oldW), oldH, H);
+        }
     }
 
     const flakes = [];      // {x,y,z,vy,ph,sw,a}
@@ -146,6 +153,22 @@
     function flake(x, y, z = Math.pow(Math.random(), 1.8)) {
         flakes.push({ x, y, z, vy: 9 + z * 30 + Math.random() * 5,
             ph: Math.random() * Math.PI * 2, sw: 2 + z * 9, a: 0.14 + z * 0.36 });
+    }
+
+    /* Snow a rect as if it had been falling there all along: replay the
+       spawns of one slowest-flake lifetime above its columns and keep the
+       flakes that would be inside it now (slow flakes linger, so they
+       outnumber the fast ones, as in the live sky). */
+    function fillSky(x0, x1, y0, y1) {
+        if (!on || reduced.matches || melting || !flakes.length) return;
+        const T = (H + 8) / 9;
+        const n = Math.round(ambientRate() * T * (x1 - x0) / 1200);
+        for (let i = 0; i < n; i++) {
+            flake(x0 + Math.random() * (x1 - x0), 0);
+            const f = flakes[flakes.length - 1];
+            f.y = -8 + f.vy * Math.random() * T;
+            if (f.y < y0 || f.y > y1) flakes.pop();
+        }
     }
 
     function step(dt) {

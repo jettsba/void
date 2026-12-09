@@ -469,6 +469,11 @@ function openScreenOverlay(userId) {
     if (playPromise && playPromise.catch) playPromise.catch(() => {});
     screenOverlay.removeAttribute("inert");
     screenOverlay.setAttribute("aria-hidden", "false");
+    clearTimeout(_screenOverlayGoneTimer);
+    if (screenOverlay.classList.contains("is-gone")) {
+        screenOverlay.classList.remove("is-gone");
+        void screenOverlay.offsetWidth; // back in layout at opacity 0, so it fades in
+    }
     screenOverlay.classList.add("is-visible");
     /* Демка накрыла сцену камер — их кадры никто не видит, просим 0. */
     window.VoidCamStage?.refreshDemand();
@@ -501,6 +506,7 @@ function openScreenOverlay(userId) {
 /* Desktop fullscreen демки = нативный fullscreen ОКНА Tauri (см.
    toggleScreenFullscreen). Состояние держим здесь, чтобы close/Esc могли выйти. */
 let _screenNativeFs = false;
+let _screenOverlayGoneTimer = 0;
 function _setDesktopScreenFs(on) {
     _screenNativeFs = on;
     screenOverlay.classList.toggle("is-fullscreen", on);
@@ -518,6 +524,12 @@ function closeScreenOverlay(opts) {
         document.webkitExitFullscreen?.();
     }
     screenOverlay.classList.remove("is-visible");
+    /* After the fade, drop it out of the render tree (.is-gone): iOS Safari
+       tints its bars from it and kept them black after the demo. */
+    clearTimeout(_screenOverlayGoneTimer);
+    _screenOverlayGoneTimer = setTimeout(() => {
+        if (!screenOverlay.classList.contains("is-visible")) screenOverlay.classList.add("is-gone");
+    }, 300);
     window.VoidCamStage?.refreshDemand(true);
     stopOverlayFirstFrameWatch();
     stopScreenControlsIdle();

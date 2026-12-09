@@ -430,9 +430,18 @@ async function pasteRoomCode() {
         log.warn("ui", "clipboard read failed", { err: e?.name || String(e) });
         return;
     }
-    const s = String(text || "").trim();
+    setPastedRoomCode(text);
+}
+
+/* Код из ссылки-приглашения (?room=CODE / void://room/CODE) или null. */
+function roomCodeFromLink(s) {
     const m = s.match(/[?&#]room=([A-Za-z0-9]+)/) || s.match(/room\/([A-Za-z0-9]+)/);
-    codeInput.value = (m ? m[1] : s.replace(/^#/, "")).slice(0, 16);
+    return m ? m[1] : null;
+}
+
+function setPastedRoomCode(text) {
+    const s = String(text || "").trim();
+    codeInput.value = (roomCodeFromLink(s) || s.replace(/^#/, "")).slice(0, 16);
     codeInput.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
@@ -443,6 +452,14 @@ function bindCodePaste() {
         e.preventDefault();
         openContextMenu([{ icon: ICON_PASTE, label: _t("entry.paste"), onClick: pasteRoomCode }],
             e.clientX, e.clientY);
+    });
+    /* Cmd/Ctrl+V: обычный код вставляется как есть (в позицию курсора), а
+       ссылку-приглашение разбираем так же, как пункт меню. */
+    codeInput.addEventListener("paste", (e) => {
+        const text = e.clipboardData?.getData("text") || "";
+        if (!roomCodeFromLink(text.trim())) return;
+        e.preventDefault();
+        setPastedRoomCode(text);
     });
     let lastTap = 0;
     codeInput.addEventListener("click", () => {

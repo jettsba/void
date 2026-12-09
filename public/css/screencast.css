@@ -169,6 +169,13 @@
     transition: opacity var(--t-fast);
 }
 
+/* Closed = out of the render tree (set by closeScreenOverlay after the fade).
+   Safari 26 tints its bars from fixed full-screen boxes and did not re-sample
+   after a fade to opacity 0: the bars stayed black after leaving a demo. */
+.screen-overlay.is-gone {
+    display: none;
+}
+
 /* Demo runs edge to edge, under the desktop titlebar too: while it is open
    the bar loses its fill and floats over the video (window buttons stay
    clickable above it), fading out with the demo controls when the mouse
@@ -328,8 +335,10 @@ html.desktop.screen-native-fs .void-titlebar {
 
 .screen-overlay-close {
     /* top mirrors the fullscreen button's bottom; on desktop it also drops
-       by the titlebar height (rule next to .screen-overlay). */
-    top: 1.43rem;
+       by the titlebar height (rule next to .screen-overlay). The safe-area
+       inset keeps it out from under the status bar in the iOS home-screen
+       app (0 in a browser tab). */
+    top: calc(1.43rem + var(--safe-t));
     right: 1.43rem;
     /* opacity — для авто-скрытия контролов по бездействию (ниже по файлу). */
     transition:

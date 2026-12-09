@@ -27,6 +27,19 @@ html.ny-on .cam-stage { z-index: 51; }
 html.ny-on .friends,
 html.ny-on .ping-panel,
 html.ny-on .invite-panel { z-index: 53; }
+/* phones: the chat is a bottom sheet at z 46 (chat-overlay.css), under the
+   snow — lift it in front, like the desktop panel */
+@media (max-width: 740px) {
+    html.ny-on .chat-panel,
+    html.ny-on .chat-panel.is-open { z-index: 53; }
+}
+/* phones: settings pages fill the screen, so their top edge is the screen
+   edge and the cap showed as a white sliver under the status bar — no cap
+   there (it sits in the card or, for a clipping card, right after it) */
+@media (max-width: 640px) {
+    :is(.cat-modal-card, .support-card, .bug-card) > .ny-cap,
+    :is(.cat-modal-card, .support-card, .bug-card) ~ .ny-cap { display: none; }
+}
 
 /* ---------- settings: theme cards (same tiles as the background) ---------- */
 
