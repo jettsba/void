@@ -1,0 +1,308 @@
+/* ============================================================================
+   article.css — shared layout of the «info» pages (/faq, /discord-alternative,
+   /call-by-link, /security, /screen-share). Grown from the privacy page shell:
+   same dark single column, lowercase eyebrow/h2, 15px body. Added on top:
+   lead answer, lists, table, figure slots, faq, cta, related links.
+   Loaded after landing.css (tokens, header, footer, .btn come from there).
+   ============================================================================ */
+.article-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(48px, 9vw, 96px) var(--gutter, 24px) clamp(64px, 12vw, 120px);
+  position: relative;
+  z-index: 2;
+}
+.article-title {
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: clamp(28px, 4.4vw, 44px);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  margin: 0 0 14px;
+}
+.article-meta {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  color: var(--fg-4);
+  margin: 0 0 40px;
+}
+/* the direct answer under h1 — what search and AI quote first */
+.article-lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--fg);
+  margin: 0 0 32px;
+}
+.article-cta {
+  margin: 0 0 56px;
+}
+
+.article-block {
+  padding: 28px 0;
+  border-top: 1px solid var(--fg-5, rgba(230, 230, 232, 0.08));
+}
+.article-block h2 {
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  color: var(--fg-2);
+  margin: 0 0 14px;
+}
+.article-block h3 {
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--fg);
+  margin: 22px 0 8px;
+}
+.article-block h3:first-of-type {
+  margin-top: 0;
+}
+.article-block p,
+.article-block li {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--fg-2);
+}
+.article-block p {
+  margin: 0 0 12px;
+}
+.article-block p:last-child {
+  margin-bottom: 0;
+}
+.article-block ul,
+.article-block ol {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.article-block li {
+  position: relative;
+  padding-left: 22px;
+  margin: 0 0 6px;
+}
+.article-block ul > li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--fg-4);
+}
+.article-block ol {
+  counter-reset: step;
+}
+.article-block ol > li {
+  counter-increment: step;
+}
+.article-block ol > li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--fg-4);
+}
+.article-block strong {
+  color: var(--fg);
+  font-weight: 400;
+}
+.article-block a,
+.article-related a {
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--fg-3);
+  transition: border-color var(--t-fast);
+}
+.article-block a:hover,
+.article-related a:hover {
+  border-bottom-color: var(--fg);
+}
+
+/* comparison table: hairlines only, no fills */
+.article-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 12px;
+  font-size: 13px;
+}
+.article-table th,
+.article-table td {
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--fg-5, rgba(230, 230, 232, 0.08));
+  color: var(--fg-2);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.article-table th {
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  color: var(--fg-3);
+}
+.article-table td:first-child {
+  color: var(--fg-3);
+}
+@media (max-width: 560px) {
+  .article-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* figures (screenshots and diagrams) break out of the text rhythm the way
+   an editorial layout does: own vertical air, centred, caption under it.
+   screenshots arrive pre-framed: transparent padding + shadow + rounded
+   corners baked into the png. negative margins eat that padding, so the
+   spacing around the visible window is the layout's own, not layout + png.
+   percentages in margins resolve against the figure width */
+.article-figure {
+  margin: 28px 0 24px;
+  text-align: center;
+}
+.article-block > .article-figure:last-child,
+.article-block > .article-diagram:last-child {
+  margin-bottom: 4px;
+}
+.article-figure img {
+  display: block;
+  height: auto;
+  /* wide shots: padding 1.75% sides, 1.22% top, 2.28% bottom of the image
+     width; widen the image so the window edges sit on the text column */
+  width: 103.6%;
+  margin: -1.26% 0 -2.36% -1.8%;
+}
+.article-figure.is-mid img,
+.article-figure.is-narrow img {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.article-figure.is-mid img {
+  max-width: 600px;
+  margin-top: calc(-0.0281 * min(100%, 600px));
+  margin-bottom: calc(-0.0527 * min(100%, 600px));
+}
+.article-figure.is-narrow img {
+  max-width: 520px;
+  margin-top: calc(-0.0262 * min(100%, 520px));
+  margin-bottom: calc(-0.0492 * min(100%, 520px));
+}
+.article-figure figcaption {
+  position: relative;
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--fg-3);
+}
+
+/* faq: question as h3, answer as p — plain text, so crawlers read it whole */
+.article-faq h3 {
+  margin-top: 22px;
+}
+
+/* related pages at the bottom */
+.article-related {
+  padding-top: 28px;
+  border-top: 1px solid var(--fg-5, rgba(230, 230, 232, 0.08));
+}
+.article-related h2 {
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: lowercase;
+  color: var(--fg-3);
+  margin: 0 0 14px;
+}
+.article-related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 13px;
+}
+
+/* draft marker: facts to check before publishing — delete with the note */
+.todo {
+  color: var(--signal-warn, #e0b25a);
+  font-size: 13px;
+}
+
+/* inline svg diagrams: hairline strokes, mono labels, no fills — the same
+   language as the «как все устроено» scheme on the landing */
+.article-diagram {
+  margin: 32px 0 28px;
+  padding: 32px 28px 20px;
+  border: 1px solid var(--fg-5, rgba(230, 230, 232, 0.08));
+  border-radius: var(--radius);
+  background: rgba(230, 230, 232, 0.015);
+  text-align: center;
+}
+.article-diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.article-diagram text {
+  font-family: var(--font);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  fill: var(--fg-2);
+}
+.article-diagram .t-strong { fill: var(--fg); }
+.article-diagram .t-dim { fill: var(--fg-3); }
+.article-diagram .l-main { stroke: var(--fg-2); stroke-width: 1; fill: none; }
+.article-diagram .l-dim { stroke: var(--fg-3); stroke-width: 1; fill: none; stroke-dasharray: 3 4; }
+.article-diagram .l-faint { stroke: var(--fg-3); stroke-width: 1; fill: none; }
+.article-diagram .n-dot { fill: var(--fg); }
+.article-diagram .n-ring { fill: var(--bg-0); stroke: var(--fg-3); stroke-width: 1; }
+.article-diagram .n-box { fill: var(--bg-0); stroke: var(--fg-3); stroke-width: 1; }
+.article-diagram figcaption {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fg-5, rgba(230, 230, 232, 0.08));
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--fg-3);
+}
+
+/* numbers strip under the lead (faq) */
+.article-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin: 0;
+  border-top: 1px solid var(--fg-5, rgba(230, 230, 232, 0.08));
+}
+.article-stats div {
+  padding: 18px 16px 16px 0;
+}
+.article-stats b {
+  display: block;
+  font-weight: 400;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.article-stats span {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+@media (max-width: 560px) {
+  .article-diagram { padding: 24px 14px 16px; }
+  .article-stats { grid-template-columns: repeat(2, 1fr); }
+}

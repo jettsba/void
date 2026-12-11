@@ -38,7 +38,7 @@ html.ny-on .invite-panel { z-index: 53; }
    there (it sits in the card or, for a clipping card, right after it) */
 @media (max-width: 640px) {
     :is(.cat-modal-card, .support-card, .bug-card) > .ny-cap,
-    :is(.cat-modal-card, .support-card, .bug-card) ~ .ny-cap { display: none; }
+    :is(.cat-modal-card, .support-card, .bug-card) ~ .ny-cap-box { display: none; }
 }
 
 /* ---------- settings: theme cards (same tiles as the background) ---------- */
@@ -70,6 +70,13 @@ html.ny-on .invite-panel { z-index: 53; }
     animation: ny-fade-in var(--d-slow) var(--ease) forwards;
 }
 @keyframes ny-fade-in { to { opacity: 1; } }
+/* a clipping card's cap lives in the parent, in a box laid over the card
+   that replays the card's transform animations (js/season.js followCap) */
+.ny-cap-box {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+}
 
 /* ---------- hats ---------- */
 .ny-hat {

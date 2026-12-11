@@ -34,4 +34,84 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/privacy"/>
   </url>
 
+  <url>
+    <loc>https://void-room.space/faq</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/faq"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/faq"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/en/faq</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/faq"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/faq"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/discord-alternative</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/discord-alternative"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/discord-alternative"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/discord-alternative"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/en/discord-alternative</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/discord-alternative"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/discord-alternative"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/discord-alternative"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/call-by-link</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/call-by-link"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/call-by-link"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/call-by-link"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/en/call-by-link</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/call-by-link"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/call-by-link"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/call-by-link"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/security</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/security"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/security"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/en/security</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/security"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/security"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/screen-share</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/screen-share"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/screen-share"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/screen-share"/>
+  </url>
+
+  <url>
+    <loc>https://void-room.space/en/screen-share</loc>
+    <lastmod>{{LASTMOD}}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru"        href="https://void-room.space/screen-share"/>
+    <xhtml:link rel="alternate" hreflang="en"        href="https://void-room.space/en/screen-share"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://void-room.space/en/screen-share"/>
+  </url>
+
 </urlset>

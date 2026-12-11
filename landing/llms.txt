@@ -10,6 +10,24 @@
 - Privacy model: https://void-room.space/en/#privacy
 - Platforms (web, Windows and macOS desktop): https://void-room.space/en/#download
 
+## Guides
+
+- FAQ (sign-up, price, room size, phone, privacy): https://void-room.space/en/faq
+- void as a Discord alternative for voice with friends, what it has and lacks: https://void-room.space/en/discord-alternative
+- What a call link is and how to start one without an account: https://void-room.space/en/call-by-link
+- Who can hear a void call: what the server sees, encryption, relay, security code: https://void-room.space/en/security
+- Screen sharing with sound, without the call's voices echoing back: https://void-room.space/en/screen-share
+
+## Key facts
+
+- Price: free, no subscriptions, no ads.
+- Accounts: none; a name is optional.
+- Room: up to 10 people, joined by a 5-character code or an invite link (https://app.void-room.space/?room=CODE).
+- Media: voice with noise suppression, cameras up to 720p, screen share up to 1080p at 60 fps with sound, one sharer at a time.
+- Chat: text, images up to 10 MB, files up to 100 MB; nothing is stored after the room closes.
+- Platforms: any modern browser; Windows and macOS apps add global hotkeys, tray, autostart and screen-share audio without the call's voices (macOS 14.2+). Phones use the browser and cannot share the screen.
+- Works in Russia without a VPN.
+
 ## Docs
 
 - Launch void in browser: https://app.void-room.space/
@@ -23,3 +41,4 @@
 - English landing: https://void-room.space/en/
 - Russian landing: https://void-room.space/
 - Russian privacy: https://void-room.space/privacy
+- Russian guides: https://void-room.space/faq, https://void-room.space/discord-alternative, https://void-room.space/call-by-link, https://void-room.space/security, https://void-room.space/screen-share

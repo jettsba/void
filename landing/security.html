@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>void :: можно ли прослушать звонок – что видит сервер и как устроено шифрование</title>
+    <meta name="description" content="как устроены звонки в void: шифрование, что знает сервер, когда включается relay и как по коду безопасности проверить, что разговор никто не перехватил. с честными ограничениями." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="dark" />
+
+    <link rel="canonical" href="https://void-room.space/security" />
+    <link rel="alternate" hreflang="ru" href="https://void-room.space/security" />
+    <link rel="alternate" hreflang="en" href="https://void-room.space/en/security" />
+    <link rel="alternate" hreflang="x-default" href="https://void-room.space/en/security" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="void :: можно ли прослушать звонок – что видит сервер и как устроено шифрование" />
+    <meta property="og:description" content="как устроены звонки в void: шифрование, что знает сервер, когда включается relay и как по коду безопасности проверить, что разговор никто не перехватил. с честными ограничениями." />
+    <meta property="og:url" content="https://void-room.space/security" />
+    <meta property="og:image" content="https://void-room.space/og.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/static/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/static/favicon/favicon.ico" />
+    <script src="/static/favicon/safari-ring.js"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon/apple-touch-icon.png" />
+
+    <link rel="stylesheet" href="/landing.css" />
+    <link rel="stylesheet" href="/article.css" />
+
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "кто слышит твой разговор",
+    "description": "как устроены звонки в void: шифрование, что знает сервер, когда включается relay и как по коду безопасности проверить, что разговор никто не перехватил. с честными ограничениями.",
+    "inLanguage": "ru",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "mainEntityOfPage": "https://void-room.space/security",
+    "image": "https://void-room.space/img/safety-code_ru.webp",
+    "author": {
+      "@type": "Person",
+      "name": "jettsba"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "void",
+      "url": "https://void-room.space/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "может ли сервер void записать звонок?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "нет: звук идет напрямую между участниками и зашифрован, ключей у сервера нет."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "что такое relay и зачем он нужен?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "запасной путь, когда прямое соединение невозможно, например из-за мобильного оператора. relay пересылает зашифрованные пакеты и не может их прочитать."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "зачем сверять код безопасности?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "чтобы убедиться, что между участниками никто не подменил ключи шифрования."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "хранится ли переписка?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "нет, чат живет, пока открыта комната."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "где стоит сервер?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "в москве. он только соединяет участников."
+        }
+      }
+    ]
+  }
+]
+    </script>
+  </head>
+  <body>
+    <div class="header-wrap">
+      <header class="header">
+        <a class="brand-lockup" href="/">
+          <span class="brand-logo-slot" aria-hidden="true">
+            <span class="logo-eclipse"></span>
+          </span>
+          <span class="brand-mark">void</span>
+        </a>
+      </header>
+    </div>
+
+    <main class="article-shell">
+      <h1 class="article-title">кто слышит твой разговор.</h1>
+      <p class="article-meta">обновлено 12.12.2026</p>
+      <p class="article-lead">в void разговор слышат только те, кто в комнате. звук, видео, чат и файлы шифруются на устройствах и идут напрямую между участниками. сервер void только знакомит вас друг с другом и дальше из разговора выпадает: ни звук, ни сообщения до него не доходят.</p>
+      <div class="article-cta">
+        <a class="btn primary" href="https://app.void-room.space"><span>открыть комнату</span><svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10" /><path d="M9 4l4 4-4 4" /></svg></a>
+      </div>
+      <section class="article-block">
+        <h2>почему серверу нечего слушать</h2>
+        <p>в большинстве звонилок посреди разговора стоит медиасервер: твой голос сначала уходит к нему, и уже он раздает его остальным. раз звук проходит через сервер, технически его можно записать, проанализировать или отдать по запросу.</p>
+<p>в void такого сервера нет. он нужен только в начале: передать участникам пару килобайт служебных данных о том, как друг до друга достучаться. дальше звук идет по прямой, через WebRTC, и шифруется протоколом DTLS-SRTP. ключи согласуют между собой сами устройства, у сервера их нет.</p><figure class="article-diagram"><svg viewBox="0 0 600 230" role="img" aria-label="схема: сервер знакомит, разговор идет напрямую">
+  <rect class="n-box" x="240" y="4" width="120" height="28" rx="2" />
+  <text x="300" y="22" text-anchor="middle">сервер void</text>
+  <path class="l-dim" d="M260 32 L110 112" /><path class="l-dim" d="M340 32 L490 112" />
+  <text x="150" y="62" text-anchor="middle" class="t-dim">знакомит</text>
+  <text x="450" y="62" text-anchor="middle" class="t-dim">знакомит</text>
+  <line class="l-main" x1="100" y1="120" x2="500" y2="120" />
+  <circle class="n-dot" cx="100" cy="120" r="4" /><circle class="n-dot" cx="500" cy="120" r="4" />
+  <text x="100" y="142" text-anchor="middle" class="t-strong">ты</text>
+  <text x="500" y="142" text-anchor="middle" class="t-strong">собеседник</text>
+  <text x="300" y="112" text-anchor="middle">голос · видео · чат, зашифровано</text>
+  <path class="l-faint" d="M100 128 Q300 230 500 128" />
+  <rect class="n-box" x="262" y="166" width="76" height="24" rx="2" />
+  <text x="300" y="182" text-anchor="middle" class="t-dim">relay</text>
+  <text x="300" y="216" text-anchor="middle" class="t-dim">если напрямую нельзя: те же зашифрованные пакеты</text>
+</svg><figcaption>сплошная линия – разговор, пунктир – только знакомство</figcaption></figure><p>базы данных у void тоже нет. комнаты живут в памяти: код и список участников. вышел последний – запись пропала.</p>
+      </section>
+      <section class="article-block">
+        <h2>что сервер все-таки знает</h2>
+        <ul>
+<li>что есть комната с таким кодом и сколько в ней людей;</li>
+<li>технические адреса участников – чтобы их соединить.</li>
+</ul>
+<p>ники, сообщения и записи разговоров до сервера не доезжают. статистика у void обезличенная: сколько комнат за день и сколько соединений встало напрямую. подробнее – в <a href="/privacy">приватности</a>.</p>
+      </section>
+      <section class="article-block">
+        <h2>а если напрямую не получается</h2>
+        <p>иногда прямой путь построить нельзя: так бывает у мобильных операторов и в корпоративных сетях, где за одним внешним адресом сидят сотни людей. это примерно каждая третья пара. тогда пакеты идут через relay-сервер. relay пересылает их уже зашифрованными, ключей у него нет, поэтому прочитать разговор он не может. пользоваться relay могут только участники комнаты.</p>
+      </section>
+      <section class="article-block">
+        <h2>как проверить, что посередине никого нет</h2>
+        <p>шифрование защищает от тех, кто подслушивает канал. но в теории кто-то мог бы встать между участниками в момент знакомства и подсунуть свои ключи. на этот случай в комнате есть <strong>код безопасности</strong>: пять значков, которые вычисляются из ключей шифрования всех участников.</p>
+<p>совпали у всех – посередине никого нет, даже сервера. зашел или вышел кто-то – код меняется. сверяйте значки голосом, а не в чате: чат идет тем же каналом, который вы проверяете.</p><figure class="article-figure is-narrow"><img src="/img/safety-code_ru.webp" width="1192" height="878" alt="окно кода безопасности в void: пять символов" loading="lazy" decoding="async" /><figcaption>код безопасности: если символы у всех одинаковые, посредника нет</figcaption></figure>
+      </section>
+      <section class="article-block">
+        <h2>что остается после разговора</h2>
+        <p>ничего. когда выходит последний участник, комната удаляется целиком вместе с чатом и файлами. на устройстве остаются только твои настройки: имя, выбранный микрофон, громкость.</p>
+      </section>
+      <section class="article-block">
+        <h2>где у этого границы</h2>
+        <ul>
+<li>шифрование защищает путь, а не устройство. если на компьютере собеседника стоит программа, которая пишет звук, она запишет и разговор. архитектурой это не лечится.</li>
+<li>в браузере код void каждый раз загружается с сервера. в теории сервер мог бы отдать измененный код, и в вебе это не проверить. в приложении для windows и macos код уже лежит на устройстве.</li>
+<li>список друзей хранится только на устройстве. чтобы показать, что друг в сети, сервер сводит обезличенные метки и не знает, кто с кем дружит.</li>
+</ul>
+<p>код void открыт на <a href="https://github.com/jettsba/void" target="_blank" rel="noopener noreferrer">github</a>: все, что написано выше, можно проверить самому.</p>
+      </section>
+      <section class="article-block article-faq">
+        <h2>коротко</h2>
+        <h3>может ли сервер void записать звонок?</h3>
+        <p>нет: звук идет напрямую между участниками и зашифрован, ключей у сервера нет.</p>
+        <h3>что такое relay и зачем он нужен?</h3>
+        <p>запасной путь, когда прямое соединение невозможно, например из-за мобильного оператора. relay пересылает зашифрованные пакеты и не может их прочитать.</p>
+        <h3>зачем сверять код безопасности?</h3>
+        <p>чтобы убедиться, что между участниками никто не подменил ключи шифрования.</p>
+        <h3>хранится ли переписка?</h3>
+        <p>нет, чат живет, пока открыта комната.</p>
+        <h3>где стоит сервер?</h3>
+        <p>в москве. он только соединяет участников.</p>
+      </section>
+
+      <nav class="article-related" aria-label="еще по теме">
+        <h2>еще по теме</h2>
+        <ul><li><a href="/faq">частые вопросы</a></li><li><a href="/call-by-link">звонок по ссылке: что это</a></li><li><a href="/screen-share">демонстрация со звуком</a></li></ul>
+      </nav>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-copy">
+        <span class="footer-shift"
+        ><a
+          class="footer-credit-link"
+          href="https://t.me/casheaterr"
+          target="_blank"
+          rel="noopener noreferrer"
+          >crafted by jettsba</a
+        >
+        · <span>2026</span> ·
+        <a class="footer-credit-link footer-privacy" href="/privacy">privacy</a></span
+        >
+        ·
+        <div class="footer-info" data-info data-open="false">
+          <button class="info-toggle" type="button" aria-expanded="false" aria-controls="info-menu">info</button>
+          <nav class="info-menu" id="info-menu" aria-label="полезное">
+            <ul>
+            <li><a class="info-opt" href="/faq">частые вопросы</a></li>
+            <li><a class="info-opt" href="/discord-alternative">замена discord</a></li>
+            <li><a class="info-opt" href="/call-by-link">звонок по ссылке: что это</a></li>
+            <li><a class="info-opt" href="/security">кто слышит разговор</a></li>
+            <li><a class="info-opt" href="/screen-share">демонстрация со звуком</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <a class="footer-lang" href="/en/security" hreflang="en" lang="en"
+        >switch to english</a
+      >
+    </footer>
+
+    <script src="/footer.js" defer></script>
+  </body>
+</html>

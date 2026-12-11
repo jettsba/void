@@ -31,7 +31,14 @@
    press. So: every uncancelable touchend we turned into a click owes exactly
    one browser click, which is swallowed whenever it comes (up to a few
    seconds), not cleared by the next touch; and the long-press cutoff is
-   generous. */
+   generous.
+
+   Field log (iPhone, iOS 26, camera on): even a CANCELABLE touchend we
+   preventDefault'ed was now and then followed by the browser's own click
+   ~10 ms later — the mic flipped twice. So a cancelled tap owes a browser
+   click too, for a short while (OWED_CANCELLED_MS): it is swallowed if it
+   leaks, and nothing else is ours to lose in that window — every plain tap
+   on a button goes through touchend, not the browser's click. */
 (function () {
     "use strict";
 
@@ -43,9 +50,10 @@
     const SCROLL_QUIET_MS = 100; // a touch that stops a fling is not a tap
 
     const OWED_MS = 3000;       // how late the browser's own click may come
+    const OWED_CANCELLED_MS = 800; // a leaked click after a cancelled touchend
     let tap = null;
     let lastScroll = { at: 0, el: null };
-    const owed = [];            // { el, at } — browser clicks still to swallow
+    const owed = [];            // { el, at, ms } — browser clicks still to swallow
 
     /* Field diagnostics: ?tapdebug=1 (once; ?tapdebug=0 turns it off) prints
        every tap decision on screen, so a missed tap on a real phone shows
@@ -128,11 +136,14 @@
         return sc instanceof Node && sc.contains(el);
     }
 
-    /* The browser's own click after ours (touchend was uncancelable). */
+    function pruneOwed(now) {
+        for (let k = owed.length - 1; k >= 0; k--) if (now - owed[k].at > owed[k].ms) owed.splice(k, 1);
+    }
+
+    /* The browser's own click after ours (it should not come, but may). */
     document.addEventListener("click", (e) => {
         if (!owed.length || !e.isTrusted) return;
-        const now = performance.now();
-        while (owed.length && now - owed[0].at > OWED_MS) owed.shift();
+        pruneOwed(performance.now());
         const i = e.target instanceof Node ? owed.findIndex(o => o.el.contains(e.target)) : -1;
         if (i < 0) return;
         owed.splice(i, 1);
@@ -175,9 +186,11 @@
         /* Lifted over the same button (not one that slid in under the finger). */
         const under = document.elementFromPoint(t.clientX, t.clientY);
         if (!under || targetFor(under) !== cur.el) { log("end " + nm(cur.el) + ": under " + nm(under)); return; }
-        /* Cancelled: no browser click follows. Uncancelable: one will. */
+        /* Uncancelable: a browser click will follow. Cancelled: one should
+           not, but iOS sometimes sends it anyway — owed for a short while. */
         if (e.cancelable) e.preventDefault();
-        else owed.push({ el: cur.el, at: performance.now() });
+        pruneOwed(performance.now());
+        owed.push({ el: cur.el, at: performance.now(), ms: e.cancelable ? OWED_CANCELLED_MS : OWED_MS });
         log("end " + nm(cur.el) + " " + held + "ms " + (e.cancelable ? "cancelable" : "UNCANCELABLE owed=" + owed.length));
         cur.el.click();
     }, { capture: true, passive: false });

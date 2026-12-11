@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>void :: can a call be intercepted – what the server sees and how encryption works</title>
+    <meta name="description" content="how calls work in void: encryption, what the server knows, when a relay kicks in, and how the security code shows nobody is in the middle. with honest limits." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="dark" />
+
+    <link rel="canonical" href="https://void-room.space/en/security" />
+    <link rel="alternate" hreflang="ru" href="https://void-room.space/security" />
+    <link rel="alternate" hreflang="en" href="https://void-room.space/en/security" />
+    <link rel="alternate" hreflang="x-default" href="https://void-room.space/en/security" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="void :: can a call be intercepted – what the server sees and how encryption works" />
+    <meta property="og:description" content="how calls work in void: encryption, what the server knows, when a relay kicks in, and how the security code shows nobody is in the middle. with honest limits." />
+    <meta property="og:url" content="https://void-room.space/en/security" />
+    <meta property="og:image" content="https://void-room.space/og.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/static/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/static/favicon/favicon.ico" />
+    <script src="/static/favicon/safari-ring.js"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon/apple-touch-icon.png" />
+
+    <link rel="stylesheet" href="/landing.css" />
+    <link rel="stylesheet" href="/article.css" />
+
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "who can hear your call",
+    "description": "how calls work in void: encryption, what the server knows, when a relay kicks in, and how the security code shows nobody is in the middle. with honest limits.",
+    "inLanguage": "en",
+    "datePublished": "2026-12-12",
+    "dateModified": "2026-12-12",
+    "mainEntityOfPage": "https://void-room.space/en/security",
+    "image": "https://void-room.space/img/safety-code_en.webp",
+    "author": {
+      "@type": "Person",
+      "name": "jettsba"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "void",
+      "url": "https://void-room.space/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "can the void server record a call?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "no: audio goes directly between participants, encrypted, and the server has no keys."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "what is the relay for?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "it's the fallback when a direct connection is impossible, e.g. behind a mobile carrier. it forwards encrypted packets and can't read them."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "why compare the security code?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "to make sure nobody swapped the encryption keys between participants."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "is chat history stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "no, chat lives only while the room is open."
+        }
+      }
+    ]
+  }
+]
+    </script>
+  </head>
+  <body>
+    <div class="header-wrap">
+      <header class="header">
+        <a class="brand-lockup" href="/en/">
+          <span class="brand-logo-slot" aria-hidden="true">
+            <span class="logo-eclipse"></span>
+          </span>
+          <span class="brand-mark">void</span>
+        </a>
+      </header>
+    </div>
+
+    <main class="article-shell">
+      <h1 class="article-title">who can hear your call.</h1>
+      <p class="article-meta">updated 2026-12-12</p>
+      <p class="article-lead">in void only the people in the room hear the conversation. audio, video, chat and files are encrypted on the devices and travel directly between participants. the void server just introduces you to each other and then drops out: neither audio nor messages ever reach it.</p>
+      <div class="article-cta">
+        <a class="btn primary" href="https://app.void-room.space"><span>open a room</span><svg class="btn-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10" /><path d="M9 4l4 4-4 4" /></svg></a>
+      </div>
+      <section class="article-block">
+        <h2>why the server has nothing to listen to</h2>
+        <p>most calling apps put a media server in the middle: your voice goes to it first, and it hands it out to everyone else. if audio passes through a server, it can technically be recorded, analysed or handed over on request.</p>
+<p>void has no such server. it's only needed at the start, to pass a couple of kilobytes of setup data about how participants can reach each other. after that the audio takes the straight line over WebRTC, encrypted with DTLS-SRTP. the devices agree on the keys themselves; the server never has them.</p><figure class="article-diagram"><svg viewBox="0 0 600 230" role="img" aria-label="diagram: the server introduces, the call goes direct">
+  <rect class="n-box" x="240" y="4" width="120" height="28" rx="2" />
+  <text x="300" y="22" text-anchor="middle">void server</text>
+  <path class="l-dim" d="M260 32 L110 112" /><path class="l-dim" d="M340 32 L490 112" />
+  <text x="150" y="62" text-anchor="middle" class="t-dim">introduces</text>
+  <text x="450" y="62" text-anchor="middle" class="t-dim">introduces</text>
+  <line class="l-main" x1="100" y1="120" x2="500" y2="120" />
+  <circle class="n-dot" cx="100" cy="120" r="4" /><circle class="n-dot" cx="500" cy="120" r="4" />
+  <text x="100" y="142" text-anchor="middle" class="t-strong">you</text>
+  <text x="500" y="142" text-anchor="middle" class="t-strong">them</text>
+  <text x="300" y="112" text-anchor="middle">voice · video · chat, encrypted</text>
+  <path class="l-faint" d="M100 128 Q300 230 500 128" />
+  <rect class="n-box" x="262" y="166" width="76" height="24" rx="2" />
+  <text x="300" y="182" text-anchor="middle" class="t-dim">relay</text>
+  <text x="300" y="216" text-anchor="middle" class="t-dim">when direct fails: the same encrypted packets</text>
+</svg><figcaption>solid line – the call, dashed – introduction only</figcaption></figure><p>void has no database either. rooms live in memory: a code and a list of participants. the last person leaves, the entry is gone.</p>
+      </section>
+      <section class="article-block">
+        <h2>what the server does know</h2>
+        <ul>
+<li>that a room with this code exists and how many people are in it;</li>
+<li>participants' network addresses, to connect them.</li>
+</ul>
+<p>names, messages and recordings never reach the server. void's stats are anonymous: rooms per day and how many connections went direct. more on the <a href="/en/privacy">privacy page</a>.</p>
+      </section>
+      <section class="article-block">
+        <h2>when a direct path isn't possible</h2>
+        <p>sometimes a direct path can't be built: mobile carriers and office networks often put hundreds of people behind one address. that's roughly one pair in three. then packets go through a relay server. the relay forwards them already encrypted and has no keys, so it can't read the call. only room participants can use it.</p>
+      </section>
+      <section class="article-block">
+        <h2>how to check nobody is in the middle</h2>
+        <p>encryption protects against anyone listening on the wire. in theory, though, someone could step between participants while they're being introduced and slip in their own keys. that's what the <strong>security code</strong> is for: five symbols computed from everyone's encryption keys.</p>
+<p>if they match for everyone, nobody is in the middle, not even the server. someone joins or leaves, the code changes. compare the symbols out loud, not in chat: the chat runs over the very channel you're checking.</p><figure class="article-figure is-narrow"><img src="/img/safety-code_en.webp" width="1192" height="878" alt="the void security code window with five symbols" loading="lazy" decoding="async" /><figcaption>the security code: if everyone sees the same symbols, nobody is in the middle</figcaption></figure>
+      </section>
+      <section class="article-block">
+        <h2>where the limits are</h2>
+        <ul>
+<li>encryption protects the path, not the device. if the other person's computer runs something that records audio, it records the call too. no architecture fixes that.</li>
+<li>in the browser, void's code is loaded from the server every time. in theory the server could serve modified code, and the web gives you no way to check. in the windows and macos app the code is already on your device.</li>
+<li>the friends list lives only on your device. to show that a friend is online the server matches anonymous tokens and doesn't know who is friends with whom.</li>
+</ul>
+<p>void is open source on <a href="https://github.com/jettsba/void" target="_blank" rel="noopener noreferrer">github</a>: everything above can be checked.</p>
+      </section>
+      <section class="article-block article-faq">
+        <h2>in short</h2>
+        <h3>can the void server record a call?</h3>
+        <p>no: audio goes directly between participants, encrypted, and the server has no keys.</p>
+        <h3>what is the relay for?</h3>
+        <p>it's the fallback when a direct connection is impossible, e.g. behind a mobile carrier. it forwards encrypted packets and can't read them.</p>
+        <h3>why compare the security code?</h3>
+        <p>to make sure nobody swapped the encryption keys between participants.</p>
+        <h3>is chat history stored?</h3>
+        <p>no, chat lives only while the room is open.</p>
+      </section>
+
+      <nav class="article-related" aria-label="related">
+        <h2>related</h2>
+        <ul><li><a href="/en/faq">faq</a></li><li><a href="/en/call-by-link">what is a call link</a></li><li><a href="/en/screen-share">screen share with sound</a></li></ul>
+      </nav>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-copy">
+        <span class="footer-shift"
+        ><a
+          class="footer-credit-link"
+          href="https://t.me/casheaterr"
+          target="_blank"
+          rel="noopener noreferrer"
+          >crafted by jettsba</a
+        >
+        · <span>2026</span> ·
+        <a class="footer-credit-link footer-privacy" href="/en/privacy">privacy</a></span
+        >
+        ·
+        <div class="footer-info" data-info data-open="false">
+          <button class="info-toggle" type="button" aria-expanded="false" aria-controls="info-menu">info</button>
+          <nav class="info-menu" id="info-menu" aria-label="info">
+            <ul>
+            <li><a class="info-opt" href="/en/faq">faq</a></li>
+            <li><a class="info-opt" href="/en/discord-alternative">discord alternative</a></li>
+            <li><a class="info-opt" href="/en/call-by-link">what is a call link</a></li>
+            <li><a class="info-opt" href="/en/security">who can hear your call</a></li>
+            <li><a class="info-opt" href="/en/screen-share">screen share with sound</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+      <a class="footer-lang" href="/security" hreflang="ru" lang="ru"
+        >switch to russian</a
+      >
+    </footer>
+
+    <script src="/footer.js" defer></script>
+  </body>
+</html>

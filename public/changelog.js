@@ -27,6 +27,20 @@
 
 window.VoidChangelog = [
     {
+        version: "1.15.1",
+        date: "2026-12-12",
+        ru: [
+            "исправлены залипающие нажатия при включенной камере в мобильной версии",
+            "исправлена снежная шапка у окон на телефоне",
+            "на сайте появились страницы с ответами на частые вопросы"
+        ],
+        en: [
+            "fixed missed taps on the control buttons with the camera on",
+            "fixed the snow cap on windows on phones",
+            "the website now has pages answering common questions"
+        ]
+    },
+    {
         version: "1.15.0",
         date: "2026-12-11",
         ru: [

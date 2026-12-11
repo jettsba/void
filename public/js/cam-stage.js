@@ -180,6 +180,7 @@
         window.VoidBgPause?.("cams", false);
         appEl?.classList.remove("cams", "cam-motion");
         appEl?.style.removeProperty("--cam-panel-shift");
+        appEl?.style.removeProperty("--cam-ctrl-lift");
         participantsContainer?.style.removeProperty("--nick-w");
     }
 
@@ -574,6 +575,8 @@
 
         const geo = geometry();
         appEl.style.setProperty("--cam-panel-shift", (camsLayout ? geo.shift : 0) + "px");
+        /* how far the controls' top sits above the footer — the phone toast clears it (css/stage.css) */
+        appEl.style.setProperty("--cam-ctrl-lift", (camsLayout ? Math.round(geo.st.bottom - geo.ctrlTop) : 0) + "px");
 
         if (!camsLayout) {
             /* назад в корону: спрятанные блобы рождаются в своих слотах */

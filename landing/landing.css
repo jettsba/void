@@ -66,6 +66,7 @@
   --ease-soft: cubic-bezier(0.3, 0, 0.3, 1); /* gentle for pulses */
   --t-fast: 160ms var(--ease);
   --t-med: 380ms var(--ease);
+  --d-med: 380ms; /* --t-med's duration alone: visibility delays */
   --t-slow: 800ms var(--ease);
 
   --radius: 2px;
@@ -3160,6 +3161,34 @@ section.contrib[hidden] { display: none; }
   transform: translate(5px, calc(-50% - 0.06em));
 }
 
+/* the slide moves the link out from under a cursor parked at its right edge →
+   unhover → slides back → hover again, forever. While hovered, an invisible
+   ::before stretches the hit area over the vacated spot and the arrow. */
+.footer-copy a.footer-credit-link:hover::before,
+.footer-copy a.footer-credit-link:focus-visible::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: -2.6em;
+}
+
+/* privacy is mid-line: on its hover the whole group to its left (credit, year,
+   privacy) slides by the arrow's width, so nothing overlaps and the dot after
+   privacy stays put. Same distance and curve as the credit link's own slide. */
+.footer-shift {
+  display: inline-block;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer-shift:has(.footer-privacy:hover, .footer-privacy:focus-visible) {
+  transform: translateX(-1.4em);
+}
+.footer-copy a.footer-privacy:hover,
+.footer-copy a.footer-privacy:focus-visible {
+  transform: none;
+}
+
 /* Internal links in the footer (e.g. /privacy) — skip the slide+↗ animation
    that's meant to telegraph "leaving the site". For same-origin pages we want
    the standard subtle hover, not the external-link departure visual. */
@@ -3170,6 +3199,133 @@ section.contrib[hidden] { display: none; }
 .footer-copy a.internal:focus-visible {
   transform: none;
   color: var(--fg-2);
+}
+
+/* footer «info» picker — a text button with a chevron (up = will open,
+   down = open) and five bare lines above it: no box, no border. The menu is
+   always in the HTML (crawlers see the links) and hidden with opacity +
+   visibility, so opening and closing mirror each other per the motion rules
+   (--t-med, 8px shift). landing.js toggles data-open. */
+.footer-info {
+  position: relative;
+  display: inline-block;
+}
+.info-toggle {
+  position: relative;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  /* own colours, same 0.6s as .footer-copy: with color:inherit plus its own
+     transition the button re-started a transition every frame of the parent's
+     fade and flickered when credit/privacy were hovered */
+  color: var(--fg-4);
+  transition: color 0.6s ease;
+}
+.footer-copy:hover .info-toggle {
+  color: var(--fg-3);
+}
+/* chevron: two borders of a square turned 45deg → «^», 225deg → «v» */
+.info-toggle::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-left: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  opacity: 0;
+  transform: translate(2px, -25%) rotate(45deg);
+  pointer-events: none;
+  transition: opacity var(--t-med), transform var(--t-med);
+}
+.footer-copy .info-toggle:hover,
+.footer-copy .info-toggle:focus-visible,
+.footer-copy .footer-info[data-open="true"] .info-toggle {
+  color: var(--fg-2);
+  outline: none;
+}
+.info-toggle:hover::after,
+.info-toggle:focus-visible::after {
+  opacity: 1;
+  transform: translate(7px, -25%) rotate(45deg);
+}
+.footer-info[data-open="true"] .info-toggle::after {
+  opacity: 1;
+  transform: translate(7px, -75%) rotate(225deg);
+}
+.info-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  /* own layer and no glow: the footer's infinite 80px text-shadow made every
+     frame of the fade a full repaint, so the menu showed up late */
+  text-shadow: none;
+  will-change: opacity, transform;
+  transition:
+    opacity var(--t-med),
+    transform var(--t-med),
+    visibility 0s linear var(--d-med);
+}
+.footer-info[data-open="true"] .info-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity var(--t-med),
+    transform var(--t-med),
+    visibility 0s;
+}
+.info-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.footer-copy .info-opt {
+  color: var(--fg-3);
+  white-space: nowrap;
+  line-height: 2.2;
+  transition: color var(--t-fast);
+}
+/* the row keeps its place; only the ↗ from .footer-copy a::after shows up */
+.footer-copy .info-opt:hover,
+.footer-copy .info-opt:focus-visible {
+  transform: none;
+  color: var(--fg);
+}
+/* phones: «info» ends the line, a menu centered on it would run off the
+   right edge, so center it over the whole footer line instead */
+@media (max-width: 560px) {
+  .info-menu {
+    left: auto;
+    /* line up with the end of the chevron, not of the word: the chevron sits
+       7px past the button and spans ~7px; the rows also carry 1.8px of
+       trailing letter-spacing */
+    right: -15px;
+    transform: translateY(8px);
+  }
+  .footer-info[data-open="true"] .info-menu {
+    transform: none;
+  }
+  .info-menu ul {
+    align-items: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-toggle::after,
+  .info-menu,
+  .footer-info[data-open="true"] .info-menu { transition-duration: 0.01ms; }
 }
 
 /* footer language link — manual override for the URL-based language pick.

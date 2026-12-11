@@ -49,7 +49,7 @@
         if (!_el) return;
         if (!_hintText) {
             _state = "idle";
-            _el.classList.remove("is-visible");
+            _el.classList.remove("is-visible", "is-clickable");
             _el.removeAttribute("data-kind");
             _el.removeAttribute("data-priority");
             _el.onclick = null;

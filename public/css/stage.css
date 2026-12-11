@@ -517,6 +517,13 @@
         /* Two lines here: at +1rem the second one sat on «друзья · #CODE». */
         bottom: calc(50% + 2rem);
     }
+    /* Camera layout: controls ride down to the footer and the toast landed on
+       them. Lift it above the controls (gap measured in js/cam-stage.js) and
+       over the camera tiles (.cam-stage is z 51). */
+    .app.cams .toast-host {
+        bottom: calc(100% + var(--cam-ctrl-lift, 0px) + 0.57rem);
+        z-index: 52;
+    }
 }
 
 .toast-host.is-visible {
@@ -524,7 +531,10 @@
     transform: translateX(calc(-50% - var(--chat-rail, 0px) / 2)) translateY(0);
 }
 
-.toast-host.is-clickable {
+.toast-host.is-clickable.is-visible {
+    /* Only while shown: a faded host kept its box and its taps, and with a
+       camera on (controls sit right above the footer) it lay invisibly over
+       the lower half of mic/sound/camera/leave and ate those taps. */
     pointer-events: auto;
     cursor: pointer;
 }

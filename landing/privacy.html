@@ -130,7 +130,6 @@
     </div>
 
     <main class="privacy-shell">
-      <div class="privacy-eyebrow">– приватность</div>
       <h1 class="privacy-title">что обрабатывает void и чего здесь нет.</h1>
       <p class="privacy-meta">обновлено 25.10.2026</p>
 
@@ -224,8 +223,9 @@
     </main>
 
     <footer class="footer">
-      <p class="footer-copy">
-        <a
+      <div class="footer-copy">
+        <span class="footer-shift"
+        ><a
           class="footer-credit-link"
           href="https://t.me/casheaterr"
           target="_blank"
@@ -233,11 +233,26 @@
           >crafted by jettsba</a
         >
         · <span>2026</span> ·
-        <a class="footer-credit-link internal" href="/">на главную</a>
-      </p>
+        <a class="footer-credit-link footer-privacy" href="/privacy">privacy</a></span
+        >
+        ·
+        <div class="footer-info" data-info data-open="false">
+          <button class="info-toggle" type="button" aria-expanded="false" aria-controls="info-menu">info</button>
+          <nav class="info-menu" id="info-menu" aria-label="полезное">
+            <ul>
+            <li><a class="info-opt" href="/faq">частые вопросы</a></li>
+            <li><a class="info-opt" href="/discord-alternative">замена discord</a></li>
+            <li><a class="info-opt" href="/call-by-link">звонок по ссылке: что это</a></li>
+            <li><a class="info-opt" href="/security">кто слышит разговор</a></li>
+            <li><a class="info-opt" href="/screen-share">демонстрация со звуком</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
       <a class="footer-lang" href="/en/privacy" hreflang="en" lang="en"
         >switch to english</a
       >
     </footer>
+    <script src="/footer.js" defer></script>
   </body>
 </html>

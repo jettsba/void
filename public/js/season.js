@@ -429,46 +429,53 @@
             c.style.top = -(CAP_BASE + el.clientTop) + "px";
             c.style.left = -(4 + el.clientLeft) + "px";
         } else {
-            c.style.top = (el.offsetTop - CAP_BASE) + "px";
-            c.style.left = (el.offsetLeft - 4) + "px";
+            /* a box laid exactly over the element: its transforms, % included,
+               mean the same thing here as on the element */
+            c.style.top = el.offsetTop + "px";
+            c.style.left = el.offsetLeft + "px";
+            c.style.width = el.offsetWidth + "px";
+            c.style.height = el.offsetHeight + "px";
         }
     }
-    /* A cap that lives in the parent doesn't move with the element: copy the
-       element's transform while it slides (modal open, sheet swipe). Event
-       driven, so nothing runs while everything stands still. */
+    /* A cap that lives in the parent doesn't move with the element (modal
+       open, sheet swipe). Copying the transform from js every frame lagged a
+       frame behind the compositor and stuttered whenever the main thread was
+       busy — on an iPhone the cap crawled up after the sliding sheet. So the
+       cap's box replays the element's own running transform animations on
+       the same timeline (both run on the compositor, in lockstep) and takes
+       the static value otherwise (a drag sets it inline, no transition).
+       Event driven: nothing runs while everything stands still. */
     const outside = el => el._nyCapEl && el._nyCapEl.parentElement !== el;
-    function syncCapTf(el) {
-        const c = el._nyCapEl;
-        if (!c) return;
-        const tf = getComputedStyle(el).transform;
-        c.style.transform = tf === "none" ? "" : tf;
-        c.style.transformOrigin = `${4 + el.offsetWidth / 2}px ${CAP_BASE + el.offsetHeight / 2}px`;
+    function followCap(el) {
+        const box = el._nyCapEl;
+        if (!box || box.parentElement === el) return;
+        (box._nyMirror || []).forEach(m => m.cancel());
+        box._nyMirror = [];
+        const cs = getComputedStyle(el);   // flushes style: a transition just triggered exists now
+        box.style.transform = cs.transform === "none" ? "" : cs.transform;
+        box.style.transformOrigin = cs.transformOrigin;
+        for (const a of el.getAnimations()) {
+            const fx = a.effect;
+            if (!fx || a.playState === "finished" || a.playState === "idle") continue;
+            const kf = fx.getKeyframes().filter(k => k.transform !== undefined)
+                .map(k => ({ offset: k.offset, easing: k.easing, transform: k.transform }));
+            if (!kf.length) continue;
+            const m = box.animate(kf, { ...fx.getTiming(), fill: "both" });
+            m.playbackRate = a.playbackRate;
+            if (a.startTime !== null) m.startTime = a.startTime;
+            else a.ready.then(() => { if (m.playState !== "idle" && a.startTime !== null) m.startTime = a.startTime; }, () => {});
+            box._nyMirror.push(m);
+        }
     }
-    const sliding = new Set();
-    let slideRaf = 0;
-    function slideLoop() {
-        slideRaf = 0;
-        sliding.forEach(el => {
-            if (!el.isConnected) { sliding.delete(el); return; }
-            syncCapTf(el);
-            if (!el.getAnimations().length) sliding.delete(el);
-        });
-        if (sliding.size) slideRaf = requestAnimationFrame(slideLoop);
+    function capTransition(e) {
+        if (e.propertyName === "transform" && outside(e.target)) followCap(e.target);
     }
-    function track(el) {
-        sliding.add(el);
-        if (!slideRaf) slideRaf = requestAnimationFrame(slideLoop);
-    }
-    function slideStart(e) {
-        if (e.propertyName === "transform" && outside(e.target)) track(e.target);
-    }
-    function slideEnd(e) {
-        const el = e.target;
-        if (e.propertyName !== "transform" || !outside(el)) return;
-        sliding.delete(el);
-        syncCapTf(el);
-    }
-    const styleMO = new MutationObserver(ms => ms.forEach(m => outside(m.target) && syncCapTf(m.target)));
+    /* the element's own style/class (a drag) or its parent's class (modal
+       open/close — covers no-transition cases too, e.g. reduced motion) */
+    const styleMO = new MutationObserver(ms => ms.forEach(m => {
+        if (outside(m.target)) followCap(m.target);
+        else for (const k of m.target.children) if (outside(k)) followCap(k);
+    }));
 
     function paintCap(el) {
         if (!on || !el.isConnected) return;
@@ -479,24 +486,35 @@
         el._nySeed = el._nySeed || 1 + Math.floor(Math.random() * 1000);
         el._nyCapEl?.remove();
         /* a clipping box (scrolling panels, modal cards) can't show what
-           sticks out of it: the cap goes to the parent, over the top edge */
+           sticks out of it: the cap goes to the parent, over the top edge,
+           in a box that shadows the element (see followCap) */
         const clips = getComputedStyle(el).overflow !== "visible" && el.parentElement;
         const host = clips ? el.parentElement : el;
         anchor(host);
-        host.insertAdjacentHTML("beforeend", capSvg(w, el._nySeed, el._nyK || 1));
+        const svg = capSvg(w, el._nySeed, el._nyK || 1);
+        host.insertAdjacentHTML("beforeend", clips ? '<div class="ny-cap-box">' + svg + "</div>" : svg);
         el._nyCapEl = host.lastElementChild;
         el._nyCapEl._nyFor = el;
+        if (clips) {
+            const c = el._nyCapEl.firstElementChild;
+            c._nyFor = el;
+            c.style.top = -CAP_BASE + "px";
+            c.style.left = "-4px";
+        }
         placeCap(el);
         /* the card is often capped mid-open, after its transitionrun:
-           follow whatever is still animating it, or the cap freezes on
-           the first frame and snaps at the end */
-        if (clips) { syncCapTf(el); track(el); styleMO.observe(el, { attributes: true, attributeFilter: ["style", "class"] }); }
+           pick up whatever is already animating it */
+        if (clips) {
+            followCap(el);
+            styleMO.observe(el, { attributes: true, attributeFilter: ["style", "class"] });
+            styleMO.observe(host, { attributes: true, attributeFilter: ["class"] });
+        }
         el.classList.add("ny-capped");
     }
     function scanCaps() {
         if (!on) return;
         /* a cap left in a parent whose element is gone (modal swapped) */
-        document.querySelectorAll(".ny-cap").forEach(c => { if (!c._nyFor?.isConnected) c.remove(); });
+        document.querySelectorAll(".ny-cap-box, .ny-cap").forEach(c => { if (!c._nyFor?.isConnected) c.remove(); });
         for (const t of CAP_TARGETS) {
             document.querySelectorAll(t.sel).forEach(el => {
                 if (el._nyCapObs) { placeCap(el); return; }
@@ -508,7 +526,7 @@
         }
     }
     function clearCaps() {
-        document.querySelectorAll(".ny-cap").forEach(c => c.remove());
+        document.querySelectorAll(".ny-cap-box, .ny-cap").forEach(c => c.remove());
         document.querySelectorAll(".ny-capped").forEach(el => {
             el.classList.remove("ny-capped"); el._nyCapW = 0; el._nyCapObs = false; el._nyCapEl = null;
             capRO.unobserve(el); unanchor(el); if (el.parentElement) unanchor(el.parentElement);
@@ -1045,9 +1063,9 @@
         window.addEventListener("resize", () => { resize(); wake(); if (on) scanCaps(); });
         document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
         document.addEventListener("void:theme-changed", apply);
-        document.addEventListener("transitionrun", slideStart, true);
-        document.addEventListener("transitionend", slideEnd, true);
-        document.addEventListener("transitioncancel", slideEnd, true);
+        document.addEventListener("transitionrun", capTransition, true);
+        document.addEventListener("transitionend", capTransition, true);
+        document.addEventListener("transitioncancel", capTransition, true);
 
         mode = app.dataset.mode || "entry";
         new MutationObserver(() => setMode(app.dataset.mode || "entry"))
@@ -1083,7 +1101,7 @@
            swaps its card in place): rescan once per frame on DOM changes,
            ignoring our own svg inserts */
         let scanRaf = 0;
-        const ours = n => n.nodeType !== 1 || n.classList.contains("ny-cap") ||
+        const ours = n => n.nodeType !== 1 || n.classList.contains("ny-cap") || n.classList.contains("ny-cap-box") ||
             n.classList.contains("ny-garland") || n.classList.contains("ny-ho") || n.classList.contains("ny-hat") ||
             n.classList.contains("ny-moment");
         new MutationObserver(ms => {

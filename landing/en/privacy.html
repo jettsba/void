@@ -130,7 +130,6 @@
     </div>
 
     <main class="privacy-shell">
-      <div class="privacy-eyebrow">– privacy</div>
       <h1 class="privacy-title">what void processes, and what isn't here.</h1>
       <p class="privacy-meta">updated 2026-10-25</p>
 
@@ -229,8 +228,9 @@
     </main>
 
     <footer class="footer">
-      <p class="footer-copy">
-        <a
+      <div class="footer-copy">
+        <span class="footer-shift"
+        ><a
           class="footer-credit-link"
           href="https://t.me/casheaterr"
           target="_blank"
@@ -238,11 +238,26 @@
           >crafted by jettsba</a
         >
         · <span>2026</span> ·
-        <a class="footer-credit-link internal" href="/en/">back to home</a>
-      </p>
+        <a class="footer-credit-link footer-privacy" href="/en/privacy">privacy</a></span
+        >
+        ·
+        <div class="footer-info" data-info data-open="false">
+          <button class="info-toggle" type="button" aria-expanded="false" aria-controls="info-menu">info</button>
+          <nav class="info-menu" id="info-menu" aria-label="info">
+            <ul>
+            <li><a class="info-opt" href="/en/faq">faq</a></li>
+            <li><a class="info-opt" href="/en/discord-alternative">discord alternative</a></li>
+            <li><a class="info-opt" href="/en/call-by-link">what is a call link</a></li>
+            <li><a class="info-opt" href="/en/security">who can hear your call</a></li>
+            <li><a class="info-opt" href="/en/screen-share">screen share with sound</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
       <a class="footer-lang" href="/privacy" hreflang="ru" lang="ru"
         >switch to russian</a
       >
     </footer>
+    <script src="/footer.js" defer></script>
   </body>
 </html>
