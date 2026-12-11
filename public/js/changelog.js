@@ -108,8 +108,20 @@
         const modal = window.VoidAppModal;
         if (!modal) return;
         const card = modal.open(esc(T("changelog.title")), bodyHtml(), ICON_HISTORY, "notes-card changelog-card");
+        /* 5 quick taps: the phone tap log (js/fast-tap.js), for an installed
+           PWA where ?tapdebug=1 can't be typed; the dev gesture counts on. */
+        let taps = 0, lastTap = 0;
         card.querySelector(".app-modal-title")
-            ?.addEventListener("click", () => window.VoidDev?.registerTriggerClick());
+            ?.addEventListener("click", () => {
+                window.VoidDev?.registerTriggerClick();
+                const now = performance.now();
+                taps = now - lastTap < 600 ? taps + 1 : 1;
+                lastTap = now;
+                if (taps === 5 && window.VoidTapDebug) {
+                    const on = window.VoidTapDebug.toggle();
+                    window.VoidToast?.showToast(on ? "tap log on" : "tap log off", { priority: "info", duration: 2500 });
+                }
+            });
     }
 
     /* Смена языка при открытом окне — перерисовываем (rules/lessons.md). */

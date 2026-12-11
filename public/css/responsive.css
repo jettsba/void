@@ -226,6 +226,8 @@ body {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
     }
+    /* no blur here, so the photo needs a deeper shade to stand out */
+    .chat-lightbox.is-visible { background: rgba(6, 6, 8, 0.88); }
 }
 
 /* ===================================================

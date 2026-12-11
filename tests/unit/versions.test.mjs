@@ -49,3 +49,16 @@ test("changelog is well-formed and never ahead of the app", () => {
     });
     assert.ok(cmp(log[0].version, pkg) <= 0, `newest changelog entry ${log[0].version} is ahead of package.json ${pkg}`);
 });
+
+/* Голос интерфейса — без «ё» (rules/VOID_STYLE_GUIDE.md «Без ё»). */
+test("no ё in interface strings and the changelog", () => {
+    const sandbox = { window: {} };
+    vm.runInNewContext(read("public/changelog.js"), sandbox);
+    for (const e of sandbox.window.VoidChangelog)
+        for (const line of [...(e.ru || []), ...(e.en || [])])
+            assert.doesNotMatch(line, /[ёЁ]/, `changelog ${e.version}: ${line}`);
+    read("public/settings.js").split("\n").forEach((l, i) => {
+        const m = l.match(/^\s*"[\w.:-]+":\s*"(.*)",?\s*$/);
+        if (m) assert.doesNotMatch(m[1], /[ёЁ]/, `public/settings.js:${i + 1}: ${m[1]}`);
+    });
+});

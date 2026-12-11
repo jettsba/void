@@ -842,3 +842,11 @@ body.show-cam-tiers .cam-tier {
         min-width: 0;
     }
 }
+
+/* A sharer's open blob shows «смотреть экран» in the nick's slot: the row
+   rules above (always-on nick on phones, hover on desktop) must not bring
+   the nick back on top of it. */
+.app.cams .participant.screensharing.blob-active .participant-name,
+.app.cams .participant.screensharing.blob-active:hover .participant-name {
+    opacity: 0;
+}

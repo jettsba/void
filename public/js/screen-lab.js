@@ -949,7 +949,7 @@
         let ok = false;
         try { ok = await saveText(pendingSave.text, pendingSave.name); }
         catch (e) { flash("ошибка сохранения: " + (e?.message || e)); }
-        if (ok) { pendingSave = null; flash("журнал сохранён"); }
+        if (ok) { pendingSave = null; flash("журнал сохранен"); }
         renderPanel();
     }
 
@@ -1163,7 +1163,7 @@
 
         if (pendingSave && !rec) {
             const ps = el("div", "lab-row lab-pending");
-            ps.append(el("span", "lab-meta", "журнал не сохранён"));
+            ps.append(el("span", "lab-meta", "журнал не сохранен"));
             const again = el("button", "lab-btn", "сохранить");
             again.type = "button";
             again.addEventListener("click", savePending);

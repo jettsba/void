@@ -112,7 +112,7 @@
             startLiveness();
             pushPresence();
             for (const [h, inv] of invites) {
-                if (inv.role === "owner" && !inv.used) send({ type: "fr-invite-open", h, multi: !!inv.multi });
+                if (inv.role === "owner" && !inv.used) send({ type: "fr-invite-open", h, multi: !!inv.multi, k: inv.k });
             }
         });
         sock.addEventListener("message", (e) => {
@@ -385,6 +385,9 @@
             case "fr-invite-alive":
                 aliveWaits.get(m.h)?.(m.ok === true);
                 break;
+            case "fr-invite-taken":
+                onHandleTaken(m.h);
+                break;
             case "server-restarting":
                 if (ws) { const s = ws; ws = null; try { s.close(); } catch (_) {} scheduleReconnect(true); }
                 break;
@@ -539,7 +542,7 @@
         if (d.dev) S.touchDevice(d.dev);
         /* The friend-code handle belongs to whichever of my devices claimed it
            first. That one is gone: claim it here (no-op if already ours). */
-        if (handleH && !S.prefs.invisible) send({ type: "fr-invite-open", h: handleH, multi: true });
+        if (handleH && !S.prefs.invisible) send({ type: "fr-invite-open", h: handleH, multi: true, k: invites.get(handleH)?.k });
         emitChange();
     }
 
@@ -550,6 +553,10 @@
             for (const [uid, e] of [...roomFriends]) if (e.pub === pub) roomFriends.delete(uid);
         }
         if (res.overflow) event("limit");
+        /* A request accepted on another of my devices: gone here too. */
+        const before = incoming.length;
+        for (let i = incoming.length - 1; i >= 0; i--) if (S.find(incoming[i].pub)) incoming.splice(i, 1);
+        if (incoming.length !== before) emitChange();
         if (res.invisibleChanged) {
             await syncHandle();
             if (!S.prefs.invisible) broadcastStatus();
@@ -748,7 +755,7 @@
         const inv = invites.get(req.h);
         if (!inv) return false;
         linkFin.set(req.h + "|" + req.peer, { pub: req.pub, s, nick: req.nick, peer: req.peer });
-        const d = await S.seal(inv.secret, "inv", req.h, { k: "lk-acc", pub: S.pub, nick: myNick(), n, m });
+        const d = await S.seal(inv.secret, "inv", req.h, { k: "lk-acc", pub: S.pub, nick: myNick(), n, m, c: inv.multi ? tagTry : undefined });
         return send({ type: "fr-relay", to: req.peer, d });
     }
 
@@ -910,6 +917,16 @@
         if (inv.kind === "link" && inv.role === "opener") {
             if (msg.k === "lk-acc") {
                 if (!S.isPub(msg.pub) || !S.isNonce(msg.n)) return;
+                /* By code: the key that answered must be the one the tag is
+                   made of. Anyone can sit on a tag's channel; nobody else's
+                   key gives the same nick#code. */
+                if (inv.via === "code" && !(await tagMatches(inv.tag, msg))) {
+                    invites.delete(h);
+                    emitChange();
+                    event("tag-not-found");
+                    ensureSocket();
+                    return;
+                }
                 const s = await S.deriveSecret(msg.pub, inv.n, msg.n);
                 if (!S.macEqual(msg.m, await S.mac(s, "acc"))) return;
                 const entry = await S.addFriend({ pub: msg.pub, s, nick: msg.nick });
@@ -957,11 +974,33 @@
        private as the tag; the friendship security code in the profile is what
        proves nobody sat in the middle. Invisible = not registered at all. */
     let handleH = null;
+    let tagTry = 0;           // which try of my key's code I hold (see friendCode)
+    let tagTryFor = null;     // "pub|nick" that tagTry belongs to
+    const TAG_TRY_KEY = "void:tag-try";
+
+    function loadTagTry(pub, nick) {
+        const id = pub + "|" + nick;
+        if (tagTryFor === id) return;
+        tagTryFor = id;
+        tagTry = 0;
+        try {
+            const v = JSON.parse(localStorage.getItem(TAG_TRY_KEY) || "null");
+            if (v && v.id === id && Number.isInteger(v.i) && v.i > 0 && v.i < S.TAG_TRIES) tagTry = v.i;
+        } catch (_) {}
+    }
+
+    function saveTagTry() {
+        try {
+            if (tagTry > 0) localStorage.setItem(TAG_TRY_KEY, JSON.stringify({ id: tagTryFor, i: tagTry }));
+            else localStorage.removeItem(TAG_TRY_KEY);
+        } catch (_) {}
+    }
 
     async function myTag() {
         await S.ready();
-        const code = await S.friendCode(S.pub);
         const nick = S.cleanTagNick(myNick());
+        loadTagTry(S.pub, nick);
+        const code = await S.friendCode(S.pub, tagTry);
         return { nick, code, tag: `${nick}#${code}`, display: `${nick}#${code}` };
     }
 
@@ -969,10 +1008,19 @@
         return { h: await S.sha256B64("tag-h|" + tag), secret: await S.sha256B64("tag-k|" + tag) };
     }
 
+    async function tagMatches(tag, msg) {
+        const c = msg.c === undefined ? 0 : msg.c;    // older clients send no try
+        const code = await S.friendCode(msg.pub, c);
+        return !!code && `${S.cleanTagNick(msg.nick)}#${code}` === tag;
+    }
+
     let handleBusy = false;
+    let handleAgain = false;
     async function syncHandle() {
-        if (handleBusy || !S.pub) return;
+        if (!S.pub) return;
+        if (handleBusy) { handleAgain = true; return; }
         handleBusy = true;
+        handleAgain = false;
         try {
             const want = S.prefs.invisible ? null : await myTag();
             const keys = want ? await tagKeys(want.tag) : null;
@@ -983,14 +1031,32 @@
             }
             if (keys && !handleH) {
                 handleH = keys.h;
-                invites.set(keys.h, { kind: "link", role: "owner", multi: true, secret: keys.secret, exp: Infinity });
+                const k = await S.sha256B64("tag-o|" + S.pub);
+                invites.set(keys.h, { kind: "link", role: "owner", multi: true, secret: keys.secret, k, exp: Infinity });
                 ensureSocket();
-                send({ type: "fr-invite-open", h: keys.h, multi: true });
+                send({ type: "fr-invite-open", h: keys.h, multi: true, k });
             }
             ensureSocket();
         } finally {
             handleBusy = false;
         }
+        if (handleAgain) await syncHandle();
+    }
+
+    /* Someone else's key holds this nick#code: move to my key's next code. */
+    async function onHandleTaken(h) {
+        if (!h || h !== handleH) return;
+        invites.delete(h);
+        handleH = null;
+        if (tagTry + 1 >= S.TAG_TRIES) {
+            console.warn("[friends] every code for this nick is taken");
+            emitChange();
+            return;
+        }
+        tagTry++;
+        saveTagTry();
+        await syncHandle();
+        emitChange();
     }
 
     async function useTag(raw) {
@@ -1162,7 +1228,7 @@
         unlinkDevice,
         myTag,
         useTag,
-        friendCode: (pub) => S.friendCode(pub),
+        friendCode: (pub) => S.friendCode(pub),   // try 0: a friend's own try isn't stored
         pairIcons: async (pub) => { const f = S.find(pub); return f ? S.pairIcons(f.s) : null; },
     };
 })();

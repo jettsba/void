@@ -194,10 +194,12 @@ function initChat() {
         if (e.key !== "Escape") return;
         if (ctxMenuEl)     { closeContextMenu(); return; }
         if (lightboxState) { closeLightbox(); return; }
+        if (replyDraft)    { cancelReply(); return; }
         if (chatOpen)      { setChatOpen(false); }
     });
 
     chatMessagesEl.addEventListener("scroll", refreshChatJumpButton);
+    bindRowLikes();
 
     /* Делегированный клик по ссылке / кнопке скачивания файла. После добавления
        контекстного меню (v0.14.0) голый <a> перестал работать в desktop-webview:
@@ -310,6 +312,7 @@ function resetChatOnLeave() {
 
     chatInputEl.value = "";
     autoResizeInput();
+    cancelReply();
 
     /* M10: сначала revoke, потом стираем DOM. Иначе между двумя строками
        порядок «GC уже забрал blob» не гарантирован, и img.src=blob:... может
@@ -455,8 +458,11 @@ function sendChatFromInput() {
 
     if (!text && !hasAttachments) return;
 
+    /* the reply goes with the text, or with the first file if there's none */
+    let reply = takeReply();
     if (text) {
-        sendChatText(text);
+        sendChatText(text, reply);
+        reply = null;
         chatInputEl.value = "";
         autoResizeInput();
     }
@@ -470,7 +476,8 @@ function sendChatFromInput() {
         (async () => {
             for (const item of queue) {
                 try {
-                    await sendChatAttachment(item.file, item.kind);
+                    await sendChatAttachment(item.file, item.kind, reply);
+                    reply = null;
                 } catch (err) {
                     log.warn("chat", "send attachment failed", { err: err?.message || String(err) });
                     showChatToast(_ct("chat.send.failed"));
@@ -481,7 +488,7 @@ function sendChatFromInput() {
     }
 }
 
-function sendChatText(text) {
+function sendChatText(text, reply = null) {
     const msg = {
         type: "msg",
         kind: "text",
@@ -491,6 +498,7 @@ function sendChatText(text) {
         nick: getSelfNick(),
         text
     };
+    if (reply) msg.reply = reply;
     appendMessage(msg, true);
     const json = JSON.stringify(msg);
     chatChannels.forEach((channel, uid) => {
@@ -502,7 +510,7 @@ function sendChatText(text) {
     });
 }
 
-async function sendChatAttachment(file, kind) {
+async function sendChatAttachment(file, kind, reply = null) {
     let payloadBytes;
     let displayName = file.name || (kind === "image" ? "image" : "file");
     let displayMime = file.type || "application/octet-stream";
@@ -538,6 +546,7 @@ async function sendChatAttachment(file, kind) {
         size: payloadBytes.byteLength,
         totalChunks
     };
+    if (reply) meta.reply = reply;
 
     // Локально показываем сразу. Если в комнате никого — сразу ready.
     const localBlob = new Blob([payloadBytes], { type: displayMime });
@@ -778,6 +787,7 @@ function handleIncoming(data, userId) {
         }
 
         if (json.kind !== "text" && json.kind !== "attachment") return;
+        if ("reply" in json) { const r = cleanReply(json.reply); if (r) json.reply = r; else delete json.reply; }
 
         /* msgId: непустая строка разумной длины и ещё никем не занятая — ни
            нашим сообщением, ни чужим, ни прошлым этого же собеседника. */
@@ -954,6 +964,8 @@ function appendMessage(msg, isSelf, attachState = null) {
     head.appendChild(nick);
     head.appendChild(time);
     wrap.appendChild(head);
+
+    if (msg.reply) wrap.appendChild(renderReplyQuote(msg.reply));
 
     const body = document.createElement("div");
     body.className = "chat-msg-body";
@@ -1397,6 +1409,17 @@ const ICON_COPY =
     '<rect x="9" y="9" width="11" height="11" rx="1.4"/>' +
     '<path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15"/>' +
     '</svg>';
+/* «copy selection»: the copy squares with a dot in the front one */
+const ICON_COPY_SEL =
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="9" y="9" width="11" height="11" rx="1.4"/>' +
+    '<path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15"/>' +
+    '<circle cx="14.5" cy="14.5" r="1.6" style="fill:currentColor;stroke:none"/>' +
+    '</svg>';
+const ICON_REPLY =
+    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>' +
+    '</svg>';
 const ICON_SAVE =
     '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 19.5h14"/>' +
@@ -1414,13 +1437,16 @@ const ICON_OPEN =
 
 /* Биндим жесты на каждое сообщение. Pointer Events унифицируют мышь/тач. */
 function attachLikeGestures(wrap, msgId) {
-    /* Двойной клик — мгновенный toggle. Игнорируем, если попали по
-       интерактивному элементу (ссылка, картинка, скачать) — у них своё.
-       После toggle снимаем системное выделение слова: dblclick по
-       умолчанию выделяет слово/чип, и preventDefault не везде это
-       подавляет — снимаем явно через Selection API. */
+    /* Desktop, the way Discord/Telegram behave: a double click ON the words
+       selects a word (people do it on reflex to copy something), a double
+       click on the rest of the bubble (padding, nick, time, empty space next
+       to a short line) is the quick like. Touch has no text selection in the
+       chat (css/chat.css), so there a double tap anywhere is the like —
+       detected by hand below, iOS Safari never fires dblclick on text. */
+    let lastPointer = "mouse";
     wrap.addEventListener("dblclick", (e) => {
-        if (isInteractiveTarget(e.target)) return;
+        if (lastPointer === "touch") return;              // bindRowLikes handles touch
+        if (isInteractiveTarget(e.target) || isOverText(e.clientX, e.clientY, wrap)) return;
         e.preventDefault();
         /* Дабл-клик = быстрый лайк (при активном дизлайке — переключит на лайк). */
         setOwnReaction(msgId, "like");
@@ -1430,18 +1456,22 @@ function attachLikeGestures(wrap, msgId) {
         } catch (_) {}
     });
 
-    /* Подавляем mousedown-выделение при втором клике дабл-кликовой пары:
-       первый pointerdown уже поставил каретку; на втором (detail===2) браузер
-       начинает выделять слово ДО того, как сработает наш dblclick.
-       preventDefault на mousedown отменяет это, не ломая обычное drag-select. */
+    /* Off the text the second press of a double click would start a
+       selection (a blank line or the whole nick) — cancel it there only;
+       on the text the native word selection is exactly what we want. */
     wrap.addEventListener("mousedown", (e) => {
-        if (e.detail >= 2 && !isInteractiveTarget(e.target)) e.preventDefault();
+        if (e.detail >= 2 && !isInteractiveTarget(e.target)
+            && !isOverText(e.clientX, e.clientY, wrap)) e.preventDefault();
     });
+
+    wrap.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; });
 
     /* ПКМ — открываем контекстное меню вместо системного. */
     wrap.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        openContextMenu(buildContextMenuItems(e.target, wrap, msgId), e.clientX, e.clientY);
+        /* On the mac a right click selects the word under the cursor first —
+           so right-click a word and «copy selection» copies just it. */
+        openContextMenu(buildContextMenuItems(e.target, wrap, msgId, selectedTextIn(wrap)), e.clientX, e.clientY);
     });
 
     /* Long-press (тач и мышь) — то же меню. Фильтр цели — НЕ isInteractiveTarget:
@@ -1479,9 +1509,195 @@ function attachLikeGestures(wrap, msgId) {
     });
 }
 
+/* A message's row is the whole width of the list, as in Telegram on phones:
+   a double tap (touch) or double click (mouse) on the empty space left or
+   right of a bubble likes that bubble. Bound once on the list; touch double
+   taps on the bubbles themselves are handled here too (one detector). */
+function msgAtY(y) {
+    for (const m of chatMessagesEl.children) {
+        if (!m.classList.contains("chat-msg")) continue;
+        const r = m.getBoundingClientRect();
+        if (y >= r.top && y <= r.bottom) return m;
+    }
+    return null;
+}
+function bindRowLikes() {
+    let lastTap = null, downAt = 0;
+    chatMessagesEl.addEventListener("pointerdown", (e) => { downAt = e.timeStamp; });
+    chatMessagesEl.addEventListener("pointerup", (e) => {
+        if (e.pointerType !== "touch" || isInteractiveTarget(e.target)) return;
+        const now = e.timeStamp;
+        if (now - downAt > 300) { lastTap = null; return; }   // a hold, not a tap
+        const wrap = e.target.closest?.(".chat-msg") || msgAtY(e.clientY);
+        if (wrap && lastTap && lastTap.wrap === wrap && now - lastTap.at < 320 &&
+            Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24) {
+            lastTap = null;
+            setOwnReaction(wrap.dataset.msgId, "like");
+            return;
+        }
+        lastTap = { at: now, x: e.clientX, y: e.clientY, wrap };
+    });
+    /* mouse: on a bubble its own dblclick decides (text vs empty); here only
+       the side space */
+    chatMessagesEl.addEventListener("mousedown", (e) => {
+        if (e.detail >= 2 && !e.target.closest?.(".chat-msg") && msgAtY(e.clientY)) e.preventDefault();
+    });
+    chatMessagesEl.addEventListener("dblclick", (e) => {
+        if (e.target.closest?.(".chat-msg")) return;
+        const wrap = msgAtY(e.clientY);
+        if (wrap) setOwnReaction(wrap.dataset.msgId, "like");
+    });
+}
+
+/* ========= replies =========
+   The reply rides on the message itself: reply = {id, from, kind, text} —
+   a snapshot of the quoted message (one line of text, or the file name),
+   so it reads even for someone who joined after it or lost it to the
+   history cap. When the original is still here, its owner and text are
+   taken from it, not from the snapshot (the sender can't put words in
+   anyone's mouth for messages we have). Old clients ignore the field. */
+const REPLY_TEXT_MAX = 160;
+let replyDraft = null;
+let chatReplyEl = null;
+
+function replySnapshot(msgId) {
+    const wrap = chatMessagesEl.querySelector(`.chat-msg[data-msg-id="${cssEscape(msgId)}"]`);
+    if (!wrap) return null;
+    const img = wrap.querySelector(".chat-attach-image");
+    const file = wrap.querySelector(".chat-attach");
+    let kind = "text", text;
+    if (img) { kind = "image"; text = ""; }
+    else if (file) { kind = "file"; text = wrap.querySelector(".chat-attach-file-name")?.textContent || ""; }
+    else text = wrap.querySelector(".chat-msg-body")?.textContent || "";
+    return { id: msgId, from: msgOwners.get(msgId) || "", kind,
+        text: text.replace(/\s+/g, " ").trim().slice(0, REPLY_TEXT_MAX) };
+}
+
+function cleanReply(r) {
+    if (!r || typeof r !== "object") return null;
+    if (typeof r.id !== "string" || !r.id || r.id.length > LIKE_TARGET_MAX_LEN) return null;
+    const kind = r.kind === "image" || r.kind === "file" ? r.kind : "text";
+    return { id: r.id, kind,
+        from: typeof r.from === "string" ? r.from.slice(0, 64) : "",
+        text: typeof r.text === "string" ? r.text.replace(/\s+/g, " ").trim().slice(0, REPLY_TEXT_MAX) : "" };
+}
+
+/* Who and what a reply shows: the original if we have it, else the snapshot. */
+function replyView(r) {
+    const live = replySnapshot(r.id);
+    const v = live || r;
+    const owner = live ? live.from : r.from;
+    const who = owner && owner === getSelfId() ? _ct("chat.you") : chatAuthorName(owner).text;
+    const what = v.kind === "image" ? _ct("chat.reply.image") : (v.text || "…");
+    return { who, what, live: !!live };
+}
+
+function renderReplyQuote(r) {
+    const q = document.createElement("div");
+    q.className = "chat-msg-reply";
+    const v = replyView(r);
+    const who = document.createElement("span");
+    who.className = "chat-msg-reply-who";
+    who.textContent = v.who;
+    const what = document.createElement("span");
+    what.className = "chat-msg-reply-text";
+    what.textContent = v.what;
+    q.append(who, what);
+    q.addEventListener("click", (e) => { e.stopPropagation(); jumpToMessage(r.id); });
+    return q;
+}
+
+function jumpToMessage(msgId) {
+    const el = chatMessagesEl.querySelector(`.chat-msg[data-msg-id="${cssEscape(msgId)}"]`);
+    if (!el) { showChatToast(_ct("chat.reply.gone")); return; }
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.remove("is-flash");
+    void el.offsetWidth;
+    el.classList.add("is-flash");
+    setTimeout(() => el.classList.remove("is-flash"), 1400);
+}
+
+function startReply(msgId) {
+    const snap = replySnapshot(msgId);
+    if (!snap) return;
+    replyDraft = snap;
+    if (!chatReplyEl) {
+        chatReplyEl = document.createElement("div");
+        chatReplyEl.className = "chat-reply-bar";
+        chatReplyEl.innerHTML =
+            '<span class="chat-reply-bar-icon">' + ICON_REPLY + '</span>' +
+            '<div class="chat-reply-bar-quote"><span class="chat-msg-reply-who"></span>' +
+            '<span class="chat-msg-reply-text"></span></div>' +
+            '<button type="button" class="chat-reply-bar-close">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+        chatReplyEl.querySelector(".chat-reply-bar-quote").addEventListener("click", () => jumpToMessage(replyDraft?.id));
+        chatReplyEl.querySelector(".chat-reply-bar-close").addEventListener("click", cancelReply);
+        chatInputEl.closest(".chat-input-row").before(chatReplyEl);
+    }
+    const v = replyView(snap);
+    chatReplyEl.querySelector(".chat-msg-reply-who").textContent = v.who;
+    chatReplyEl.querySelector(".chat-msg-reply-text").textContent = v.what;
+    chatReplyEl.querySelector(".chat-reply-bar-close").setAttribute("aria-label", _ct("chat.reply.cancel"));
+    chatReplyEl.hidden = false;
+    chatInputEl.focus();
+}
+
+function cancelReply() {
+    replyDraft = null;
+    if (chatReplyEl) chatReplyEl.hidden = true;
+}
+
+/* The draft goes out with the next message and is cleared. */
+function takeReply() {
+    const r = replyDraft;
+    cancelReply();
+    return r;
+}
+
+/* Text the user selected inside this message, "" if none. */
+function selectedTextIn(wrap) {
+    try {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return "";
+        const body = wrap.querySelector(".chat-msg-body");
+        if (!body || !sel.getRangeAt(0).intersectsNode(body)) return "";
+        /* a drag that ran past the message: keep only this message's part */
+        const r = sel.getRangeAt(0).cloneRange();
+        const b = document.createRange();
+        b.selectNodeContents(body);
+        if (r.compareBoundaryPoints(Range.START_TO_START, b) < 0) r.setStart(b.startContainer, b.startOffset);
+        if (r.compareBoundaryPoints(Range.END_TO_END, b) > 0) r.setEnd(b.endContainer, b.endOffset);
+        return r.toString().trim();
+    } catch (_) { return ""; }
+}
+
+/* Is (x, y) over a glyph of the message text — not just inside its box
+   (a short line leaves the rest of the bubble empty)? */
+function isOverText(x, y, wrap) {
+    const body = wrap.querySelector(".chat-msg-body");
+    if (!body) return false;
+    let node = null, off = 0;
+    if (document.caretPositionFromPoint) {
+        const p = document.caretPositionFromPoint(x, y);
+        if (p) { node = p.offsetNode; off = p.offset; }
+    } else if (document.caretRangeFromPoint) {
+        const r = document.caretRangeFromPoint(x, y);
+        if (r) { node = r.startContainer; off = r.startOffset; }
+    }
+    if (!node || node.nodeType !== 3 || !body.contains(node)) return false;
+    const r = document.createRange();
+    for (const i of [off - 1, off]) {            // the glyph on either side of the caret
+        if (i < 0 || i >= node.length) continue;
+        r.setStart(node, i); r.setEnd(node, i + 1);
+        for (const b of r.getClientRects())
+            if (x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 1 && y <= b.bottom + 1) return true;
+    }
+    return false;
+}
+
 function isInteractiveTarget(node) {
     return !!(node && node.closest &&
-        node.closest("a, button, input, textarea, .chat-attach-image"));
+        node.closest("a, button, input, textarea, .chat-attach-image, .chat-msg-reply"));
 }
 
 /* Уже сами являются пунктом действия (кнопка лайка, скачивание файла) или
@@ -1504,8 +1720,19 @@ function armGhostClickSuppression(wrap) {
 
 /* ========= Контекстное меню ========= */
 
-function buildContextMenuItems(targetEl, wrap, msgId) {
+function buildContextMenuItems(targetEl, wrap, msgId, selText = "") {
+    /* reply | copy group (a selection first, as in Discord/Telegram) | likes */
+    const head = [];
+    if (msgId && wrap && wrap.isConnected) {
+        head.push({ icon: ICON_REPLY, label: _ct("chat.reply"), onClick: () => { startReply(msgId); return true; } });
+    }
     const items = [];
+    if (selText) {
+        items.push({
+            icon: ICON_COPY_SEL, label: _ct("chat.copy-selection"), flashCopied: true,
+            onClick: () => copyText(selText)
+        });
+    }
     const link = targetEl.closest?.(".chat-msg-link");
     /* .chat-attach — ОБЩИЙ контейнер и для картинки, и для файла (иконка+имя+
        размер+↓). Ищем от wrap (всё сообщение), а не от targetEl (closest) —
@@ -1542,15 +1769,18 @@ function buildContextMenuItems(targetEl, wrap, msgId) {
         });
     } else if (!attach) {
         items.push({
-            icon: ICON_COPY, label: _ct("chat.copy"), flashCopied: true,
+            icon: ICON_COPY, label: _ct(selText ? "chat.copy-all" : "chat.copy"), flashCopied: true,
             onClick: () => copyText(wrap.querySelector(".chat-msg-body")?.textContent || "")
         });
     }
     /* else: attach есть, но ни картинка, ни файл ещё не готовы (в процессе
        передачи) — copy/save не показываем, только лайк ниже. */
 
+    if (head.length && items.length) head.push({ divider: true });
+    items.unshift(...head);
+
     if (msgId) {
-        items.push({ divider: true });
+        if (items.length) items.push({ divider: true });
         const reactions = messageReactions.get(msgId);
         const mine = reactions && reactions.get(getSelfId());
         if (mine === "like") {

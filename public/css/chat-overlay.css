@@ -61,7 +61,7 @@
 .chat-lightbox.is-visible {
     opacity: 1;
     pointer-events: auto;
-    background: rgba(12, 12, 14, 0.42);
+    background: rgba(8, 8, 10, 0.72);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }

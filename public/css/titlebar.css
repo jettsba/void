@@ -149,6 +149,13 @@ html.desktop.mac.mac-fullscreen .void-titlebar {
     display: none;
 }
 
+/* Windowed, the 28px strip pushes the whole stage 14px down; in fullscreen
+   the strip goes and the ripple and panel jumped up with it, off the
+   composition people know from the window. The stage keeps that strip. */
+html.desktop.mac.mac-fullscreen .stage {
+    padding-top: 28px;
+}
+
 /* Maximize ↔ Restore: переключение иконки по is-maximized классу. */
 html.desktop .void-titlebar-max .void-titlebar-icon-restore { display: none; }
 html.desktop .void-titlebar-max.is-maximized .void-titlebar-icon-max { display: none; }

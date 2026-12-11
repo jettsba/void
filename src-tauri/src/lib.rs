@@ -2050,7 +2050,7 @@ async fn manual_update_check(app: AppHandle) {
         }
         UpdateCheck::Failed => {
             let text = if ru {
-                "Не удалось проверить обновления. Проверьте интернет и попробуйте ещё раз."
+                "Не удалось проверить обновления. Проверьте интернет и попробуйте еще раз."
             } else {
                 "Couldn't check for updates. Check your connection and try again."
             };

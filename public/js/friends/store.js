@@ -318,15 +318,28 @@
     /* ---------- friend code + friendship security code ---------- */
     /* Friend code: 4 digits from SHA-256(pub) — "nick#0198", like discord.
        Not unique on its own, only together with the nick; it changes with
-       the key (device transfer). */
+       the key (device transfer). The server binds each nick#code to the key
+       that claimed it first; when two keys land on the same tag, the later
+       one takes the next try (i = 1, 2, …) of the same key: another 4
+       digits, still checkable by whoever adds it (lk-acc carries i). */
+    const TAG_TRIES = 8;
     const codeCache = new Map();
-    async function friendCode(pub) {
-        if (!isPub(pub)) return null;
-        let c = codeCache.get(pub);
+    async function friendCode(pub, i = 0) {
+        if (!isPub(pub) || !Number.isInteger(i) || i < 0 || i >= TAG_TRIES) return null;
+        const key = pub + "|" + i;
+        let c = codeCache.get(key);
         if (!c) {
-            const h = new Uint8Array(await subtle.digest("SHA-256", unb64u(pub)));
+            const raw = unb64u(pub);
+            let src = raw;
+            if (i > 0) {
+                const pre = te.encode("code|" + i + "|");
+                src = new Uint8Array(pre.length + raw.length);
+                src.set(pre);
+                src.set(raw, pre.length);
+            }
+            const h = new Uint8Array(await subtle.digest("SHA-256", src));
             c = String(((h[0] << 16) | (h[1] << 8) | h[2]) % 10000).padStart(4, "0");
-            codeCache.set(pub, c);
+            codeCache.set(key, c);
         }
         return c;
     }
@@ -590,6 +603,7 @@
         open,
         sha256B64,
         friendCode,
+        TAG_TRIES,
         pairIcons,
         parseTag,
         cleanTagNick,

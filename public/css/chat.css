@@ -503,6 +503,18 @@ body.chat-open .app .chat-toggle {
     border-color: rgba(230, 230, 232, 0.3);
 }
 
+/* Touch: a long press opens our menu (with «копировать»), so the native
+   selection/callout must not start too — on iOS it fired right after our
+   menu opened and selected the menu item under the finger. */
+@media (pointer: coarse) {
+    .chat-msg,
+    .chat-ctx-menu {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
 /* ===== Контекстное меню сообщений (ПКМ / long-press) =====
    Dropdown-рецепт из VOID_STYLE_GUIDE.md §5: bg --bg-1, border --fg-4,
    item hover bg --bg-2. Пункты зависят от типа объекта (текст/картинка/
@@ -594,4 +606,102 @@ body.chat-open .app .chat-toggle {
     height: 1px;
     margin: 0.29rem 0.36rem;
     background: var(--fg-4);
+}
+
+/* ===== Replies (chat.js «replies») =====
+   Quote inside a bubble: a hairline on the left, who + one line of what.
+   The bar above the input is the same quote with a close cross. */
+.chat-msg-reply,
+.chat-reply-bar-quote {
+    display: flex;
+    flex-direction: column;
+    gap: 0.07rem;
+    min-width: 0;
+    padding: 0.07rem 0 0.07rem 0.57rem;
+    border-left: 2px solid var(--fg-4);
+    cursor: pointer;
+}
+
+.chat-msg-reply {
+    margin: 0.29rem 0 0.36rem;
+    transition: border-color var(--t-fast);
+}
+
+@media (hover: hover) {
+    .chat-msg-reply:hover { border-left-color: var(--fg-3); }
+}
+
+.chat-msg-reply-who,
+.chat-msg-reply-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-msg-reply-who {
+    color: var(--fg-2);
+    font-size: 0.71rem;
+}
+
+.chat-msg-reply-text {
+    color: var(--fg-3);
+    font-size: 0.79rem;
+}
+
+.chat-reply-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.57rem;
+    padding: 0.5rem 0.86rem;
+    border-top: 1px solid var(--fg-4);
+    background: rgba(0, 0, 0, 0.18);
+    animation: chat-msg-in var(--t-fast);
+}
+
+.chat-reply-bar[hidden] { display: none; }
+
+.chat-reply-bar-quote { flex: 1; }
+
+.chat-reply-bar-icon,
+.chat-reply-bar-close {
+    width: 1.14rem;
+    height: 1.14rem;
+    flex-shrink: 0;
+    color: var(--fg-3);
+}
+
+.chat-reply-bar-close {
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color var(--t-fast);
+}
+
+@media (hover: hover) {
+    .chat-reply-bar-close:hover { color: var(--fg); }
+}
+
+.chat-reply-bar svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* a jump to the quoted message lights its frame for a moment */
+.chat-msg.is-flash {
+    animation: chat-msg-flash 1.4s var(--ease, ease-out);
+}
+
+@keyframes chat-msg-flash {
+    0%, 30% { border-color: var(--fg-2); background: rgba(255, 255, 255, 0.07); }
+    100% { border-color: rgba(255, 255, 255, 0.06); background: rgba(255, 255, 255, 0.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-msg.is-flash { animation: none; border-color: var(--fg-2); }
 }

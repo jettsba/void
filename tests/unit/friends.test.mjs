@@ -45,7 +45,7 @@ test("offline on disconnect and on token removal; state fully dropped", () => {
     F.handleFriendDisconnect(a);
     assert.deepEqual(b.of("fr-offline").map(m => m.t), [tok("c"), tok("d")]);
     F.handleFriendDisconnect(b);
-    assert.deepEqual(F._friendsStats(), { tokens: 0, peers: 0, invites: 0 });
+    assert.deepEqual({ ...F._friendsStats(), tagOwners: 0 }, { tokens: 0, peers: 0, invites: 0, tagOwners: 0 });
 });
 
 test("presence validation: bad tokens / oversized lists rejected wholesale", () => {
@@ -128,4 +128,74 @@ test("invite check: reports open/closed without consuming or linking", () => {
     F.handleFriendInviteUse(asker, { h: hash("c"), d: "req" });
     assert.equal(asker.of("fr-invite-res")[0].ok, true);
     [owner, asker].forEach(F.handleFriendDisconnect);
+});
+
+/* ---------- friend-code handle bound to a key (tag squatting) ---------- */
+import { readFileSync } from "node:fs";
+
+test("tag handle: first key binds it, another key is turned away, even when the owner is offline", () => {
+    F._tagOwnersReset();
+    const owner = fakeWs(), squat = fakeWs(), adder = fakeWs();
+    F.handleFriendInviteOpen(owner, { h: hash("T"), multi: true, k: hash("K") });
+    F.handleFriendDisconnect(owner);                                  // owner goes offline
+    F.handleFriendInviteOpen(squat, { h: hash("T"), multi: true, k: hash("X") });
+    assert.deepEqual(squat.of("fr-invite-taken"), [{ type: "fr-invite-taken", h: hash("T") }]);
+    F.handleFriendInviteOpen(squat, { h: hash("T"), multi: true });   // no key = old client: also no
+    assert.equal(squat.of("fr-invite-taken").length, 2);
+    F.handleFriendInviteUse(adder, { h: hash("T"), d: "req" });
+    assert.equal(adder.of("fr-invite-res")[0].ok, false);
+    assert.equal(squat.of("fr-invite-hit").length, 0);
+    [squat, adder].forEach(F.handleFriendDisconnect);
+});
+
+test("tag handle: every device of the key holds it, a hit reaches all of them", () => {
+    F._tagOwnersReset();
+    const d1 = fakeWs(), d2 = fakeWs(), adder = fakeWs();
+    F.handleFriendInviteOpen(d1, { h: hash("D"), multi: true, k: hash("K") });
+    F.handleFriendInviteOpen(d2, { h: hash("D"), multi: true, k: hash("K") });
+    assert.equal(d2.of("fr-invite-taken").length, 0);
+    F.handleFriendInviteUse(adder, { h: hash("D"), d: "req" });
+    assert.equal(d1.of("fr-invite-hit").length, 1);
+    assert.equal(d2.of("fr-invite-hit").length, 1);
+    F.handleFriendRelay(d2, { to: peerOf(adder), d: "acc" });
+    assert.equal(adder.of("fr-msg")[0].d, "acc");
+    F.handleFriendDisconnect(d1);
+    F.handleFriendInviteUse(adder, { h: hash("D"), d: "again" });
+    assert.equal(d2.of("fr-invite-hit").length, 2);
+    [d2, adder].forEach(F.handleFriendDisconnect);
+    assert.equal(F._friendsStats().invites, 0);
+});
+
+test("tag handle: an old client sitting on an unbound handle yields to the key owner", () => {
+    F._tagOwnersReset();
+    const legacy = fakeWs(), owner = fakeWs(), adder = fakeWs();
+    F.handleFriendInviteOpen(legacy, { h: hash("L"), multi: true });
+    F.handleFriendInviteOpen(owner, { h: hash("L"), multi: true, k: hash("K") });
+    F.handleFriendInviteUse(adder, { h: hash("L"), d: "req" });
+    assert.equal(owner.of("fr-invite-hit").length, 1);
+    assert.equal(legacy.of("fr-invite-hit").length, 0);
+    assert.equal(legacy._fr.invites.size, 0);
+    [legacy, owner, adder].forEach(F.handleFriendDisconnect);
+});
+
+test("tag handle: new bindings are rate limited per socket", () => {
+    F._tagOwnersReset();
+    const ws = fakeWs();
+    const letters = "abcde";
+    for (const c of letters) {
+        F.handleFriendInviteOpen(ws, { h: hash(c), multi: true, k: hash("K") });
+        F.handleFriendInviteClose(ws, { h: hash(c) });
+    }
+    assert.equal(F._friendsStats().tagOwners, 3);
+    F.handleFriendDisconnect(ws);
+});
+
+test("tag handle: bindings are written to disk", () => {
+    F._tagOwnersReset();
+    const ws = fakeWs();
+    F.handleFriendInviteOpen(ws, { h: hash("P"), multi: true, k: hash("K") });
+    F._tagOwnersFlush();
+    const rows = JSON.parse(readFileSync(process.env.TAG_OWNERS_FILE, "utf8"));
+    assert.deepEqual(rows.map(r => r.slice(0, 2)), [[hash("P"), hash("K")]]);
+    F.handleFriendDisconnect(ws);
 });

@@ -47,6 +47,68 @@
     let lastScroll = { at: 0, el: null };
     const owed = [];            // { el, at } — browser clicks still to swallow
 
+    /* Field diagnostics: ?tapdebug=1 (once; ?tapdebug=0 turns it off) prints
+       every tap decision on screen, so a missed tap on a real phone shows
+       where it died. Off by default, costs nothing then. An installed PWA
+       has no address bar (and on iOS its own storage): 5 quick taps on the
+       «history» window title toggle it too (js/changelog.js → VoidTapDebug). */
+    let dbg = null;
+    try {
+        const q = new URLSearchParams(location.search).get("tapdebug");
+        if (q !== null) localStorage.setItem("void-tapdebug", q === "0" ? "" : "1");
+        if (localStorage.getItem("void-tapdebug")) dbg = [];
+    } catch (_) {}
+    const nm = (n) => !n ? "-" : n === document ? "doc" : n.id ? "#" + n.id :
+        (n.tagName || "?").toLowerCase() + (typeof n.className === "string" && n.className ? "." + n.className.split(" ")[0] : "");
+    /* The whole session is kept (up to 2000 lines), the last 14 are on
+       screen; «copy log» puts the journal on the clipboard to send over. */
+    function log(msg) {
+        if (!dbg) return;
+        dbg.push((performance.now() / 1000).toFixed(2) + " " + msg);
+        if (dbg.length > 2000) dbg.shift();
+        let box = document.getElementById("tapDebug");
+        if (!box) {
+            box = document.createElement("pre");
+            box.id = "tapDebug";
+            box.style.cssText = "position:fixed;left:4px;right:4px;top:env(safe-area-inset-top,0);z-index:99999;" +
+                "margin:0;padding:4px 6px;font:10px/1.3 monospace;color:#9f9;background:rgba(0,0,0,.8);" +
+                "pointer-events:none;white-space:pre-wrap;";
+            document.body.appendChild(box);
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.id = "tapDebugCopy";
+            copy.textContent = "copy log";
+            copy.setAttribute("data-native-tap", "");
+            copy.style.cssText = "position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);" +
+                "z-index:99999;padding:6px 10px;font:11px monospace;color:#9f9;background:#000;border:1px solid #9f9;";
+            copy.addEventListener("click", () => {
+                const text = navigator.userAgent + "\n" + dbg.join("\n");
+                navigator.clipboard?.writeText(text).then(
+                    () => { copy.textContent = "copied " + dbg.length; },
+                    () => { copy.textContent = "copy failed"; });
+            });
+            document.body.appendChild(copy);
+        }
+        box.textContent = dbg.slice(-14).join("\n");
+    }
+    window.VoidTapDebug = {
+        toggle() {
+            const on = !dbg;
+            try { localStorage.setItem("void-tapdebug", on ? "1" : ""); } catch (_) {}
+            if (on) { dbg = []; log("tap log on"); }
+            else { dbg = null; document.getElementById("tapDebug")?.remove(); document.getElementById("tapDebugCopy")?.remove(); }
+            return on;
+        }
+    };
+    {
+        /* what reaches the buttons, ours (untrusted) and the browser's; bound always, log() is a no-op while off */
+        document.addEventListener("click", (e) => {
+            const b = e.target instanceof Element && e.target.closest(TAP_SEL);
+            if (b) log("click " + nm(b) + (e.isTrusted ? " NATIVE" : " ours") + (e.defaultPrevented ? " (swallowed)" : ""));
+        }, false);
+        document.addEventListener("scroll", (e) => log("scroll " + nm(e.target)), { capture: true, passive: true });
+    }
+
     function targetFor(node) {
         const el = node instanceof Element ? node.closest(TAP_SEL) : null;
         if (!el || el.closest("[data-native-tap]")) return null;
@@ -74,15 +136,18 @@
         const i = e.target instanceof Node ? owed.findIndex(o => o.el.contains(e.target)) : -1;
         if (i < 0) return;
         owed.splice(i, 1);
+        log("click " + nm(e.target) + " NATIVE swallowed (owed)");
         e.preventDefault();
         e.stopImmediatePropagation();
     }, true);
 
     document.addEventListener("touchstart", (e) => {
         tap = null;
-        if (e.touches.length !== 1) return;
+        if (e.touches.length !== 1) { log("start: " + e.touches.length + " touches"); return; }
         const el = targetFor(e.target);
-        if (!el || scrolledUnder(el, e.timeStamp)) return;
+        if (!el) { if (dbg && !e.target.closest?.("[data-native-tap]")) log("start on " + nm(e.target) + " (no button)"); return; }
+        if (scrolledUnder(el, e.timeStamp)) { log("start " + nm(el) + ": VETO scroll " + nm(lastScroll.el)); return; }
+        log("start " + nm(el) + " on " + nm(e.target));
         const t = e.touches[0];
         tap = { el, x: t.clientX, y: t.clientY, at: e.timeStamp };
     }, { capture: true, passive: true });
@@ -90,25 +155,30 @@
     document.addEventListener("touchmove", (e) => {
         if (!tap) return;
         const t = e.touches[0];
-        if (!t || Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > SLOP) tap = null;
+        if (!t || Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > SLOP) { log("move: past slop"); tap = null; }
     }, { capture: true, passive: true });
 
-    document.addEventListener("touchcancel", () => { tap = null; }, { capture: true, passive: true });
+    document.addEventListener("touchcancel", () => { if (tap) log("touchcancel " + nm(tap.el)); tap = null; }, { capture: true, passive: true });
 
     document.addEventListener("touchend", (e) => {
         const cur = tap;
         tap = null;
-        if (!cur || e.touches.length) return;
+        if (!cur || e.touches.length) {
+            if (!cur && dbg && targetFor(e.target)) log("end " + nm(targetFor(e.target)) + ": no start");
+            return;
+        }
         const t = e.changedTouches[0];
-        if (!t || e.timeStamp - cur.at > MAX_MS) return;
-        if (Math.hypot(t.clientX - cur.x, t.clientY - cur.y) > SLOP) return;
-        if (!cur.el.isConnected) return;
+        const held = Math.round(e.timeStamp - cur.at);
+        if (!t || held > MAX_MS) { log("end " + nm(cur.el) + ": too long " + held + "ms"); return; }
+        if (Math.hypot(t.clientX - cur.x, t.clientY - cur.y) > SLOP) { log("end " + nm(cur.el) + ": moved"); return; }
+        if (!cur.el.isConnected) { log("end " + nm(cur.el) + ": detached"); return; }
         /* Lifted over the same button (not one that slid in under the finger). */
         const under = document.elementFromPoint(t.clientX, t.clientY);
-        if (!under || targetFor(under) !== cur.el) return;
+        if (!under || targetFor(under) !== cur.el) { log("end " + nm(cur.el) + ": under " + nm(under)); return; }
         /* Cancelled: no browser click follows. Uncancelable: one will. */
         if (e.cancelable) e.preventDefault();
         else owed.push({ el: cur.el, at: performance.now() });
+        log("end " + nm(cur.el) + " " + held + "ms " + (e.cancelable ? "cancelable" : "UNCANCELABLE owed=" + owed.length));
         cur.el.click();
     }, { capture: true, passive: false });
 })();
