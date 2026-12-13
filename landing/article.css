@@ -157,10 +157,9 @@
 
 /* figures (screenshots and diagrams) break out of the text rhythm the way
    an editorial layout does: own vertical air, centred, caption under it.
-   screenshots arrive pre-framed: transparent padding + shadow + rounded
-   corners baked into the png. negative margins eat that padding, so the
-   spacing around the visible window is the layout's own, not layout + png.
-   percentages in margins resolve against the figure width */
+   screenshots come from scripts/media.mjs with the frame baked in edge to
+   edge (2px corner + hairline, no padding, no shadow), so the image box is
+   the visible window and needs no compensation */
 .article-figure {
   margin: 28px 0 24px;
   text-align: center;
@@ -171,28 +170,12 @@
 }
 .article-figure img {
   display: block;
-  height: auto;
-  /* wide shots: padding 1.75% sides, 1.22% top, 2.28% bottom of the image
-     width; widen the image so the window edges sit on the text column */
-  width: 103.6%;
-  margin: -1.26% 0 -2.36% -1.8%;
-}
-.article-figure.is-mid img,
-.article-figure.is-narrow img {
   width: 100%;
-  margin-left: auto;
-  margin-right: auto;
+  height: auto;
+  margin: 0 auto;
 }
-.article-figure.is-mid img {
-  max-width: 600px;
-  margin-top: calc(-0.0281 * min(100%, 600px));
-  margin-bottom: calc(-0.0527 * min(100%, 600px));
-}
-.article-figure.is-narrow img {
-  max-width: 520px;
-  margin-top: calc(-0.0262 * min(100%, 520px));
-  margin-bottom: calc(-0.0492 * min(100%, 520px));
-}
+.article-figure.is-mid img { max-width: 600px; }
+.article-figure.is-narrow img { max-width: 520px; }
 .article-figure figcaption {
   position: relative;
   margin-top: 14px;

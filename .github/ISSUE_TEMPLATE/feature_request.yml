@@ -1,0 +1,20 @@
+name: idea
+description: suggest a feature or a change
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: what's the problem
+      description: the situation where void gets in your way or falls short
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: what would help
+      description: how you imagine it working
+  - type: markdown
+    attributes:
+      value: |
+        void won't add accounts, message history or anything that stores calls on a server. ideas that keep it that way have the best chance.

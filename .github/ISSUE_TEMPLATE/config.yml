@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: security vulnerability
+    url: https://github.com/jettsba/void/security/advisories/new
+    about: report it privately, please don't open a public issue
+  - name: question or quick chat
+    url: https://t.me/casheaterr
+    about: write to the developer on telegram

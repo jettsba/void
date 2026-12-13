@@ -1,0 +1,57 @@
+name: bug report
+description: something doesn't work in a call, the app or the site
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        thanks for reporting. security problems go to [SECURITY.md](https://github.com/jettsba/void/blob/main/SECURITY.md), not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: what happened
+      description: what you did, what you expected, what you got instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: how to reproduce
+      placeholder: |
+        1. create a room in ...
+        2. a friend joins from ...
+        3. ...
+  - type: dropdown
+    id: client
+    attributes:
+      label: where
+      multiple: true
+      options:
+        - web, desktop browser
+        - web, phone browser
+        - windows app
+        - macos app
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: version and system
+      description: void version (bottom of settings), browser, OS
+      placeholder: void 1.15.1, chrome 131, windows 11
+  - type: dropdown
+    id: network
+    attributes:
+      label: network
+      multiple: true
+      options:
+        - home wi-fi
+        - mobile data
+        - office or university network
+        - VPN or proxy
+        - not sure
+  - type: textarea
+    id: extra
+    attributes:
+      label: anything else
+      description: screenshots, console errors, how many people were in the room

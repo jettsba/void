@@ -1,189 +1,123 @@
 <div align="center">
 
-<img src="docs/og.png" alt="void — a voice chat that can't be wiretapped" width="880">
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/lockup-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/lockup-light.png">
+    <img src="docs/media/lockup-light.png" width="177" alt="void">
+  </picture>
+</h1>
 
-**voice chat without the extras — no accounts, no history, just direct connections.**
+<p>voice rooms that leave no trace.<br>no accounts, no history, nothing stored on the server.</p>
 
-<a href="README.md"><img alt="English" src="https://img.shields.io/badge/EN-english-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="docs/README.ru.md"><img alt="Русский" src="https://img.shields.io/badge/RU-русский-4d4d54?style=flat-square&labelColor=101012"></a>
+<p>
+  <a href="https://app.void-room.space"><img src="docs/media/pill-nav-web_en.png" width="192" alt="open in browser"></a>
+  <a href="#download"><img src="docs/media/pill-nav-download_en.png" width="132" alt="download"></a>
+  <a href="docs/ARCHITECTURE.md"><img src="docs/media/pill-nav-how_en.png" width="166" alt="how it works"></a>
+  <a href="https://void-room.space/en"><img src="docs/media/pill-nav-site_en.png" width="124" alt="website"></a>
+  <a href="docs/README.ru.md"><img src="docs/media/pill-lang-ru.png" width="124" alt="русский"></a>
+</p>
 
-<br>
-<br>
-
-<a href="https://void-room.space"><img alt="website" src="https://img.shields.io/badge/website-void--room.space-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="https://app.void-room.space"><img alt="launch web app" src="https://img.shields.io/badge/web_app-launch_↗-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="https://github.com/jettsba/void/releases/latest/download/void_installer.exe"><img alt="download for windows" src="https://img.shields.io/badge/windows-download_↓-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="https://github.com/jettsba/void/releases/latest/download/void.dmg"><img alt="download for macos" src="https://img.shields.io/badge/macos-download_↓-e6e6e8?style=flat-square&labelColor=101012"></a>
-
-<a href="https://github.com/jettsba/void/releases/latest"><img alt="latest release" src="https://img.shields.io/github/v/release/jettsba/void?style=flat-square&labelColor=101012&color=4d4d54&label=release"></a>
-<a href="https://github.com/jettsba/void/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/jettsba/void?style=flat-square&labelColor=101012&color=4d4d54"></a>
-<a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-AGPL--3.0-4d4d54?style=flat-square&labelColor=101012"></a>
+<img src="docs/media/room-chat_en.webp" width="100%" alt="a void room with five people and the chat open">
 
 </div>
 
----
-
-> when i started building void, i had just one goal — to make calling fast and effortless.
-> what i ended up with was a voice chat that physically can't be eavesdropped on
-> from the outside — and i only realized that much later. privacy was never the goal.
-> it's simply a side effect of stripping everything unnecessary out of the architecture.
-
 <br>
 
-create a room, share a short code, and start talking. when the last person leaves, the room **disappears**. conversations aren't stored anywhere — there's no database to store them in.
+void is a voice chat for small groups. open a room, send the link, talk. voice, video, chat and files travel straight between your devices over WebRTC. the server only introduces you to each other and never sees a single packet of the call.
 
-voice, chat, file sharing, and screen sharing all happen **directly** between participants. the server only introduces devices to each other. once they're connected, it has nothing left to do.
+when the last person leaves, the room is gone. there is no database for it to stay in.
 
-<div align="center">
-<br>
-<a href="https://app.void-room.space"><b>→ try now, nothing to install</b></a>
-<br>
-<br>
-<img src="docs/interface.png" alt="void room interface" width="880">
-</div>
+## highlights
 
----
+- **nothing to sign up for.** pick a nickname, share a five-character code. works in any modern browser, with native apps for windows and macos.
+- **direct and encrypted.** a full-mesh P2P call with DTLS-SRTP, up to 10 people. when a network blocks the direct path, a TURN relay forwards packets it can't decrypt.
+- **verifiable, not promised.** every room shows a five-symbol security code derived from everyone's keys. if all of you see the same symbols, nobody is in the middle, the server included.
+- **everything a call needs.** cameras, screen sharing up to 1080p60 with system audio, chat with replies, files up to 100 MB, on-device noise suppression (RNNoise).
+- **friends without accounts.** your identity is a key on your device. the server matches anonymous tokens to show who's online and never learns who is friends with whom.
+- **built to stay up.** perfect negotiation, automatic ICE restarts, a watchdog for peers that look connected but carry no audio, rooms that survive a server restart.
 
-## why it can't be wiretapped
+## gallery
 
-there's **no database**. not "we have one, but we promise not to look" — there's simply no database at all. rooms exist only as a regular `Map` in the server's memory: a room code and a list of who's inside. when the last person leaves, everything is gone.
-
-that's why there's nowhere to intercept a conversation from the server side — **it never exists there in the first place.** participants encrypt the media stream directly between their devices (DTLS-SRTP, with keys negotiated between browsers). even when a poor network forces traffic through a relay, it only forwards encrypted packets and has no way to decrypt them.
-
-and you don't have to take that on trust: every room shows a **security code** — five symbols derived from everyone's encryption keys. if everyone sees the same five, nobody is sitting in the middle of the call — not even the server. compare them out loud, not in the chat.
-
-<sub>"impossible to eavesdrop on" refers to <i>the connection between participants</i>, not to their devices. if an endpoint is compromised, no p2p architecture can protect it — the audio can be captured before encryption ever happens. cryptography secures the channel, not a compromised endpoint.</sub>
-
----
+<p align="center">
+  <img src="docs/media/gallery_en.webp" width="100%" alt="gallery: screen sharing, a room on a phone, two cameras, the friends panel">
+</p>
 
 ## how it works
 
-<div align="center">
+<p align="center">
+  <img src="docs/media/how-scheme_en.webp" width="79.5%" alt="a usual call goes through a server, a void call goes directly between people">
+</p>
 
-**the server introduces two peers — then drops out of the call**
+the server does signalling only: it passes a couple of kilobytes of connection setup (SDP and ICE candidates) from one browser to the other and steps aside. rooms live in a plain `Map` in memory, a code and a list of who's inside.
 
-<img src="docs/scheme.png" alt="architecture: server only does signalling" width="820">
+media goes peer to peer, so there's nothing on the server to record or hand over. the full picture, with the mesh math, the relay fallback and the honest limits, is in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
-</div>
+## security code
 
-its entire job is signalling: it takes a connection description (SDP) from one side, hands it
-to the other, and shuttles a handful of ICE candidates. a couple of kilobytes of setup text —
-then it's out of the loop. **it never sees a byte of your audio, messages, or files.**
+<img src="docs/media/security-code_en.webp" width="49.4%" align="left" alt="the security code dialog with five symbols">
 
-<table>
-<tr>
-<td width="50%" valign="top" align="center">
-<img src="docs/mesh.png" alt="full-mesh P2P" width="380">
-<br>
-<b>true mesh · everyone to everyone</b>
-<br>
-<sub>the server never mixes audio, so participants connect directly to one another — <code>N·(N−1)/2</code> connections in total. that's also why rooms are limited to <b>10 people</b>. supporting more would require an SFU in the middle, which puts the media stream back on a server.</sub>
-</td>
-<td width="50%" valign="top" align="center">
-<img src="docs/relay.png" alt="TURN relay fallback" width="380">
-<br>
-<b>relay · only when a direct path fails</b>
-<br>
-<sub>in symmetric / CG‑NAT (mobile carriers) about 1 in 3 pairs (~32%) can't connect directly and fall back to a
-TURN relay (coturn). it ferries the <b>still‑encrypted</b> packets — it can't decrypt them either. it sees only both sides' IP addresses and how long the session lasts, and only room participants can use it.</sub>
-</td>
-</tr>
-</table>
-</br>
-the shortest path is also the lowest latency: it sounds like the other person is next door,
-because the audio isn't looping through a datacenter in another country. And a VPN, if you
-need one to reach the site, only carries the page load and signalling — the call itself goes
-direct and never touches the tunnel.
+<br><br><br>
+a short code over WebRTC fingerprints is easy to fake: whoever sits in the middle picks a certificate that collides with five symbols in seconds.<br>
+void uses commit-reveal, the same idea as ZRTP, so nobody can choose their fingerprint after seeing the others. compare the symbols out loud, not in the chat.
 
----
+<br clear="left">
 
-## what's inside
+## download
 
-|                       |                                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **voice**             | full‑mesh WebRTC, direct P2P audio between everyone in the room, no server in the path                               |
-| **noise suppression** | RNNoise (ML model in WASM/AudioWorklet) strips fans, keyboards, background hum — client‑side, before it's even sent  |
-| **chat & files**      | over the data channel: text, files up to 100 MB, images up to 10 MB                                                  |
-| **security code**     | five symbols, the same for everyone in the room = nobody in the middle, not even the server (commit‑reveal, as in ZRTP) |
-| **closed rooms**      | everyone votes — and the room shuts to newcomers; the people inside get back in after a dropped connection or a server update |
-| **screen sharing**    | with real system audio, up to 1080p60                                                                                |
-| **resilient**         | perfect negotiation, automatic ICE‑restart, peer rebuild, a watchdog that catches "connected‑but‑dead" peers in ~5 s |
-| **native desktop**    | frameless titlebar, system tray with live in‑room status, global hotkeys, signed auto‑updates, `void://` deep links  |
-| **bilingual**         | English / Russian · **streamer mode** hides the room code so it never leaks on stream                                |
+<p align="center">
+  <a href="https://app.void-room.space"><img src="docs/media/btn-web_en.png" width="32.6%" alt="open in browser"></a>
+  <a href="https://github.com/jettsba/void/releases/latest/download/void_installer.exe"><img src="docs/media/btn-windows_en.png" width="32.6%" alt="download for windows"></a>
+  <a href="https://github.com/jettsba/void/releases/latest/download/void.dmg"><img src="docs/media/btn-macos_en.png" width="32.6%" alt="download for macos"></a>
+</p>
 
----
+the desktop app adds a tray icon with live room status, global hotkeys, `void://` links, a native screen-audio capture that leaves out other people's voices, and signed auto-updates.
 
 <details>
-<summary><b>the stack</b></summary>
-
+<summary>macos: the first launch is blocked</summary>
 <br>
 
-no React, no bundlers, no TypeScript toolchain. the entire frontend is
-**vanilla JavaScript**, loaded with `<script defer>` and served as‑is. The whole thing is meant
-to be **read** — a complete, production‑hardened WebRTC system you can actually follow end to end.
+the app isn't notarized by apple yet. open **system settings → privacy & security**, scroll down and click **open anyway**. you only do this once. or run:
 
-| layer           | tech                                                          |
-| --------------- | ------------------------------------------------------------- |
-| signalling      | Node.js 20 · Express · ws                                     |
-| media transport | WebRTC (perfect negotiation, DTLS‑SRTP)                       |
-| chat & files    | RTCDataChannel (binary chunked transfer)                      |
-| audio DSP       | Web Audio — RNNoise → high/low‑pass → compressor → noise gate |
-| frontend        | vanilla JS, no frameworks, no build step                      |
-| desktop         | Tauri 2 (Rust + WebView2)                                     |
-| relay           | coturn (TURN, HMAC short‑lived credentials)                   |
-| reverse proxy   | Caddy (automatic HTTPS)                                       |
-| deploy          | Docker + docker‑compose, CI on push                           |
+```bash
+xattr -dr com.apple.quarantine /Applications/Void.app
+```
 
 </details>
 
----
-
-## try it
-
-<table>
-<tr>
-<td valign="top">
-
-**web** — any modern browser, nothing to install
-
-**→ [app.void-room.space](https://app.void-room.space)**
-
-</td>
-<td valign="top">
-
-**desktop** — native: tray, global hotkeys, auto‑update
-
-**→ [windows](https://github.com/jettsba/void/releases/latest/download/void_installer.exe) · [macos](https://github.com/jettsba/void/releases/latest/download/void.dmg)**
-
-<sub>macos build isn't notarized yet — first launch: system settings → privacy & security → «open anyway»</sub>
-
-</td>
-</tr>
-</table>
-
----
-
-## for developers
+## run it yourself
 
 ```bash
 git clone https://github.com/jettsba/void.git
 cd void
 npm ci
-npm start          # → http://localhost:3000
+npm start          # http://localhost:3000
 ```
 
-self‑hosting, environment variables, the TURN setup are all in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
+<p>
+  <img src="docs/media/stack_en.png" width="100%" alt="stack: node.js 20, express, ws · vanilla js, WebRTC, Web Audio, RNNoise · tauri 2, rust · docker, caddy, coturn">
+  <a href="docs/ARCHITECTURE.md#code-map"><img src="docs/media/card-codemap_en.png" width="100%" alt="code map"></a>
+</p>
 
-bugs and ideas → open an [issue](https://github.com/jettsba/void/issues) or reach out on
-[Telegram](https://t.me/casheaterr).
+## more
 
----
+<p>
+  <a href="https://habr.com/ru/articles/1056888/"><img src="docs/media/card-article_en.png" width="100%" alt="how i accidentally built a voice chat that can't be wiretapped, on habr (in russian)"></a>
+  <a href="docs/ARCHITECTURE.md"><img src="docs/media/card-architecture_en.png" width="49.6%" alt="architecture"></a>
+  <a href="SECURITY.md"><img src="docs/media/card-security_en.png" width="49.6%" alt="security policy"></a>
+  <a href="CONTRIBUTING.md"><img src="docs/media/card-contributing_en.png" width="49.6%" alt="contributing"></a>
+  <a href="https://github.com/jettsba/void/releases"><img src="docs/media/card-releases_en.png" width="49.6%" alt="releases"></a>
+</p>
 
-<img src="docs/kdpv.png" alt="void — a voice chat that can't be wiretapped" width="880">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/divider-footer-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/divider-footer-light.png">
+    <img src="docs/media/divider-footer-light.png" width="100%" alt="">
+  </picture>
+</p>
 
-<div align="center">
-<sub><a href="docs/README.ru.md">switch to russian</a> ·<a href="https://t.me/casheaterr"> crafted by casheaterr</a></sub>
-<br>
-<sub><a href="LICENSE"><b>AGPL‑3.0</b></a><b> © 2026 void</b></sub>
-<br>
-</div>
+<p align="center">
+  <a href="https://t.me/casheaterr"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="LICENSE"><img src="docs/media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
+</p>

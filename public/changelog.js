@@ -27,6 +27,22 @@
 
 window.VoidChangelog = [
     {
+        version: "1.16.0",
+        date: "2026-12-13",
+        ru: [
+            "папку теперь можно перетащить в чат — она отправится архивом",
+            "у файлов в чате появились иконки по типу",
+            "обновлены картинки на страницах сайта",
+            "обновлена документация репозитория"
+        ],
+        en: [
+            "you can drag a folder into the window to send it as an archive",
+            "files in chat now have icons by type",
+            "updated the images on the website pages",
+            "the repository documentation has been updated"
+        ]
+    },
+    {
         version: "1.15.1",
         date: "2026-12-12",
         ru: [

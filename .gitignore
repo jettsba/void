@@ -32,3 +32,11 @@ rules
 tasks
 design_handoff
 .deployed-sha
+
+# local-only dev notes
+docs/DEVELOPMENT.md
+
+# raw screenshot sources for scripts/media.mjs (large, local only)
+media-src/
+.DS_Store
+lab/

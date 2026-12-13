@@ -35,9 +35,18 @@
 
 .chat-attach-file-ico {
     flex-shrink: 0;
+    display: inline-flex;
     color: var(--fg-2);
-    font-size: 1.14rem;
-    line-height: 1;
+}
+
+.chat-attach-file-ico svg {
+    width: 1.43rem;
+    height: 1.43rem;
+}
+
+.chat-pending-glyph svg {
+    width: 1.29rem;
+    height: 1.29rem;
 }
 
 .chat-attach-file-meta {
@@ -246,12 +255,26 @@
     flex-shrink: 0;
 }
 
+.chat-pending-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.04rem;
+    flex: 1;
+    min-width: 0;
+}
+
 .chat-pending-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    flex: 1;
-    min-width: 0;
+}
+
+.chat-pending-meta {
+    font-size: 0.64rem;
+    line-height: 1.2;
+    color: var(--fg-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .chat-pending-remove {

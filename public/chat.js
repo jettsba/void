@@ -305,6 +305,7 @@ function resetChatOnLeave() {
     clearUnreadBadge();
 
     chatPendingAttachments.forEach(p => {
+        p.abort?.abort();
         if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
     });
     chatPendingAttachments = [];
@@ -457,6 +458,11 @@ function sendChatFromInput() {
     const hasAttachments = chatPendingAttachments.length > 0;
 
     if (!text && !hasAttachments) return;
+    /* one batch: nothing leaves (text stays in the box) until the archive is ready */
+    if (chatPendingAttachments.some(p => p.packing)) {
+        showChatToast(_ct("chat.folder.wait"));
+        return;
+    }
 
     /* the reply goes with the text, or with the first file if there's none */
     let reply = takeReply();
@@ -1065,7 +1071,7 @@ function renderAttachment(msg, isSelf, attachState) {
 
         const ic = document.createElement("span");
         ic.className = "chat-attach-file-ico";
-        ic.textContent = "◫";
+        ic.innerHTML = window.VoidFileIcons?.svg(msg.name, msg.mime) || "";
 
         const meta = document.createElement("div");
         meta.className = "chat-attach-file-meta";
@@ -2046,6 +2052,7 @@ function removePendingAttachment(id) {
     const idx = chatPendingAttachments.findIndex(p => p.id === id);
     if (idx < 0) return;
     const [removed] = chatPendingAttachments.splice(idx, 1);
+    removed.abort?.abort();
     if (removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
     renderPendingAttachments();
 }
@@ -2073,14 +2080,21 @@ function renderPendingAttachments() {
         } else {
             const g = document.createElement("span");
             g.className = "chat-pending-glyph";
-            g.textContent = p.kind === "image" ? "◇" : "◫";
+            g.innerHTML = window.VoidFileIcons?.svg(p.file ? p.file.name : p.name, p.file?.type) || "";
             item.appendChild(g);
         }
 
+        const text = document.createElement("span");
+        text.className = "chat-pending-text";
         const name = document.createElement("span");
         name.className = "chat-pending-name";
-        name.textContent = p.file.name;
-        item.appendChild(name);
+        name.textContent = p.file ? p.file.name : p.name;
+        const meta = document.createElement("span");
+        meta.className = "chat-pending-meta";
+        text.append(name, meta);
+        item.appendChild(text);
+        item.dataset.id = p.id;
+        item.classList.toggle("is-packing", !!p.packing);
 
         const rm = document.createElement("button");
         rm.type = "button";
@@ -2091,7 +2105,20 @@ function renderPendingAttachments() {
         item.appendChild(rm);
 
         chatPendingEl.appendChild(item);
+        updatePendingProgress(p);
     }
+}
+
+/* Meta line under a pending chip: size when ready, «packing N%» while a
+   folder is being zipped. In place, no re-render per tick. */
+function updatePendingProgress(p) {
+    const el = chatPendingEl?.querySelector(`.chat-pending-item[data-id="${cssEscape(p.id)}"]`);
+    if (!el) return;
+    const meta = el.querySelector(".chat-pending-meta");
+    if (!p.packing) { if (meta) meta.textContent = formatSize(p.file.size); return; }
+    if (meta) meta.textContent = typeof p.progress === "number"
+        ? _ct("chat.folder.packing", { p: Math.floor(p.progress * 100) })
+        : _ct("chat.folder.scanning");
 }
 
 /* ========= PASTE & DRAG-AND-DROP ========= */
@@ -2155,12 +2182,76 @@ function setupGlobalDragAndDrop() {
 
         if (typeof isJoined !== "undefined" && !isJoined) return;
 
+        /* entries first: a dropped folder shows up in .files as an empty
+           pseudo-file, and the items are gone once this handler returns */
+        const entries = window.VoidFolderZip?.entriesOf(e.dataTransfer) || [];
         const files = Array.from(e.dataTransfer.files || []);
-        if (files.length === 0) return;
+        if (files.length === 0 && entries.length === 0) return;
 
         if (!chatOpen) setChatOpen(true);
-        for (const f of files) addPendingAttachment(f, autoKindForFile(f));
+        if (!entries.some(en => en.isDirectory)) {
+            for (const f of files) addPendingAttachment(f, autoKindForFile(f));
+            return;
+        }
+        addDroppedEntries(entries);
     });
+}
+
+/* Folders go as a .zip named after the folder (js/folder-zip.js); loose
+   files dropped along with them keep their order. A folder's chip shows up
+   at once with the packing progress on it, the way Telegram does; folders
+   pack one after another so two big ones don't sit in memory together. */
+async function addDroppedEntries(entries) {
+    const jobs = [];
+    for (const en of entries) {
+        if (en.isDirectory) { jobs.push(addPackingFolder(en)); continue; }
+        if (!en.isFile) continue;
+        try {
+            const f = await window.VoidFolderZip.fileOf(en);
+            addPendingAttachment(f, autoKindForFile(f));
+        } catch (err) {
+            log.warn("chat", "dropped file unreadable", { err: String(err?.message || err) });
+        }
+    }
+    for (const job of jobs) await job();
+}
+
+function addPackingFolder(en) {
+    const cap = CHAT_MAX_FILE_MB * 1024 * 1024;
+    const item = {
+        id: newMsgId(), kind: "file", file: null, previewUrl: null,
+        name: en.name + ".zip", packing: true, progress: null,
+        abort: new AbortController()
+    };
+    chatPendingAttachments.push(item);
+    renderPendingAttachments();
+
+    return async () => {
+        const drop = () => {
+            const i = chatPendingAttachments.indexOf(item);
+            if (i >= 0) { chatPendingAttachments.splice(i, 1); renderPendingAttachments(); }
+        };
+        try {
+            const zip = await window.VoidFolderZip.zipFolder(en, cap, {
+                signal: item.abort.signal,
+                onProgress: (f) => { item.progress = f; updatePendingProgress(item); }
+            });
+            if (!chatPendingAttachments.includes(item)) return;   // removed meanwhile
+            if (zip.size > cap) throw Object.assign(new Error("tooBig"), { code: "tooBig" });
+            item.file = zip;
+            item.packing = false;
+            renderPendingAttachments();
+        } catch (err) {
+            drop();
+            if (err?.code === "aborted") return;
+            if (err?.code === "tooBig") showChatToast(_ct("chat.file.tooBig", { mb: CHAT_MAX_FILE_MB }));
+            else if (err?.code === "empty") showChatToast(_ct("chat.folder.empty", { name: en.name }));
+            else {
+                log.warn("chat", "folder pack failed", { err: String(err?.message || err) });
+                showChatToast(_ct("chat.folder.failed", { name: en.name }));
+            }
+        }
+    };
 }
 
 /* ========= LIGHTBOX (FLIP-style enlarge) ========= */

@@ -1,199 +1,123 @@
 <div align="center">
 
-<img src="og.png" alt="void — голосовой чат, который невозможно прослушать" width="880">
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/lockup-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="media/lockup-light.png">
+    <img src="media/lockup-light.png" width="177" alt="void">
+  </picture>
+</h1>
 
-**голосовая связь без лишнего — без аккаунтов, без истории, напрямую.**
+<p>голосовые комнаты, после которых ничего не остается.<br>без аккаунтов, без истории, без данных на сервере.</p>
 
-<a href="../README.md"><img alt="English" src="https://img.shields.io/badge/EN-english-4d4d54?style=flat-square&labelColor=101012"></a>
-<a href="README.ru.md"><img alt="Русский" src="https://img.shields.io/badge/RU-русский-e6e6e8?style=flat-square&labelColor=101012"></a>
+<p>
+  <a href="https://app.void-room.space"><img src="media/pill-nav-web_ru.png" width="217" alt="открыть в браузере"></a>
+  <a href="#скачать"><img src="media/pill-nav-download_ru.png" width="124" alt="скачать"></a>
+  <a href="ARCHITECTURE.ru.md"><img src="media/pill-nav-how_ru.png" width="200" alt="как это устроено"></a>
+  <a href="https://void-room.space"><img src="media/pill-nav-site_ru.png" width="98" alt="сайт"></a>
+  <a href="../README.md"><img src="media/pill-lang-en.png" width="124" alt="english"></a>
+</p>
 
-<br>
-<br>
-
-<a href="https://void-room.space"><img alt="сайт" src="https://img.shields.io/badge/сайт-void--room.space-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="https://app.void-room.space"><img alt="веб-версия" src="https://img.shields.io/badge/веб-открыть_↗-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="https://github.com/jettsba/void/releases/latest/download/void_installer.exe"><img alt="windows" src="https://img.shields.io/badge/windows-скачать_↓-e6e6e8?style=flat-square&labelColor=101012"></a>
-<a href="https://github.com/jettsba/void/releases/latest/download/void.dmg"><img alt="macos" src="https://img.shields.io/badge/macos-скачать_↓-e6e6e8?style=flat-square&labelColor=101012"></a>
-
-<a href="https://github.com/jettsba/void/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/jettsba/void?style=flat-square&labelColor=101012&color=4d4d54&label=release"></a>
-<a href="https://github.com/jettsba/void/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/jettsba/void?style=flat-square&labelColor=101012&color=4d4d54"></a>
-<a href="../LICENSE"><img alt="license" src="https://img.shields.io/badge/license-AGPL--3.0-4d4d54?style=flat-square&labelColor=101012"></a>
+<img src="media/room-chat_ru.webp" width="100%" alt="комната void: пять человек и открытый чат">
 
 </div>
 
----
-
-> создавая void, я преследовал лишь одну возможность — созвониться быстро и без препятствий.
-> в результате получился голосовой чат, разговор в котором физически нельзя прослушать
-> со стороны — и понял я это уже сильно позже. приватность не была целью. это побочка того, что из схемы выброшено все лишнее.
-
 <br>
 
-открой комнату, поделись коротким кодом, говори — и в момент, когда выходит последний, комната
-**исчезает**. разговоры нигде не записываются — базы данных, куда их можно было бы записать, просто нет.
+void — голосовой чат для небольших компаний. открыл комнату, скинул ссылку, говоришь. голос, видео, чат и файлы идут напрямую между устройствами через WebRTC. сервер только знакомит участников и не видит ни одного пакета разговора.
 
-голос, чат, файлы и демонстрация экрана — все **напрямую**. сервер нужен лишь чтобы устройства нашли друг друга; после — он больше не участвует.
+когда выходит последний, комнаты больше нет. базы данных, где она могла бы остаться, просто не существует.
 
-<div align="center">
-<br>
-<a href="https://app.void-room.space"><b>→ попробовать в браузере</b></a>
-<br>
-<br>
-<img src="interface.png" alt="интерфейс комнаты void" width="880">
-</div>
+## главное
 
----
+- **никакой регистрации.** ник и код из пяти символов. работает в любом современном браузере, есть приложения для windows и macos.
+- **напрямую и зашифровано.** звонок по полному mesh, DTLS-SRTP, до 10 человек. если сеть не пускает напрямую, TURN-релей пересылает пакеты, которые сам расшифровать не может.
+- **проверяется, а не обещается.** в каждой комнате есть код безопасности из пяти символов, выведенный из ключей всех участников. одинаковый у всех значит, что посередине никого нет, включая сервер.
+- **все, что нужно для созвона.** камеры, демонстрация экрана до 1080p60 со звуком системы, чат с ответами, файлы до 100 МБ, шумоподавление на устройстве (RNNoise).
+- **друзья без аккаунтов.** твоя личность — ключ на устройстве. сервер сводит анонимные токены, чтобы показать, кто в сети, и не знает, кто с кем дружит.
+- **держит связь.** perfect negotiation, автоматический ICE restart, сторож для пиров, которые «подключены», но молчат, комнаты переживают перезапуск сервера.
 
-## почему это невозможно прослушать
+## галерея
 
-базы данных **нет**. не «есть, но мы туда правда не смотрим», а нет как явления. комнаты лежат в
-обычном `Map` в памяти процесса: код комнаты и список тех, кто в ней сидит. вышел последний → не осталось ровным счетом ничего.
-
-поэтому прослушать разговор со стороны попросту негде: **его нет на сервере.** собеседники шифруют
-поток напрямую (DTLS‑SRTP, ключи согласуются между браузерами). даже когда кривая сеть гонит разговор
-через relay — он пересылает уже зашифрованные пакеты и расшифровать их не может.
-
-и верить на слово не нужно: в каждой комнате есть **код безопасности** — пять символов, выведенных из
-ключей шифрования всех участников. совпали у всех — посередине никто не сидит, даже сервер. сверяйте
-вслух, а не в чате.
-
-<sub>«невозможно прослушать» относится к <i>пути между собеседниками</i>, а не к их устройствам.
-если эндпоинт заражен — никакой P2P не спасет: звук снимут там, где он звучит, еще до всякого шифрования.
-криптография защищает канал, а не дырявый эндпоинт.</sub>
-
----
+<p align="center">
+  <img src="media/gallery_ru.webp" width="100%" alt="галерея: демонстрация экрана, комната на телефоне, две камеры, панель друзей">
+</p>
 
 ## как это устроено
 
-<div align="center">
+<p align="center">
+  <img src="media/how-scheme_ru.webp" width="79.5%" alt="обычный звонок идет через сервер, звонок в void идет напрямую">
+</p>
 
-**сервер сводит двоих — и выпадает из звонка**
+сервер занимается только сигналингом: передает пару килобайт служебных данных (SDP и ICE-кандидаты) от одного браузера другому и выходит из игры. комнаты живут в обычном `Map` в памяти: код и список тех, кто внутри.
 
-<img src="scheme_ru.png" alt="архитектура: сервер занимается только сигналингом" width="820">
+медиа идет от пира к пиру, поэтому на сервере нечего записывать и некому отдавать. полная картина с математикой mesh, запасным путем через релей и честными ограничениями — в **[ARCHITECTURE.ru.md](ARCHITECTURE.ru.md)**.
 
-</div>
+## код безопасности
 
-вся его работа — сигналинг: принять от одной стороны описание соединения (SDP), передать другой,
-погонять между ними ICE‑кандидатов. Пара килобайт служебного текста — и он отпадает. **он не видит
-ни байта голоса, сообщений или файлов.**
+<img src="media/security-code_ru.webp" width="49.4%" align="left" alt="окно кода безопасности с пятью символами">
 
-<table>
-<tr>
-<td width="50%" valign="top" align="center">
-<img src="mesh_ru.png" alt="полный mesh P2P" width="380">
-<br>
-<b>настоящий mesh · каждый соединен с каждым</b>
-<br>
-<sub>сервер звук не микширует, поэтому участники соединяются друг с другом сами — <code>N·(N−1)/2</code>
-связей. отсюда и лимит участников: <b>до 10 человек</b>. больше — только через SFU в середине, а он снова
-начнет видеть поток.</sub>
-</td>
-<td width="50%" valign="top" align="center">
-<img src="relay_ru.png" alt="запасной путь через TURN" width="380">
-<br>
-<b>relay · только когда прямой путь невозможен</b>
-<br>
-<sub>на симметричном / CG‑NAT (мобильные операторы) примерно каждая третья пара (~32%) не соединяется напрямую и
-уходит на TURN‑релей (coturn). он перенаправляет <b>уже зашифрованные</b> пакеты — расшифровать их он не может.
-он видит только IP‑адреса обеих сторон и длительность сессии, и пользоваться им могут только участники комнаты.</sub>
-</td>
-</tr>
-</table>
-</br>
-кратчайший путь — это и есть минимальная задержка: слышно так, будто собеседник в соседнем доме, потому
-что голос не идет через дата‑центр в другой стране. А VPN, если он нужен, чтобы открыть сайт, несет
-только загрузку страницы и сигналинг — сам разговор все еще идет напрямую.
+<br><br>
+короткий код поверх отпечатков WebRTC легко подделать: тот, кто сидит посередине, за секунды подбирает сертификат под нужные пять символов.<br>
+в void работает commit-reveal, та же идея, что в ZRTP: никто не может выбрать свой отпечаток, уже увидев чужие. сверяйте символы голосом, а не в чате.
 
----
+<br clear="left">
 
-## что внутри
+## скачать
 
-|                         |                                                                                                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------- |
-| **голос**               | полный mesh WebRTC, прямой P2P‑звук между всеми в комнате, сервера в пути нет                      |
-| **шумоподавление**      | RNNoise (ML‑модель в WASM/AudioWorklet) режет кулер, клавиатуру, фон — на клиенте, еще до отправки |
-| **чат и файлы**         | по data‑каналу: текст, файлы до 100 МБ, изображения до 10 МБ                                       |
-| **код безопасности**    | пять символов, одинаковые у всех в комнате = посередине никого, даже сервера (commit‑reveal, как в ZRTP) |
-| **закрытые комнаты**    | голосуют все — и вход для новых закрыт; свои возвращаются после обрыва сети или обновления сервера |
-| **демонстрация экрана** | до 1080p60, с системным звуком                                                                     |
-| **стабильность**        | perfect negotiation, авто ICE‑restart, пересборка пира, watchdog ловит «подключён, но мёртв» за ~5 с |
-| **нативный десктоп**    | безрамочное окно, трей с живым статусом комнаты, глобальные хоткеи, подписанные авто‑обновления, deep‑link `void://` |
-| **два языка**           | русский / английский · **режим стримера** прячет код комнаты, чтобы он не утёк в эфир             |
+<p align="center">
+  <a href="https://app.void-room.space"><img src="media/btn-web_ru.png" width="32.6%" alt="открыть в браузере"></a>
+  <a href="https://github.com/jettsba/void/releases/latest/download/void_installer.exe"><img src="media/btn-windows_ru.png" width="32.6%" alt="скачать для windows"></a>
+  <a href="https://github.com/jettsba/void/releases/latest/download/void.dmg"><img src="media/btn-macos_ru.png" width="32.6%" alt="скачать для macos"></a>
+</p>
 
----
+в приложении есть иконка в трее со статусом комнаты, глобальные хоткеи, ссылки `void://`, нативный захват звука для демонстрации без голосов собеседников и подписанные автообновления.
 
 <details>
-<summary><b>стек</b></summary>
-
+<summary>macos: первый запуск блокируется</summary>
 <br>
 
-нет ни React, ни бандлеров, ни TypeScript‑тулчейна. весь фронтенд — **чистый
-JavaScript**, чтобы его можно
-было **прочитать**. полноценная WebRTC‑система, которую реально проследить от начала до конца.
+приложение пока не нотаризовано apple. открой **системные настройки → конфиденциальность и безопасность**, пролистай вниз и нажми **все равно открыть**. это нужно один раз. или в терминале:
 
-| слой            | технологии                                                       |
-| --------------- | ---------------------------------------------------------------- |
-| сигналинг       | Node.js 20 · Express · ws                                        |
-| транспорт медиа | WebRTC (perfect negotiation, DTLS‑SRTP)                          |
-| чат и файлы     | RTCDataChannel (бинарный chunked‑transfer)                       |
-| аудио‑DSP       | Web Audio — RNNoise → highpass/lowpass → компрессор → noise‑gate |
-| фронтенд        | vanilla JS                                                       |
-| десктоп         | Tauri 2 (Rust + WebView2)                                        |
-| relay           | coturn (TURN, короткоживущие HMAC‑credentials)                   |
-| reverse proxy   | Caddy (авто‑HTTPS)                                               |
-| деплой          | Docker + docker‑compose, CI на push                              |
+```bash
+xattr -dr com.apple.quarantine /Applications/Void.app
+```
 
 </details>
 
----
-
-## попробовать
-
-<table>
-<tr>
-<td valign="top">
-
-**веб** — запустится в любом современном браузере
-
-**→ [app.void-room.space](https://app.void-room.space)**
-
-</td>
-<td valign="top">
-
-**desktop приложение** — нативно: трей, глобальные хоткеи, автообновления
-
-**→ [windows](https://github.com/jettsba/void/releases/latest/download/void_installer.exe) · [macos](https://github.com/jettsba/void/releases/latest/download/void.dmg)**
-
-<sub>macos-сборка пока без нотаризации — при первом запуске: системные настройки → конфиденциальность и безопасность → «всё равно открыть»</sub>
-
-</td>
-</tr>
-</table>
-
----
-
-## разработчикам
+## запустить у себя
 
 ```bash
 git clone https://github.com/jettsba/void.git
 cd void
 npm ci
-npm start          # → http://localhost:3000
+npm start          # http://localhost:3000
 ```
 
-self‑hosting, переменные окружения, настройка TURN —
-все в **[DEVELOPMENT.md](DEVELOPMENT.md)**.
+<p>
+  <img src="media/stack_ru.png" width="100%" alt="стек: node.js 20, express, ws · vanilla js, WebRTC, Web Audio, RNNoise · tauri 2, rust · docker, caddy, coturn">
+  <a href="ARCHITECTURE.ru.md#карта-кода"><img src="media/card-codemap_ru.png" width="100%" alt="карта кода"></a>
+</p>
 
-баги и идеи → заводи [issue](https://github.com/jettsba/void/issues) или пиши в
-[Telegram](https://t.me/casheaterr).
+## еще
 
----
+<p>
+  <a href="https://habr.com/ru/articles/1056888/"><img src="media/card-article_ru.png" width="100%" alt="как я случайно создал голосовой чат, который невозможно прослушать, на хабре"></a>
+  <a href="ARCHITECTURE.ru.md"><img src="media/card-architecture_ru.png" width="49.6%" alt="архитектура"></a>
+  <a href="SECURITY.ru.md"><img src="media/card-security_ru.png" width="49.6%" alt="политика безопасности"></a>
+  <a href="CONTRIBUTING.ru.md"><img src="media/card-contributing_ru.png" width="49.6%" alt="как помочь проекту"></a>
+  <a href="https://github.com/jettsba/void/releases"><img src="media/card-releases_ru.png" width="49.6%" alt="релизы"></a>
+</p>
 
-<img src="kdpv.png" alt="void — голосовой чат, который невозможно прослушать" width="880">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/divider-footer-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="media/divider-footer-light.png">
+    <img src="media/divider-footer-light.png" width="100%" alt="">
+  </picture>
+</p>
 
-<div align="center">
-<sub><a href="../README.md">switch to english</a> ·<a href="https://t.me/casheaterr"> crafted by casheaterr</a></sub>
-<br>
-<sub><a href="../LICENSE"><b>AGPL‑3.0</b></a><b> © 2026 void</b></sub>
-<br>
-</div>
+<p align="center">
+  <a href="https://t.me/casheaterr"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="../LICENSE"><img src="media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
+</p>

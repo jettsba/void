@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.15.1";
+    const APP_VERSION = "1.16.0";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -168,6 +168,11 @@
             "chat.you": "ты",
             "chat.send.failed": "не удалось отправить файл",
             "chat.file.tooBig": "файл больше {mb} мб",
+            "chat.folder.scanning": "упаковка…",
+            "chat.folder.packing": "упаковка {p}%",
+            "chat.folder.wait": "дождись, пока архив упакуется",
+            "chat.folder.empty": "папка {name} пустая",
+            "chat.folder.failed": "не получилось упаковать папку {name}",
             "chat.download": "скачать",
             "chat.download.saved": "файл сохранен",
             "chat.unknown": "неизвестный",
@@ -568,6 +573,11 @@
             "chat.you": "you",
             "chat.send.failed": "failed to send file",
             "chat.file.tooBig": "file larger than {mb} mb",
+            "chat.folder.scanning": "packing…",
+            "chat.folder.packing": "packing {p}%",
+            "chat.folder.wait": "wait until the archive is packed",
+            "chat.folder.empty": "folder {name} is empty",
+            "chat.folder.failed": "could not pack folder {name}",
             "chat.download": "download",
             "chat.download.saved": "file saved",
             "chat.unknown": "unknown",

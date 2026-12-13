@@ -1,6 +1,13 @@
 {
   "name": "void-room",
-  "version": "1.15.1",
+  "version": "1.16.0",
+  "private": true,
+  "description": "peer-to-peer voice rooms with no accounts and no history",
+  "homepage": "https://void-room.space",
+  "repository": "github:jettsba/void",
+  "bugs": "https://github.com/jettsba/void/issues",
+  "license": "AGPL-3.0",
+  "author": "jettsba",
   "type": "module",
   "scripts": {
     "start": "node server.js",
