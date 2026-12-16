@@ -2299,11 +2299,116 @@
     text-transform: lowercase;
 }
 
+/* Карта — одна плитка-ссылка на tribute (стрелка ↗ = внешняя ссылка),
+   под ней «или» и адреса кошельков. */
+.support-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 0.57rem;
+    margin-top: 0.29rem;
+}
+
+.support-method {
+    display: flex;
+    align-items: center;
+    gap: 0.86rem;
+    width: 100%;
+    padding: 0.79rem 0.86rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 2px;
+    color: var(--fg-2);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+.support-method:focus-visible {
+    outline: none;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (hover: hover) {
+    .support-method:hover {
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.16);
+    }
+}
+
+.support-method:active { transform: scale(0.99); }
+
+.support-method svg {
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.support-method-icon {
+    width: 1.29rem;
+    height: 1.29rem;
+    stroke-width: 1.4;
+    color: var(--fg);
+}
+
+.support-method-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+}
+
+.support-method-title {
+    font-size: 0.89rem;
+    color: var(--fg);
+    text-transform: lowercase;
+    letter-spacing: var(--tracking-wide);
+    line-height: 1.2;
+}
+
+.support-method-sub {
+    font-size: 0.75rem;
+    color: var(--fg-3);
+    text-transform: lowercase;
+    line-height: 1.3;
+}
+
+.support-method-end {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 1.7;
+    color: var(--fg-3);
+}
+
+.support-or {
+    display: flex;
+    align-items: center;
+    gap: 0.86rem;
+    color: var(--fg-3);
+    font-size: 0.75rem;
+    text-transform: lowercase;
+    letter-spacing: var(--tracking-wide);
+}
+
+.support-or::before,
+.support-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
 .support-coins {
     display: flex;
     flex-direction: column;
     gap: 0.86rem;
-    margin-top: 0.29rem;
 }
 
 .support-coin {

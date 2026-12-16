@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.16.0";
+    const APP_VERSION = "1.16.1";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -461,6 +461,9 @@
             "support.coin.btc": "bitcoin",
             "support.coin.eth": "ethereum (erc-20)",
             "support.coin.usdt": "usdt (tron, trc-20)",
+            "support.method.bank": "банковская карта",
+            "support.method.bank.sub": "через tribute",
+            "support.or": "или",
 
             "settings.bug": "сообщить о проблеме",
             "settings.download": "скачать приложение",
@@ -866,6 +869,9 @@
             "support.coin.btc": "bitcoin",
             "support.coin.eth": "ethereum (erc-20)",
             "support.coin.usdt": "usdt (tron, trc-20)",
+            "support.method.bank": "bank card",
+            "support.method.bank.sub": "via tribute",
+            "support.or": "or",
 
             "settings.bug": "report a bug",
             "settings.download": "download the app",
@@ -1326,6 +1332,7 @@
     /* Адреса намеренно зашиты в код: они привязаны к одному автору,
        никакой динамики тут не нужно. Если кошельки сменятся — правка здесь
        (и заодно перегенерить картинки в public/static/qr/). */
+    const SUPPORT_BANK_URL = "https://web.tribute.tg/d/WyY";
     const SUPPORT_COINS = [
         { id: "btc",  labelKey: "support.coin.btc",  address: "bc1qqny8g5zy2a7eyzdj9dknl55gj6hdqh2kejcut3", qr: "static/qr/btc.png" },
         { id: "eth",  labelKey: "support.coin.eth",  address: "0x7DD7912D37bD498f2F920079d89D500C5aB970ca", qr: "static/qr/eth.png" },
@@ -2237,6 +2244,20 @@ ${audioDevicesHtml}
                         <h2 class="support-title" id="supportTitle" data-i18n="support.title">${t("support.title")}</h2>
                     </div>
                     <p class="support-body" data-i18n="support.body">${t("support.body")}</p>
+                    <div class="support-methods">
+                        <a class="support-method" id="supportBankBtn" href="${SUPPORT_BANK_URL}"
+                            target="_blank" rel="noopener noreferrer">
+                            <svg class="support-method-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>
+                            </svg>
+                            <span class="support-method-text">
+                                <span class="support-method-title" data-i18n="support.method.bank">${t("support.method.bank")}</span>
+                                <span class="support-method-sub" data-i18n="support.method.bank.sub">${t("support.method.bank.sub")}</span>
+                            </span>
+                            <svg class="support-method-end" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.5 8H16v6.5"/></svg>
+                        </a>
+                    </div>
+                    <div class="support-or" aria-hidden="true"><span data-i18n="support.or">${t("support.or")}</span></div>
                     <div class="support-coins">${coinsHtml}</div>
                 </div>
             </div>
@@ -2272,6 +2293,12 @@ ${audioDevicesHtml}
 
         supportModalEl.querySelector("#supportBackdrop").addEventListener("click", closeSupportModal);
         supportModalEl.querySelector("#supportClose").addEventListener("click", closeSupportModal);
+
+        supportModalEl.querySelector("#supportBankBtn").addEventListener("click", (e) => {
+            e.preventDefault();
+            if (typeof openExternalUrl === "function") openExternalUrl(SUPPORT_BANK_URL);
+            else window.open(SUPPORT_BANK_URL, "_blank", "noopener,noreferrer");
+        });
 
         supportModalEl.querySelectorAll(".support-coin-addr").forEach(btn => {
             btn.addEventListener("click", () => copySupportAddress(btn));

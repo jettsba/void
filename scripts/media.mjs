@@ -86,6 +86,8 @@ const ICON = {
   lang: line(`<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>`),
   back: line(`<path d="m15 18-6-6 6-6"/>`),
   user: line(`<circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>`),
+  // the app's support heart (settings → support), filled in its pink
+  heart: `<svg class="fl ht" viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-8.5C.7 9 2.6 5 6.2 5c2 0 3.4 1.1 4.3 2.4l1.5 2 1.5-2C14.4 6.1 15.8 5 17.8 5c3.6 0 5.5 4 3.7 7.5C19 16.65 12 21 12 21z"/></svg>`,
   doc: line(`<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/>`),
   windows: `<svg class="fl" viewBox="0 0 24 24" style="width:20px;height:20px;margin:0 2px"><path d="M0 3.4 9.8 2v9.4H0zM11 1.9 24 0v11.3H11zM0 12.6h9.8V22L0 20.6zM11 12.6h13V24l-13-1.9z"/></svg>`,
   macos: `<svg class="fl" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>`,
@@ -116,6 +118,7 @@ svg{flex:none}
 .c .s{font-size:11px;margin-top:4px}
 .pl{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 15px 0 13px;font-size:12.5px;letter-spacing:.08em;white-space:nowrap}
 .pl .ln{width:15px;height:15px;stroke-width:1.6}
+.pl .ht{width:15px;height:15px;fill:#e26b7a}
 .st{width:870px;padding:16px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .lab{font-size:10px;letter-spacing:.16em;color:#4d4d54;margin-bottom:9px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -127,7 +130,7 @@ svg{flex:none}
 const T = {
   en: {
     nav: [["app", "open in browser"], ["download", "download"], ["how", "how it works"], ["globe", "website"]],
-    lang: "русский", back: "back to readme",
+    lang: "русский", back: "back to readme", support: "support the developer",
     btn: { web: ["open in browser", "web"], windows: ["download for", "windows"], macos: ["download for", "macos"] },
     stack: [["server", ["node.js 20", "express", "ws"]], ["client", ["vanilla js", "WebRTC", "Web Audio", "RNNoise"]], ["desktop", ["tauri 2", "rust"]], ["infra", ["docker", "caddy", "coturn"]]],
     codemap: ["code map", "where everything lives in the repo"],
@@ -136,7 +139,7 @@ const T = {
   },
   ru: {
     nav: [["app", "открыть в браузере"], ["download", "скачать"], ["how", "как это устроено"], ["globe", "сайт"]],
-    lang: "english", back: "назад к readme",
+    lang: "english", back: "назад к readme", support: "поддержать разработчика",
     btn: { web: ["открыть в браузере", "веб"], windows: ["скачать для", "windows"], macos: ["скачать для", "macos"] },
     stack: [["сервер", ["node.js 20", "express", "ws"]], ["клиент", ["vanilla js", "WebRTC", "Web Audio", "RNNoise"]], ["desktop", ["tauri 2", "rust"]], ["инфра", ["docker", "caddy", "coturn"]]],
     codemap: ["карта кода", "где что лежит в репозитории"],
@@ -198,6 +201,7 @@ async function ui() {
     for (const [i, [icon, text]] of t.nav.entries()) await shot(pill(icon, text), `pill-nav-${NAV[i]}_${l}`);
     await shot(pill("lang", t.lang), `pill-lang-${l === "en" ? "ru" : "en"}`);
     await shot(pill("back", t.back), `pill-back_${l}`);
+    await shot(`<div class="box pl">${ICON.heart}${t.support}</div>`, `pill-support_${l}`);
     for (const [k, [s, big]] of Object.entries(t.btn))
       await shot(`<div class="box b" style="width:${CARD_THIRD}px">${ICON[k === "web" ? "globe" : k]}<div><div class="s">${s}</div><div class="t">${big}</div></div></div>`, `btn-${k}_${l}`);
     await shot(`<div class="box st">${t.stack.map(([lab, xs]) => `<div><div class="lab">${lab}</div><div class="chips">${xs.map((x) => `<span class="chip">${x}</span>`).join("")}</div></div>`).join("")}</div>`, `stack_${l}`);

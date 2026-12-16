@@ -15,6 +15,8 @@
   <a href="#скачать"><img src="media/pill-nav-download_ru.png" width="124" alt="скачать"></a>
   <a href="ARCHITECTURE.ru.md"><img src="media/pill-nav-how_ru.png" width="200" alt="как это устроено"></a>
   <a href="https://void-room.space"><img src="media/pill-nav-site_ru.png" width="98" alt="сайт"></a>
+  <br>
+  <a href="https://web.tribute.tg/d/WyY"><img src="media/pill-support_ru.png" width="260" alt="поддержать разработчика"></a>
   <a href="../README.md"><img src="media/pill-lang-en.png" width="124" alt="english"></a>
 </p>
 
