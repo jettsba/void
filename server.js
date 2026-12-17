@@ -92,6 +92,11 @@ function isAppHost(host) {
 app.use('/static/fonts',   express.static(path.join(__dirname, 'public/static/fonts')));
 app.use('/static/favicon', express.static(path.join(__dirname, 'public/static/favicon')));
 
+/* Админка — весь поддомен admin.* (lib/admin-stats.js). Ставим ДО языкового
+   роутера и express.static: иначе admin.* считался бы лендингом и `/` ушёл бы
+   туда. Шрифты/фавиконки выше нужны её странице входа. */
+mountAdminStats(app, express.urlencoded({ extended: false, limit: "16kb" }));
+
 /* ========= HOT-RELOAD СТАТИКИ =========
  * `public/`, `landing/` и `package.json` примонтированы в контейнер bind-mount'ом
  * (docker-compose.yml), поэтому фронтовая правка доезжает на прод БЕЗ пересборки
@@ -270,7 +275,6 @@ app.use("/api", (req, res, next) => {
     next();
 });
 
-mountAdminStats(app, express.urlencoded({ extended: false, limit: "16kb" }));
 /* /api/report-bug — багрепорт-форма из настроек. JSON только для этого
    route (нет смысла парсить тело на каждом запросе статики). 256 KB cap —
    с запасом под полный log.bugReport() от Chrome (история + peer stats). */
@@ -290,7 +294,7 @@ mountDownloadBeaconEndpoint(app, express.json({ limit: "256b" }));
    (landing/404.html для RU, landing/en/404.html для EN-путей). App-сабдомен
    обычно SPA — все маршруты сводятся к /, поэтому отдаём минимум.
    Важно: эта middleware идёт ПОСЛЕ express.static И ПОСЛЕ всех API-маунтов
-   (mountAdminStats / mountBugReport / mountLeaveBeacon) —
+   (mountBugReport / mountLeaveBeacon) —
    иначе catch-all перехватит их запросы первым (Express матчит маршруты в
    порядке регистрации). */
 app.use((req, res) => {

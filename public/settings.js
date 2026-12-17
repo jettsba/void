@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.16.1";
+    const APP_VERSION = "1.16.2";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -2492,13 +2492,16 @@ ${audioDevicesHtml}
         devCheckEl._t = setTimeout(() => devCheckEl.classList.remove("is-visible"), 1500);
     }
 
-    /* /adminstats живёт на app-поддомене (Basic auth спросит браузер). Открываем
-       через общий хелпер openExternalUrl (desktop→open_external, web→новый таб) —
-       в WebView2 window.open новых окон не создаёт. Абсолютный URL: VoidApiBase
-       (прод в bundled) либо origin текущей страницы (web / dev-desktop localhost). */
+    /* Админка живёт на соседнем поддомене admin.* (app.X → admin.X, локально
+       admin.localhost:порт). Открываем через общий хелпер openExternalUrl
+       (desktop→open_external, web→новый таб) — в WebView2 window.open новых
+       окон не создаёт. База: VoidApiBase (прод в bundled) либо origin страницы. */
     function openAdminPanel() {
-        const base = window.VoidApiBase || window.location.origin;
-        openExternalUrl(base + "/adminstats");
+        const url = new URL(window.VoidApiBase || window.location.origin);
+        const host = url.hostname;
+        url.hostname = /^(localhost|[\d.]+)$/.test(host) ? "admin.localhost" : "admin." + host.replace(/^app\./, "");
+        url.pathname = "/";
+        openExternalUrl(url.origin + "/");
     }
 
     function buildDevModal() {

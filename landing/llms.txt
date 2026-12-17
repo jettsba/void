@@ -33,6 +33,8 @@
 - Launch void in browser: https://app.void-room.space/
 - Privacy policy: https://void-room.space/en/privacy
 - Contact / Telegram: https://t.me/casheaterr
+- Source code: https://github.com/jettsba/void
+- SaaSHub listing: https://www.saashub.com/void-room-space
 
 ## Optional
 
