@@ -113,6 +113,14 @@ const PEER_ICE_RESTART_TIMEOUT_MS = 8000;
  *  починить первой и не плодить встречные restart'ы. */
 const PEER_PASSIVE_REBUILD_TIMEOUT_MS = 15000;
 
+/** `failed` в первые секунды жизни peer'а — ещё не провал. Первым от соседа
+ *  прилетает его домашний адрес (192.168.x), coturn отвечает на него 403
+ *  (denied-peer-ip), и если других пар у нас нет, Chromium и Safari сразу
+ *  объявляют failed. Как только доезжает srflx/relay соседа, соединение
+ *  оживает само, а restart в этот момент выбрасывает уже собранные кандидаты
+ *  и сжигает попытки recovery. */
+const PEER_EARLY_FAIL_GRACE_MS = 5000;
+
 /**
  * Состояние ПО userId, переживающее пересборку peer'а (rebuild создаёт новый
  * RTCPeerConnection, все поля `peer._x` обнуляются). Чистится в
@@ -1042,6 +1050,11 @@ function createPeer(userId, isChatInitiator) {
            и битрейт-капа без реального CG-NAT. Требует поднятый TURN (иначе
            кандидатов не будет — это ожидаемо для теста). Обычный режим — "all". */
         iceTransportPolicy: (forceRelay || relayPinnedPeers.has(userId)) ? "relay" : "all",
+        /* Всё медиа и чат идут одним транспортом. По умолчанию («balanced»)
+           инициатор собирает кандидатов отдельно на звук, видео и чат, то есть
+           занимает на coturn в 2–3 раза больше allocation'ов, чем нужно: в
+           полной комнате это упиралось в user-quota (ошибки 486). */
+        bundlePolicy: "max-bundle",
         /* Один DTLS-сертификат на все соединения вкладки — на нём держится
            код безопасности (js/safety-code.js): у участника один отпечаток. */
         certificates: window.VoidSafety?.certificates?.()
@@ -1104,6 +1117,8 @@ function createPeer(userId, isChatInitiator) {
     peer._iceErrors = [];
     /** Сколько ICE-кандидатов пира до нас доехало (см. handleIce). */
     peer._remoteCandCount = 0;
+    /** Они же по типам: браузер забывает мёртвые пары ещё до слепка провала. */
+    peer._remoteCandTypes = {};
 
     /* Ошибки STUN/TURN — главный диагностический сигнал. 401/403 от coturn =
        протухшие/битые creds, 701 = сервер недостижим (порт/фаервол). Событие
@@ -1524,6 +1539,8 @@ async function handleIce(data) {
        То есть «сигналинг потерялся» и «пары не сложились» выглядели одинаково.
        Прямой счётчик разводит эти два случая однозначно. */
     peer._remoteCandCount = (peer._remoteCandCount || 0) + 1;
+    const candType = / typ (host|srflx|prflx|relay)/.exec(data.candidate?.candidate || "")?.[1];
+    if (candType) peer._remoteCandTypes[candType] = (peer._remoteCandTypes[candType] || 0) + 1;
 
     /* Сетевой пакет с кандидатом мог обогнать соответствующий offer/answer
        (типичная гонка на rebuild и медленных каналах). addIceCandidate в
@@ -1571,7 +1588,8 @@ async function drainPendingIce(peer) {
  * Реакция на смену connectionState у peer-соединения.
  * - connected: всё ок, гасим pending recovery таймер.
  * - disconnected: ждём grace, может само починиться. Если нет — recovery.
- * - failed: точно сломано, recovery без задержки.
+ * - failed: сломано, recovery без задержки. Кроме первых секунд жизни peer'а
+ *   и уже идущей попытки — там ждём (см. PEER_EARLY_FAIL_GRACE_MS).
  */
 function handlePeerConnectionStateChange(userId) {
     const peer = peers.get(userId);
@@ -1605,6 +1623,23 @@ function handlePeerConnectionStateChange(userId) {
     }
 
     if (state === "failed") {
+        /* Восстановление уже идёт, и у него свой таймер с пересборкой в конце.
+           Повторный failed внутри попытки (та же гонка с 403, см.
+           PEER_EARLY_FAIL_GRACE_MS) не должен запускать следующую. */
+        if (peer._recoveryPhase === "restarting" || peer._recoveryPhase === "passive-wait") return;
+
+        const age = Date.now() - peer._createdAt;
+        if (!peer._everConnected && age < PEER_EARLY_FAIL_GRACE_MS) {
+            log.info("rtc", "early failure, waiting for more candidates", { userId, ms: age });
+            clearPeerHealthTimer(userId);
+            peerHealthTimers.set(userId, setTimeout(() => {
+                if (peers.get(userId) === peer && peer.connectionState === "failed") {
+                    handlePeerConnectionStateChange(userId);
+                }
+            }, PEER_EARLY_FAIL_GRACE_MS - age));
+            return;
+        }
+
         if (peer._everConnected) {
             /* Звонок работал и развалился (сеть отвалилась, ноут уснул). Это НЕ
                провал установки соединения и не тот случай, где помог бы TURN —
@@ -1656,8 +1691,8 @@ function handlePeerConnectionStateChange(userId) {
     }
 
     if (state === "failed") {
-        /* failed — терминал, recovery без задержки независимо от фазы.
-           ICE state machine больше ничего сама не починит. */
+        /* Дошли сюда — попытки в работе нет и ранний grace вышел: recovery
+           без задержки, ICE сам больше ничего не починит. */
         stopZombieWatcher(userId);
         clearPeerHealthTimer(userId);
         attemptPeerRecovery(userId);
@@ -3761,6 +3796,7 @@ async function reportFailure(peer) {
         sig: peer.signalingState,
         /* Кандидаты пира, доехавшие по сигналингу (не из браузерной статистики). */
         rc: peer._remoteCandCount || 0,
+        rcTypes: peer._remoteCandTypes || {},
         /* Сколько из них браузер отверг (addIceCandidate бросил: чужой ufrag
            после пересборки, кандидат старой сессии). */
         addErr: peer._addIceErrs || 0,

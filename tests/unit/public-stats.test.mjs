@@ -1,7 +1,6 @@
 import "./_env.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import express from "express";
 
 const { stats } = await import("../../lib/state.js");
 const { publicStats, mountPublicStats } = await import("../../lib/public-stats.js");
@@ -22,18 +21,16 @@ test("publicStats: empty server gives zeros, not NaN", () => {
     assert.deepEqual([direct, relay, failed], [0, 0, 0]);
 });
 
-test("GET /api/public-stats: readable from any origin, cached", async () => {
-    const app = express();
-    mountPublicStats(app);
-    const server = app.listen(0, "127.0.0.1");
-    await new Promise(r => server.once("listening", r));
-    try {
-        const res = await fetch(`http://127.0.0.1:${server.address().port}/api/public-stats`);
-        assert.equal(res.status, 200);
-        assert.equal(res.headers.get("access-control-allow-origin"), "*");
-        assert.match(res.headers.get("cache-control"), /max-age=\d+/);
-        assert.deepEqual(Object.keys(await res.json()), ["people", "rooms", "talkHours", "direct", "relay", "failed"]);
-    } finally {
-        server.close();
-    }
+/* Без express: в CI unit-тесты идут без npm ci, доступны только модули Node. */
+test("GET /api/public-stats: readable from any origin, cached", () => {
+    let handler;
+    mountPublicStats({ get: (path, fn) => { if (path === "/api/public-stats") handler = fn; } });
+
+    const headers = {};
+    let body;
+    handler({}, { set: (k, v) => { headers[k] = v; }, json: (v) => { body = v; } });
+
+    assert.equal(headers["Access-Control-Allow-Origin"], "*");
+    assert.match(headers["Cache-Control"], /max-age=\d+/);
+    assert.deepEqual(Object.keys(body), ["people", "rooms", "talkHours", "direct", "relay", "failed"]);
 });

@@ -41,6 +41,8 @@ test("diagnoseFailure: rule order — most specific verdict wins", () => {
     // rc=0 при stable: SDP разошлись, а кандидатов не доехало — потеря trickle.
     const lost = diagnoseFailure({ rc: 0, sig: "stable", remote: {} });
     assert.match(lost.text, /zero candidates delivered/);
+    const hostOnly = diagnoseFailure({ rc: 2, rcTypes: { host: 2 }, local: { relay: 1 }, remote: {} });
+    assert.match(hostOnly.text, /only the peer's local addresses/);
     // Раньше всё без кандидатов было «signalling lost» (89% лога) — разводим по sig.
     const noAnswer = diagnoseFailure({ sig: "have-local-offer", remote: {} });
     assert.match(noAnswer.text, /never answered/);
