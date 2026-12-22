@@ -899,7 +899,7 @@ void main() {
 
        1. fetchContributors()  primary `/api/contributors` (server parses
                                PREMIUM_NICKNAMES at boot, filters the same
-                               non-contributor nicks: casheaterr / void).
+                               non-contributor nicks: jettsba / casheaterr / void).
                                Fallback: live-server / file:// has no node, so
                                we re-parse public/js/config.js client-side with
                                the identical regex. In production the API

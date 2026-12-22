@@ -120,6 +120,6 @@ npm start          # http://localhost:3000
 </p>
 
 <p align="center">
-  <a href="https://t.me/casheaterr"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="https://jettsba.dev"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
   <a href="LICENSE"><img src="docs/media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
 </p>

@@ -12,7 +12,7 @@ be decent to each other in issues, pull requests and anywhere else this project 
 - no spam or self-promotion unrelated to the discussion.
 - don't post other people's private information.
 
-if someone breaks these rules, their comments may be removed and they may be blocked from the repository. to report something privately, write to [telegram](https://t.me/casheaterr).
+if someone breaks these rules, their comments may be removed and they may be blocked from the repository. to report something privately, use the contacts on [jettsba.dev](https://jettsba.dev).
 
 <p align="center">
   <picture>
@@ -23,6 +23,6 @@ if someone breaks these rules, their comments may be removed and they may be blo
 </p>
 
 <p align="center">
-  <a href="https://t.me/casheaterr"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="https://jettsba.dev"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
   <a href="LICENSE"><img src="docs/media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
 </p>

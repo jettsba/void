@@ -10,7 +10,7 @@ void is built around one promise: the server never has your conversation. if you
 ## reporting a vulnerability
 
 - **preferred:** [report it privately on GitHub](https://github.com/jettsba/void/security/advisories/new)
-- **or:** a direct message on [telegram](https://t.me/casheaterr)
+- **or:** a direct message, contacts are on [jettsba.dev](https://jettsba.dev)
 
 please don't open a public issue for a vulnerability. include what you found, how to reproduce it, and what an attacker gains. a short proof of concept helps a lot.
 
@@ -45,6 +45,6 @@ version 1.7.0 closed 24 findings from an automated security review of the produc
 </p>
 
 <p align="center">
-  <a href="https://t.me/casheaterr"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="https://jettsba.dev"><img src="docs/media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
   <a href="LICENSE"><img src="docs/media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
 </p>

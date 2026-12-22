@@ -1,6 +1,6 @@
 {
   "name": "void-room",
-  "version": "1.16.2",
+  "version": "1.16.3",
   "private": true,
   "description": "peer-to-peer voice rooms with no accounts and no history",
   "homepage": "https://void-room.space",

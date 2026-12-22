@@ -23,6 +23,7 @@ import {
 import { mountAdminStats } from "./lib/admin-stats.js";
 import { setAnnounceSink, announcePayload } from "./lib/announce.js";
 import { mountDownloadBeaconEndpoint } from "./lib/dl-beacon.js";
+import { mountPublicStats } from "./lib/public-stats.js";
 import { mountBugReport } from "./lib/bug-report.js";
 import { logTurnConfig } from "./lib/turn.js";
 import { mountLeaveBeaconEndpoint } from "./lib/leave-beacon.js";
@@ -150,12 +151,12 @@ app.get('/api/version', (req, res) => {
    добавил ник в Set — он и подсветится в комнате, и появится на лендинге.
    Парсим текстуально, без eval/import (config.js — не ESM-модуль, грузится в
    браузер тегом <script>, а попытка `await import()` здесь дала бы ESM-фейл
-   на "const X" в module scope). Исключаем NON_CONTRIBUTOR_NICKNAMES: casheaterr —
-   это автор, а void — пасхалка (ник даёт золотой shimmer в комнате, но человека
+   на "const X" в module scope). Исключаем NON_CONTRIBUTOR_NICKNAMES: jettsba и
+   casheaterr (старый ник) — это автор, а void — пасхалка (ник даёт золотой shimmer в комнате, но человека
    за ним нет). Тот же список продублирован в landing/landing.js — фолбэк-парсер
    должен фильтровать ровно так же, иначе dev и prod разойдутся.
    Кэш 5 минут (список меняется только при выкатке — частить смысла нет). */
-const NON_CONTRIBUTOR_NICKNAMES = new Set(['casheaterr', 'void']);
+const NON_CONTRIBUTOR_NICKNAMES = new Set(['jettsba', 'casheaterr', 'void']);
 const getContributors = hot(() => {
     const src = readFileSync(path.join(__dirname, 'public/js/config.js'), 'utf8');
     const block = src.match(/PREMIUM_NICKNAMES\s*=\s*new\s+Set\s*\(\s*\[([\s\S]*?)\]\s*\)/);
@@ -289,6 +290,7 @@ mountLeaveBeaconEndpoint(app, express.json({ limit: "256b" }));
 /* /api/dl-hit — клик-счётчик скачиваний desktop с зеркала /dl (загрузки
    переехали на свой домен, GitHub в РФ нестабилен). 256b — body это {asset}. */
 mountDownloadBeaconEndpoint(app, express.json({ limit: "256b" }));
+mountPublicStats(app);
 
 /* Кастомный 404. Лендинг получает стилизованную страницу в тоне сайта
    (landing/404.html для RU, landing/en/404.html для EN-путей). App-сабдомен

@@ -51,13 +51,14 @@
     "longDescription": "Без аккаунтов, без БД, без следов. Поговорил — исчезло.",
     "copyright": "© 2026 Void",
     "category": "SocialNetworking",
-    "publisher": "casheaterr",
+    "publisher": "jettsba",
     "windows": {
       "wix": null,
       "nsis": {
         "installMode": "currentUser",
         "languages": ["English", "Russian"],
         "displayLanguageSelector": true,
+        "installerHooks": "windows/hooks.nsh",
         "installerIcon": "icons/icon.ico",
         "headerImage": "icons/installer-header.bmp",
         "sidebarImage": "icons/installer-sidebar.bmp"

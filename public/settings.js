@@ -7,7 +7,7 @@
 (function () {
     "use strict";
 
-    const APP_VERSION = "1.16.2";
+    const APP_VERSION = "1.16.3";
     /* Экспортируем версию в window — log.bugReport() кладёт её в отчёт,
        чтобы было видно с какой версии собран дамп. */
     window.VoidVersion = APP_VERSION;
@@ -1473,7 +1473,7 @@
                             </span>
                         </span>
                         <a class="settings-footer-author"
-                           href="https://t.me/casheaterr"
+                           href="https://jettsba.dev"
                            target="_blank"
                            rel="noopener noreferrer">by jettsba</a>
                     </div>

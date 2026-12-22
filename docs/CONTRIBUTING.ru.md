@@ -43,6 +43,6 @@ npm run test:e2e     # end-to-end звонки в трех headless-вкладк
 </p>
 
 <p align="center">
-  <a href="https://t.me/casheaterr"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="https://jettsba.dev"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
   <a href="../LICENSE"><img src="media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
 </p>

@@ -12,7 +12,7 @@
 - без спама и саморекламы не по теме.
 - не публикуйте чужие личные данные.
 
-если кто-то нарушает правила, его комментарии могут удалить, а самого заблокировать в репозитории. пожаловаться приватно можно в [telegram](https://t.me/casheaterr).
+если кто-то нарушает правила, его комментарии могут удалить, а самого заблокировать в репозитории. пожаловаться приватно можно через контакты на [jettsba.dev](https://jettsba.dev).
 
 <p align="center">
   <picture>
@@ -23,6 +23,6 @@
 </p>
 
 <p align="center">
-  <a href="https://t.me/casheaterr"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="https://jettsba.dev"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
   <a href="../LICENSE"><img src="media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
 </p>

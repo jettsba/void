@@ -83,6 +83,7 @@ const USERNAME_NOUNS = [
    в нижнем регистре. */
 const PREMIUM_NICKNAMES = new Set([
     "void",
+    "jettsba",
     "casheaterr",
     "nakharaktere",
     "suja",

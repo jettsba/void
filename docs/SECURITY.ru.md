@@ -10,7 +10,7 @@ void построен вокруг одного обещания: у серве�
 ## как сообщить об уязвимости
 
 - **лучше всего:** [приватный репорт на GitHub](https://github.com/jettsba/void/security/advisories/new)
-- **или:** личное сообщение в [telegram](https://t.me/casheaterr)
+- **или:** личное сообщение, контакты на [jettsba.dev](https://jettsba.dev)
 
 не открывайте публичный issue для уязвимости. опишите, что нашли, как воспроизвести и что получает атакующий. короткий proof of concept очень помогает.
 
@@ -45,6 +45,6 @@ void построен вокруг одного обещания: у серве�
 </p>
 
 <p align="center">
-  <a href="https://t.me/casheaterr"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
+  <a href="https://jettsba.dev"><img src="media/pill-crafted.png" width="260" alt="crafted by jettsba"></a>
   <a href="../LICENSE"><img src="media/pill-license.png" width="260" alt="AGPL-3.0 license"></a>
 </p>

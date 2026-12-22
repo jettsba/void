@@ -1903,7 +1903,7 @@ fn mac_app_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>>
         name: Some("Void".into()),
         version: Some(app.package_info().version.to_string()),
         short_version: Some(String::new()),
-        copyright: Some("crafted by casheaterr".into()),
+        copyright: Some("crafted by jettsba".into()),
         ..Default::default()
     };
     let app_menu = Submenu::with_items(
