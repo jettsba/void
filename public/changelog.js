@@ -27,6 +27,16 @@
 
 window.VoidChangelog = [
     {
+        version: "1.16.4",
+        date: "2026-12-24",
+        ru: [
+            "в приглашении по ссылке главная кнопка теперь «продолжить в браузере»"
+        ],
+        en: [
+            "the main button in a link invite is now “continue in browser”"
+        ]
+    },
+    {
         version: "1.16.0",
         date: "2026-12-13",
         ru: [

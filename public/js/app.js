@@ -748,8 +748,8 @@ function showInviteBanner(code, { confirm = false } = {}) {
 
     if (confirm) {
         actions.append(
-            mkBtn("invite-banner-open", tr("deeplink.join", "войти"), goWeb),
-            mkBtn("invite-banner-web", tr("deeplink.cancel", "отмена"), dismiss)
+            mkBtn("invite-banner-main", tr("deeplink.join", "войти"), goWeb),
+            mkBtn("invite-banner-alt", tr("deeplink.cancel", "отмена"), dismiss)
         );
         banner.append(text, actions, timer);
         document.body.appendChild(banner);
@@ -757,8 +757,9 @@ function showInviteBanner(code, { confirm = false } = {}) {
         return;
     }
 
+    /* Главная кнопка — браузер: у того, кого позвали впервые, приложения нет. */
     const openBtn = mkBtn(
-        "invite-banner-open",
+        "invite-banner-alt",
         tr("deeplink.open-app", "открыть в приложении"),
         () => {
             try { window.location.href = `void://room/${encodeURIComponent(code)}`; }
@@ -769,19 +770,19 @@ function showInviteBanner(code, { confirm = false } = {}) {
                 text.textContent = tr("deeplink.fallback", "приложение не открылось?");
             });
             actions.replaceChildren(
-                mkBtn("invite-banner-open", tr("deeplink.download", "скачать приложение"), openDownload),
-                mkBtn("invite-banner-web", tr("deeplink.continue-web", "продолжить в браузере"), goWeb)
+                mkBtn("invite-banner-main", tr("deeplink.continue-web", "продолжить в браузере"), goWeb),
+                mkBtn("invite-banner-alt", tr("deeplink.download", "скачать приложение"), openDownload)
             );
             restartTimer();
         }
     );
     const webBtn = mkBtn(
-        "invite-banner-web",
+        "invite-banner-main",
         tr("deeplink.continue-web", "продолжить в браузере"),
         goWeb
     );
 
-    actions.append(openBtn, webBtn);
+    actions.append(webBtn, openBtn);
     banner.append(text, actions, timer);
     document.body.appendChild(banner);
     requestAnimationFrame(() => banner.classList.add("is-visible"));

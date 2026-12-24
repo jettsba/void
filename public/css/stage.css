@@ -634,8 +634,8 @@
     max-width: 100%;
 }
 
-.invite-banner-open,
-.invite-banner-web {
+.invite-banner-main,
+.invite-banner-alt {
     flex-shrink: 0;
     box-sizing: border-box;
     /* flex-центрирование + явный line-height → обе кнопки строго равной высоты
@@ -654,27 +654,27 @@
     transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
 }
 
-.invite-banner-open {
+.invite-banner-main {
     background: transparent;
     color: var(--screen);
     border: 1px solid var(--screen);
 }
 
 @media (hover: hover) {
-    .invite-banner-open:hover {
+    .invite-banner-main:hover {
         background: var(--screen);
         color: #0a0a0b;
     }
 }
 
-.invite-banner-web {
+.invite-banner-alt {
     background: transparent;
     color: var(--fg-2);
     border: 1px solid var(--fg-4);
 }
 
 @media (hover: hover) {
-    .invite-banner-web:hover {
+    .invite-banner-alt:hover {
         color: var(--signal);
         border-color: var(--fg-2);
     }

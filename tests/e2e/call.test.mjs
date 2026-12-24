@@ -236,7 +236,7 @@ test("invite link on a phone asks before joining; no mic, no join until the clic
     assert.deepEqual(await phone.evaluate(() => ({ isJoined, mic: !!localStream })), { isJoined: false, mic: false },
         "nothing happens without the click");
 
-    await phone.click("#inviteBanner .invite-banner-open");
+    await phone.click("#inviteBanner .invite-banner-main");
     await waitFor(() => phone.evaluate(() => isJoined && !!localStream), { what: "joined after the click" });
     await waitFor(() => allConnected(a, 1), { what: "A3 sees the phone" });
 });
